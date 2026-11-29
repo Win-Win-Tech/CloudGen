@@ -55,19 +55,33 @@ function extractEmail(raw: string) {
 }
 
 /**
- * Never send as founder (ravit@). Hostinger / MailChannels will spam-lock that
- * mailbox when it is used for bulk or bot-driven outbound.
+ * Hostinger/MailChannels requires From mailbox === SMTP login mailbox.
+ * If SMTP_USER is ravit@, From must be ravit@ or outbound is rejected.
+ * Prefer SMTP_USER=sales@ for website automation (lower spam-lock risk).
  */
 export function outboundFromAddress(): string {
   const sales = site.email.toLowerCase();
   const founder = site.founderEmail.toLowerCase();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpAddr = smtpUser ? extractEmail(smtpUser) : "";
   const configured = process.env.MAIL_FROM?.trim();
-  if (configured) {
-    const addr = extractEmail(configured);
-    if (addr && addr !== founder) return configured;
-    console.warn(
-      "[mail] MAIL_FROM used founder address — forcing sales@ outbound From",
-    );
+  const configuredAddr = configured ? extractEmail(configured) : "";
+
+  // Auth mailbox wins — mismatched From is a common Hostinger silent failure.
+  if (smtpAddr === founder || smtpAddr === sales) {
+    if (configuredAddr && configuredAddr !== smtpAddr) {
+      console.warn(
+        `[mail] MAIL_FROM (${configuredAddr}) != SMTP_USER (${smtpAddr}); using SMTP_USER for From so Hostinger delivers.`,
+      );
+    }
+    return `"${site.company}" <${smtpAddr}>`;
+  }
+
+  if (configured && configuredAddr) {
+    return configured;
+  }
+  if (smtpAddr) {
+    return `"${site.company}" <${smtpAddr}>`;
   }
   return `"${site.company}" <${sales}>`;
 }
@@ -75,14 +89,33 @@ export function outboundFromAddress(): string {
 function smtpAuthUser(): string | null {
   const user = process.env.SMTP_USER?.trim();
   if (!user) return null;
-  const founder = site.founderEmail.toLowerCase();
-  if (extractEmail(user) === founder) {
-    console.error(
-      "[mail] SMTP_USER is founder mailbox — refusing to send. Set SMTP_USER=sales@cloudgentechnologies.com",
-    );
-    return null;
-  }
   return user;
+}
+
+/** Safe diagnostics for /api/mail/health (no secrets). */
+export function mailConfigStatus() {
+  const smtpUser = process.env.SMTP_USER?.trim() || null;
+  const smtpAddr = smtpUser ? extractEmail(smtpUser) : null;
+  const from = outboundFromAddress();
+  const fromAddr = extractEmail(from);
+  const founder = site.founderEmail.toLowerCase();
+  return {
+    configured: mailConfigured(),
+    provider: process.env.RESEND_API_KEY?.trim()
+      ? "resend"
+      : smtpUser
+        ? "smtp"
+        : "none",
+    smtpUser: smtpAddr,
+    from: fromAddr,
+    fromMatchesSmtp: !smtpAddr || smtpAddr === fromAddr,
+    usingFounderMailbox: smtpAddr === founder || fromAddr === founder,
+    leadInbox: leadRecipients(),
+    recommendation:
+      smtpAddr === founder
+        ? "Outbound as ravit@ is allowed, but prefer SMTP_USER=sales@ for website mail to avoid MailChannels spam locks. Keep SPF/DKIM enabled in Hostinger."
+        : "Using sales@ (recommended for website automation).",
+  };
 }
 
 function subjectFor(kind: string, fullName?: string) {
