@@ -225,6 +225,26 @@ gtag('config', '${GA_ID}');
 `,
           }}
         />
+        {/* Official Tawk embed in <head> so worldwide visitors register ASAP.
+            Country Restriction must stay OFF (see /api/cron/tawk-global). */}
+        <script
+          id="tawk-embed-bootstrap"
+          dangerouslySetInnerHTML={{
+            __html: `
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+  if(!${JSON.stringify(Boolean(site.tawkPropertyId && site.tawkWidgetId))}) return;
+  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+  s1.async=true;
+  s1.src=${JSON.stringify(`https://embed.tawk.to/${site.tawkPropertyId}/${site.tawkWidgetId}`)};
+  s1.charset="UTF-8";
+  s1.setAttribute("crossorigin","*");
+  s1.setAttribute("data-tawk-embed","true");
+  s0.parentNode.insertBefore(s1,s0);
+})();
+`,
+          }}
+        />
       </head>
       <body className={`${display.variable} ${body.variable} antialiased`}>
         <script
