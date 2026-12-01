@@ -75,7 +75,7 @@ function buildThemes(): Theme[] {
       theme: "SmartPatrol platform",
       pagePath: "/",
       hook: "One platform for site security work",
-      body: "Attendance, QR patrol checkpoints, visitors and vehicles — with tickets built in. Built by CloudGen Technologies for teams in India and worldwide.",
+      body: "Attendance, QR patrol, visitors and vehicle ANPR with boom barriers & SOS lists — tickets built in. Built by CloudGen for India and worldwide.",
       cta: `Explore SmartPatrol: ${absoluteUrl("/")}`,
     },
     {

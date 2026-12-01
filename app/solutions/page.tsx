@@ -15,11 +15,12 @@ export const metadata: Metadata = {
     "face biometric attendance software India",
     "visitor management system India",
     "vehicle entry exit software",
+    "ANPR boom barrier India",
     "SmartPatrol solutions",
   ],
   title: "Security Guard Management Software India | SmartPatrol Solutions",
   description:
-    "SmartPatrol solutions for India — guard tour QR patrol, face biometric attendance, visitor & vehicle gate software, CCTV Vision AI and custom builds.",
+    "SmartPatrol solutions for India — guard tour QR patrol, face biometric attendance, visitor & vehicle ANPR / boom-barrier gates, CCTV Vision AI and custom builds.",
   alternates: { canonical: absoluteUrl("/solutions") },
 };
 
@@ -84,7 +85,7 @@ export default function SolutionsPage() {
           <h2 className="display text-2xl font-extrabold">Top solution guides</h2>
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
             Deep-dive landing pages for the searches buyers use most — attendance,
-            QR guard tour, visitor, vehicle and Vision AI.
+            QR guard tour, visitor, vehicle ANPR and Vision AI.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PRODUCT_PILLARS.map((pillar) => (

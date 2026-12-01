@@ -38,7 +38,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: "Hi-Tech Arai",
     address: "Chennai, Tamil Nadu, India",
     quote:
-      "We use SmartPatrol for plant-side workforce discipline and gate control. Shift attendance, perimeter checkpoints and vehicle logs are now auditable in one place — much cleaner than paper registers for compliance reviews.",
+      "We use SmartPatrol for plant-side workforce discipline and gate control. Shift attendance, perimeter checkpoints and vehicle ANPR with boom barriers are now auditable in one place — much cleaner than paper registers for compliance reviews.",
     focus: ["Shift attendance", "Perimeter checkpoints", "Vehicle gate logs"],
   },
   {

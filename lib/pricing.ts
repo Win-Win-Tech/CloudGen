@@ -63,7 +63,7 @@ export const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    blurb: "Face attendance, visitors, vehicles and Ticket Complaints Tracking System.",
+    blurb: "Face attendance, visitors, vehicle ANPR gates and Ticket Complaints Tracking.",
     popular: true,
     fromPerGuard: 5.07,
     prices: {
@@ -77,7 +77,8 @@ export const PLANS: Plan[] = [
       "Everything in Base",
       "Face biometric attendance",
       "Visitor management system",
-      "Vehicle management system",
+      "Vehicle ANPR, boom barrier & overstay",
+      "Blacklist / whitelist vehicle SOS",
       "Ticket Complaints Tracking System",
       "SOS, welfare check & indoor location",
       "ID card OCR & API access",
@@ -86,7 +87,7 @@ export const PLANS: Plan[] = [
   {
     id: "gold",
     name: "Gold",
-    blurb: "Full stack with CCTV AI analytics, trails, BI reporting and priority support.",
+    blurb: "Full stack with CCTV AI, ANPR boom gates, trails, BI reporting and priority support.",
     fromPerGuard: 9.53,
     prices: {
       "1-3": { monthly: 179, annualMonthly: 143, annualTotal: 1718 },
@@ -98,7 +99,7 @@ export const PLANS: Plan[] = [
     features: [
       "Everything in Pro",
       "CCTV attendance & people counting",
-      "ANPR number-plate recognition",
+      "CCTV ANPR + relay / boom barrier control",
       "Virtual checkpoints & guard trail",
       "Advanced / BI performance reports",
       "Industry apps & custom builds (add-on)",
@@ -125,7 +126,7 @@ export const COMPARISON: {
     rows: [
       { name: "Mobile App — QR Code Checkpoint Scan Patrolling System", base: true, pro: true, gold: true },
       { name: "Mobile App — Visitor Management System", base: "Add-on", pro: true, gold: true },
-      { name: "Mobile App — Vehicle Management System", base: false, pro: true, gold: true },
+      { name: "Mobile / CCTV — Vehicle ANPR, boom barrier, overstay & SOS", base: false, pro: true, gold: true },
       { name: "Virtual checkpoints & guard trail", base: false, pro: false, gold: true },
     ],
   },

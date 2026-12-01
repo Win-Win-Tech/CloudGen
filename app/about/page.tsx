@@ -5,7 +5,7 @@ import { SOLUTIONS, type Solution } from "@/lib/solutions";
 
 export const metadata: Metadata = {
   title: "About CloudGen Technologies Madurai | SmartPatrol",
-  description: `About ${site.company} in Madurai, Tamil Nadu — builders of SmartPatrol / Guards guard tour, face attendance, visitor and vehicle software for India.`,
+  description: `About ${site.company} in Madurai, Tamil Nadu — builders of SmartPatrol / Guards guard tour, face attendance, visitor and vehicle ANPR / boom-barrier software for India.`,
   keywords: [
     "CloudGen Technologies Madurai",
     "SmartPatrol Madurai",

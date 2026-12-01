@@ -154,7 +154,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       {
         heading: "Pair visitor + vehicle at the same gate",
         body: [
-          "If your reception desk also tracks cars, Gate Duo combines Visitor and Vehicle at a bundle rate versus buying both alone.",
+          "If the same boom barrier handles guests and cars, Gate Duo combines Visitor passes with Vehicle ANPR (CCTV or mobile), check-in / check-out, overstay and blacklist / whitelist SOS — at a bundle rate versus buying both alone.",
           "Every package still includes Ticket Complaints Tracking for resident or tenant issue workflows.",
         ],
       },
@@ -172,46 +172,90 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
   },
   {
     slug: "vehicle-management-system",
-    title: "Vehicle Entry Exit Management Software",
-    h1: "Vehicle management software for site entry and exit control",
+    title: "Vehicle ANPR & Boom Barrier Gate Software",
+    h1: "Smart Patrol Vehicle — ANPR gates, boom barriers and SOS alerts",
     description:
-      "Track vehicle movement at gates with SmartPatrol Vehicle — entry/exit visibility for factories, campuses and parking-controlled sites in India.",
+      "SmartPatrol Vehicle reads number plates by CCTV or mobile ANPR, opens and closes boom barriers via relay, logs check-in / check-out and overstay, and sends SOS alerts for blacklisted and whitelisted vehicles.",
     keywords: [
       "vehicle management system",
       "vehicle entry exit software",
+      "ANPR boom barrier India",
       "gate vehicle tracking India",
       "vehicle entry exit management system",
       "factory gate vehicle management",
+      "vehicle blacklist whitelist alert",
+      "ANPR check in check out overstay",
     ],
     packageHref: "/pricing",
     highlights: [
-      "Entry and exit visibility at the gate",
-      "Per-site vehicle operations package",
-      "Bundle with Visitor as Gate Duo",
+      "CCTV ANPR → relay & boom barrier auto open / close",
+      "Mobile ANPR → relay & boom barrier auto open / close",
+      "Mobile ANPR check-in / check-out and overstay alerts",
+      "SOS for blacklisted and whitelisted vehicles",
     ],
     sections: [
       {
-        heading: "Know what entered and when",
+        heading: "How Smart Patrol Vehicle works (simple)",
         body: [
-          "Sites lose hours reconciling handwritten vehicle logs. Digital vehicle management gives security and admin teams a clearer movement trail.",
-          "Use SmartPatrol Vehicle alone, or with Visitor in Gate Duo when both people and cars pass the same boom barrier.",
+          "A vehicle arrives at your gate. The system reads the number plate (ANPR), decides if it is allowed, then either opens the boom barrier or alerts security — and keeps a clear digital log.",
+          "You can run this with fixed CCTV cameras, with the Guards mobile app, or both. Blacklist and whitelist SOS alerts apply in every mode.",
         ],
       },
       {
-        heading: "Scale from one gate to many sites",
+        heading: "1) CCTV ANPR + boom barrier (hands-free gate)",
         body: [
-          "Per-site licensing keeps rollout practical for agencies managing multiple properties. Add Site Ops Suite when you also need Face and QR patrol.",
+          "Gate cameras capture the plate as the vehicle approaches. Automatic Number Plate Recognition (ANPR) matches the plate against your rules.",
+          "When the plate is allowed, SmartPatrol triggers a relay that opens the boom barrier — and can close it after the vehicle passes. No manual register. No waiting for a phone punch when the lane is camera-ready.",
+        ],
+      },
+      {
+        heading: "2) Mobile ANPR + boom barrier (app at the gate)",
+        body: [
+          "Where a fixed camera is not ideal, the guard uses the Guards mobile app to capture the plate (ANPR on phone).",
+          "The same relay / boom barrier integration can auto open and close the gate after a successful read and rule check — useful for secondary gates, temporary lanes and sites that start with mobile first.",
+        ],
+      },
+      {
+        heading: "3) Mobile ANPR check-in, check-out and overstay",
+        body: [
+          "Capture the plate on entry (check-in) and again on exit (check-out). Supervisors see who is still inside and for how long.",
+          "Overstay rules flag vehicles that stay beyond the allowed time — ideal for visitor parking, vendor docks and society basements — so security can follow up before the lot fills or a car is forgotten inside.",
+        ],
+      },
+      {
+        heading: "SOS alerts for blacklisted and whitelisted vehicles",
+        body: [
+          "Blacklist: known risk plates (stolen, banned contractors, denied visitors) trigger an immediate SOS to the control room / supervisors — and the boom can stay closed.",
+          "Whitelist: resident, staff or approved fleet plates can get priority open plus a confirmation SOS so the desk knows a trusted vehicle just entered. The same blacklist / whitelist SOS works for CCTV ANPR gates, mobile ANPR gates, and check-in / check-out lanes.",
+        ],
+      },
+      {
+        heading: "One gate desk for cars and people",
+        body: [
+          "Pair Smart Patrol Vehicle with Visitor in Gate Duo when the same boom handles guests and cars. Add Site Ops Suite when you also need face attendance and QR patrol on the same site.",
         ],
       },
     ],
     faqs: [
       {
-        q: "Does this include ANPR cameras?",
-        a: "ANPR is part of Smart Patrol Vision AI (quote-only). Vehicle management covers operational gate workflows; we can scope cameras separately.",
+        q: "What is ANPR in Smart Patrol Vehicle?",
+        a: "ANPR means Automatic Number Plate Recognition — reading the vehicle number from a CCTV camera or the Guards mobile app so the gate can log, alert, or open automatically.",
+      },
+      {
+        q: "Can it open and close our boom barrier?",
+        a: "Yes. After a successful plate read and rule check, SmartPatrol can drive a relay to open the boom barrier and close it after passage. Hardware make/model is scoped during site survey.",
+      },
+      {
+        q: "Do we need CCTV, or is the mobile app enough?",
+        a: "Either works. Use CCTV ANPR for busy main lanes; use mobile ANPR for secondary gates or when you want check-in / check-out and overstay without a fixed camera. Many sites run both.",
+      },
+      {
+        q: "What are blacklist and whitelist SOS alerts?",
+        a: "Blacklist SOS warns security about denied or risky plates (and can block the boom). Whitelist SOS confirms trusted plates (residents, staff fleet) so the desk stays informed. Both work across CCTV and mobile ANPR modes.",
       },
       {
         q: "Can vehicle and visitor share one package?",
-        a: "Yes — Gate Duo is the discounted Visitor + Vehicle bundle.",
+        a: "Yes — Gate Duo is the discounted Visitor + Vehicle bundle for one gate desk.",
       },
     ],
   },
@@ -253,10 +297,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
         ],
       },
       {
-        heading: "ANPR software India — automatic number plate recognition",
+        heading: "ANPR software India — plates, boom barriers and SOS",
         body: [
-          "ANPR software India deployments read plates at vehicle gates for entry/exit logs and exception alerts. Automatic number plate recognition India projects need clear camera placement, plate angle and night lighting — we design that during discovery.",
-          "Start with Vision AI ANPR alone, or combine with SmartPatrol Vehicle management for operational gate workflows. See also our guide on CCTV attendance vs mobile face attendance when you are choosing camera vs phone punch.",
+          "CCTV ANPR reads number plates at the lane, then Smart Patrol Vehicle can trigger a relay to open and close the boom barrier for allowed vehicles — while blacklist / whitelist SOS alerts reach supervisors instantly.",
+          "Pair Vision AI cameras with the Guards mobile app when you also need phone ANPR check-in / check-out and overstay on secondary gates. We design camera angle, lighting and relay wiring during discovery so day and night reads stay reliable.",
         ],
       },
       {
@@ -273,7 +317,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       },
       {
         q: "What is included in ANPR software India with SmartPatrol Vision AI?",
-        a: "Automatic number plate recognition India covers plate reads at configured lanes, entry/exit timestamps and exception handling. Camera count, IR/night needs and integration with vehicle gate workflows are quoted per site.",
+        a: "CCTV plate reads at configured lanes, timestamps, blacklist / whitelist SOS, and optional relay / boom barrier open-close with Smart Patrol Vehicle. Camera count, IR/night needs and barrier hardware are quoted per site.",
       },
       {
         q: "Can we start with only CCTV people counting or ID card OCR?",
@@ -341,7 +385,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Roll out one property at a time",
         body: [
           "SmartPatrol Visitor is licensed per site, which fits RWAs and facility teams that want to prove value on one tower or campus before expanding.",
-          "If parking is equally messy, Gate Duo adds vehicle entry/exit on the same commercial path.",
+          "If parking is equally messy, Gate Duo adds vehicle ANPR, boom barrier and SOS on the same commercial path.",
         ],
       },
     ],
@@ -373,25 +417,38 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "vehicle-entry-exit-software-for-sites",
-    title: "Vehicle entry and exit software for industrial sites",
+    title: "Vehicle ANPR, boom barriers and SOS alerts for site gates",
     description:
-      "What to track at factory and campus gates — visitor cars, vendor vehicles and movement history — before you invest in ANPR cameras.",
+      "How Smart Patrol Vehicle uses CCTV or mobile ANPR to open boom barriers, log check-in / check-out and overstay, and send blacklist / whitelist SOS at factory and campus gates.",
     date: "2026-03-15",
-    readingMinutes: 5,
-    keywords: ["vehicle entry exit software", "gate vehicle log"],
+    readingMinutes: 6,
+    keywords: [
+      "vehicle entry exit software",
+      "ANPR boom barrier",
+      "vehicle blacklist whitelist",
+      "gate vehicle log",
+    ],
     relatedSlugs: ["vehicle-management-system", "vision-ai-cctv"],
     sections: [
       {
-        heading: "Start with process, then cameras",
+        heading: "Three clear ways to run the gate",
         body: [
-          "Many sites jump to ANPR before fixing gate workflows. Operational vehicle management clarifies who entered, who authorized them, and when they left.",
-          "SmartPatrol Vehicle covers that workflow layer. Add Vision AI ANPR later if camera automation is justified.",
+          "CCTV ANPR: fixed cameras read the plate and can auto open / close the boom via relay — best for busy main lanes.",
+          "Mobile ANPR + barrier: guards capture the plate on the Guards app and the same relay can open / close the boom — ideal for secondary or temporary gates.",
+          "Mobile check-in / check-out: capture entry and exit plates, then alert on overstay so parking and docks stay under control.",
+        ],
+      },
+      {
+        heading: "Blacklist and whitelist SOS on every mode",
+        body: [
+          "Blacklisted plates raise an SOS and can keep the barrier closed. Whitelisted resident or staff fleet plates can open faster with a confirmation alert to the desk.",
+          "Use the same lists across CCTV lanes and mobile lanes so one policy protects the whole site.",
         ],
       },
       {
         heading: "Visitor cars vs fleet vehicles",
         body: [
-          "Treat guest vehicles and standing fleet differently. Consistent categories make monthly security reports useful for management reviews.",
+          "Tag guest cars, vendor trucks and standing fleet differently. Clean categories make monthly security reports useful for management — and make overstay rules fair.",
         ],
       },
     ],
@@ -494,7 +551,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "security-operations-software-madurai",
     title: "Security operations software from Madurai, India",
     description:
-      "How CloudGen Technologies in Madurai builds SmartPatrol for guard tour, attendance, visitor and vehicle operations across Tamil Nadu and India.",
+      "How CloudGen Technologies in Madurai builds SmartPatrol for guard tour, attendance, visitor and vehicle ANPR / boom-barrier operations across Tamil Nadu and India.",
     date: "2026-04-05",
     readingMinutes: 4,
     keywords: [
@@ -552,14 +609,14 @@ export const BLOG_POSTS: BlogPost[] = [
           "QR checkpoint guard tour with route history and exception alerts.",
           "Face biometric or geofence attendance so proxy punching is harder.",
           "Ticket / incident logging so complaints do not die in WhatsApp chats.",
-          "Visitor and vehicle modules when the same site also runs a gate.",
+          "Visitor and vehicle ANPR / boom-barrier modules when the same site also runs a gate.",
           "Commercial packaging in INR-friendly checkout with clear monthly and annual options.",
         ],
       },
       {
         heading: "How SmartPatrol fits",
         body: [
-          `${site.product} by ${site.company} combines guard tour checkpoints, attendance, visitor management and vehicle logs in one stack — with Ticket Complaints Tracking included on packages.`,
+          `${site.product} by ${site.company} combines guard tour checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control and SOS lists — with Ticket Complaints Tracking included on packages.`,
           "Agencies can start with Checkpoint alone from USD 49/month, then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
         ],
       },
@@ -578,7 +635,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "security-guard-management-software-india",
     title: "Security guard management software in India: a practical buyer guide",
     description:
-      "A practical guide to security guard management software in India — attendance, patrols, visitors, vehicles and what CloudGen SmartPatrol covers for agencies and facilities.",
+      "A practical guide to security guard management software in India — attendance, patrols, visitors, vehicle ANPR gates and what CloudGen SmartPatrol covers for agencies and facilities.",
     date: "2026-11-28",
     readingMinutes: 6,
     keywords: [
@@ -606,7 +663,7 @@ export const BLOG_POSTS: BlogPost[] = [
         body: [
           "Workforce: face biometric attendance and geofencing.",
           "Patrol: QR checkpoint guard tour with live exceptions.",
-          "Gate: visitor passes and vehicle entry-exit logs.",
+          "Gate: visitor passes plus vehicle ANPR, boom barrier open/close, overstay and blacklist/whitelist SOS.",
           "Operations: tickets so incidents have owners and timelines.",
         ],
       },

@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Guides & SEO resources",
-  description: `Practical guides on guard tour, face attendance, visitor and vehicle management from ${site.company} — builders of SmartPatrol in Madurai, India.`,
+  description: `Practical guides on guard tour, face attendance, visitors and vehicle ANPR / boom barriers from ${site.company} — builders of SmartPatrol in Madurai, India.`,
   alternates: { canonical: absoluteUrl("/blog") },
 };
 

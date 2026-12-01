@@ -6,7 +6,7 @@ export const HOME_FAQS = [
   {
     question: "What is SmartPatrol?",
     answer:
-      "SmartPatrol by CloudGen Technologies is security operations software for India and beyond. It combines face biometric attendance, QR checkpoint guard tour patrols, visitor management, vehicle gate logs, and ticket tracking in one platform — with the Guards mobile app for field teams.",
+      "SmartPatrol by CloudGen Technologies is security operations software for India and beyond. It combines face biometric attendance, QR checkpoint guard tour patrols, visitor management, vehicle ANPR with boom-barrier control and blacklist/whitelist SOS, and ticket tracking — with the Guards mobile app for field teams.",
   },
   {
     question: "What is a guard tour system?",
@@ -16,7 +16,7 @@ export const HOME_FAQS = [
   {
     question: "Does SmartPatrol include visitor and vehicle management?",
     answer:
-      "Yes. SmartPatrol Visitor issues digital visitor passes with host approval. SmartPatrol Vehicle tracks site entry and exit. You can buy modules alone or as Gate Duo / Site Ops Suite.",
+      "Yes. SmartPatrol Visitor issues digital visitor passes with host approval. SmartPatrol Vehicle uses CCTV or mobile ANPR, can open and close boom barriers via relay, logs check-in / check-out and overstay, and sends blacklist / whitelist SOS alerts. Buy modules alone or as Gate Duo / Site Ops Suite.",
   },
   {
     question: "How much does SmartPatrol cost?",
@@ -77,7 +77,7 @@ export function homeServiceListJsonLd() {
       {
         "@type": "ListItem",
         position: 4,
-        name: "Vehicle management system",
+        name: "Vehicle ANPR & boom barrier gate",
         url: absoluteUrl("/solutions/vehicle-management-system"),
       },
       {
