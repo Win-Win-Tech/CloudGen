@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   category: "technology",
   icons: {
     icon: [{ url: site.logo, type: "image/jpeg" }],
-    apple: [{ url: site.logo }],
+    apple: [{ url: "/apple-touch-icon.png" }],
     shortcut: [site.logo],
   },
 };
