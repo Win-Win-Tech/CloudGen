@@ -100,7 +100,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
         `${site.product} helps security and facility teams replace paper registers with live proof:`,
         "- QR checkpoint guard tours with missed-scan alerts",
         "- Face biometric attendance for field staff",
-        "- Visitor and vehicle gate workflows",
+        "- Vehicle ANPR, boom barrier open/close, overstay and blacklist/whitelist SOS",
         "",
         `See modules: ${site.url}/solutions`,
         `Customer stories: ${site.url}/testimonials`,
@@ -115,7 +115,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
         <ul>
           <li>QR checkpoint guard tours with missed-scan alerts</li>
           <li>Face biometric attendance for field staff</li>
-          <li>Visitor and vehicle gate workflows</li>
+          <li>Vehicle ANPR, boom barrier open/close, overstay and blacklist/whitelist SOS</li>
         </ul>
         <p>
           <a href="${escapeHtml(site.url)}/solutions">See modules</a> ·

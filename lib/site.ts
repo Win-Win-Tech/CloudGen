@@ -5,7 +5,7 @@ export const site = {
   company: "CloudGen Technologies",
   tagline: "Smarter Solutions. Safer Communities.",
   description:
-    "SmartPatrol by CloudGen Technologies — guard tour system and security operations software with QR checkpoint patrol, face biometric attendance, visitor management, vehicle gate control and CCTV Vision AI for teams across India and worldwide.",
+    "SmartPatrol by CloudGen Technologies — guard tour system and security operations software with QR checkpoint patrol, face biometric attendance, visitor management, vehicle ANPR with boom-barrier control and SOS alerts, and CCTV Vision AI for teams across India and worldwide.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.cloudgentechnologies.com",
   /** Primary public contact + automated lead inbox (sales). */
   email: "sales@cloudgentechnologies.com",

@@ -88,7 +88,7 @@ export function demoInstructions(input: {
     "How to test:",
     `1. Install the ${site.appName} / ${site.product} app from Google Play (${site.playStoreUrl})`,
     "2. Open the app and sign in with the demo username and password above",
-    "3. Try QR checkpoint scan, face attendance, visitors/vehicles and tickets",
+    "3. Try QR checkpoint scan, face attendance, visitors, vehicle ANPR and tickets",
     "",
     "When the demo expires:",
     "- Login is rejected by the demo validate API / app backend",

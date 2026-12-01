@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     "face biometric attendance software India",
     "visitor management system India",
     "vehicle entry exit software",
+    "ANPR boom barrier India",
     "security guard management software India",
     "SmartPatrol",
     "CloudGen Technologies",
@@ -55,8 +56,8 @@ const pillars = [
     href: "/solutions/visitor-management-system",
   },
   {
-    title: "Vehicle gate",
-    body: "Track vehicles in and out of the site with the same control desk.",
+    title: "Vehicle gate (ANPR)",
+    body: "CCTV or mobile plate read, boom barrier open/close, overstay and SOS lists.",
     href: "/solutions/vehicle-management-system",
   },
 ] as const;
@@ -104,7 +105,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-5 max-w-xl text-xl font-medium text-white/90 sm:text-2xl">
               Guard tour system and security operations software for attendance,
-              patrols, visitors and vehicles.
+              patrols, visitors and ANPR vehicle gates.
             </p>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
               Built in India for security firms and site teams worldwide who need
@@ -134,8 +135,9 @@ export default function HomePage() {
           <p className="mt-4 text-lg leading-relaxed text-[var(--steel)]">
             SmartPatrol is a guard tour and workforce security platform from{" "}
             {site.company}. It digitizes face biometric attendance, QR checkpoint
-            patrols, visitor management and vehicle gate logs so supervisors get a
-            live picture of the site — without spreadsheets or paper registers.
+            patrols, visitor management and vehicle ANPR (CCTV or mobile) with
+            boom-barrier control, overstay and SOS lists — so supervisors get a
+            live picture of the site without spreadsheets or paper registers.
           </p>
         </div>
       </section>

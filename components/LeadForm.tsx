@@ -191,7 +191,7 @@ export function LeadForm({
               <option>Smart Patrol Custom Build quote</option>
               <option>Face Biometric Attendance</option>
               <option>Visitor Management</option>
-              <option>Vehicle Management</option>
+              <option>Vehicle ANPR / Boom Barrier</option>
               <option>QR Checkpoint Patrolling</option>
               <option>Hospital Management</option>
               <option>Pharmacy Billing</option>

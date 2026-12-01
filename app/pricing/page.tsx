@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Pricing | Guard Tour & Attendance Packages India",
-  description: `${site.product} pricing — Attendance, Checkpoint, Visitor, Vehicle, Workforce Duo, Gate Duo and Site Ops Suite. USD LUT or INR GST. Ticket Complaints Tracking included.`,
+  description: `${site.product} pricing — Attendance, Checkpoint, Visitor, Vehicle ANPR / boom barrier, Workforce Duo, Gate Duo and Site Ops Suite. USD LUT or INR GST. Ticket Complaints Tracking included.`,
   keywords: [
     "SmartPatrol pricing",
     "Smart Patrol packages",

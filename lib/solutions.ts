@@ -41,9 +41,10 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     id: "vehicle-management",
-    name: "Vehicle Management System",
-    platform: "Mobile App",
-    summary: "Monitor and manage site vehicles end to end.",
+    name: "Vehicle Management System (ANPR + Boom Barrier)",
+    platform: "Mobile App / CCTV",
+    summary:
+      "CCTV or mobile ANPR, relay boom open/close, check-in/out & overstay, blacklist/whitelist SOS.",
     category: "security",
   },
   {
@@ -120,7 +121,8 @@ export const SOLUTIONS: Solution[] = [
     id: "anpr",
     name: "CCTV ANPR (Automatic Number Plate Recognition)",
     platform: "CCTV",
-    summary: "Identify vehicles automatically from number plates.",
+    summary:
+      "Read plates at the lane, drive boom barriers via relay, and raise blacklist/whitelist SOS.",
     category: "cctv",
   },
   {
@@ -235,19 +237,20 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   {
     id: "vehicle",
     name: "Smart Patrol Vehicle",
-    blurb: "Vehicle management only — entry / exit control for a single site.",
+    blurb:
+      "ANPR by CCTV or mobile, boom barrier open/close, check-in/out, overstay and SOS lists.",
     unitLimit: "Per site",
     usdMonthly: 79,
     usdAnnual: annualFromMonthly(79),
     usdSetup: 29,
     solutionIds: ["vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
-      "Vehicle management system",
-      "Per site license",
-      "Ticket Complaints Tracking System",
-      "Gate movement visibility",
+      "CCTV or mobile ANPR at the gate",
+      "Relay + boom barrier auto open / close",
+      "Check-in / check-out and overstay",
+      "Blacklist & whitelist SOS alerts",
     ],
-    bestFor: "Customers who only need vehicle management",
+    bestFor: "Sites that need plate-based vehicle gate control",
   },
   {
     id: "workforce-duo",
@@ -269,14 +272,15 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   {
     id: "gate-duo",
     name: "Smart Patrol Gate Duo",
-    blurb: "Visitor + vehicle gate stack for reception and parking control.",
+    blurb:
+      "Visitor passes + vehicle ANPR, boom barrier and SOS — one gate desk.",
     unitLimit: "Per site",
     usdMonthly: 139,
     usdAnnual: annualFromMonthly(139),
     usdSetup: 49,
     solutionIds: ["visitor-management", "vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
-      "Visitor + vehicle management",
+      "Visitor + vehicle ANPR / boom barrier",
       "List $158/mo → $139/mo",
       "Ticket Complaints Tracking System",
       "Single-site gate operations",
@@ -286,7 +290,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   {
     id: "site-ops",
     name: "Smart Patrol Site Ops Suite",
-    blurb: "Full site stack — face, QR, visitor and vehicle in one competitive bundle.",
+    blurb: "Full site stack — face, QR, visitor and vehicle ANPR in one competitive bundle.",
     popular: true,
     unitLimit: "25 users · 20 codes · per site gate",
     usdMonthly: 199,
@@ -325,7 +329,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     ],
     highlights: [
       "CCTV attendance & people counting",
-      "ANPR number-plate recognition",
+      "ANPR + boom barrier / SOS (with Vehicle)",
       "ID card OCR",
       "Ticket Complaints Tracking System",
     ],
@@ -381,7 +385,7 @@ export const VALUE_PROPS = [
   },
   {
     title: "Operational Efficiency",
-    body: "Digitize attendance, visitors, vehicles and complaints without paper.",
+    body: "Digitize attendance, visitors, ANPR vehicle gates and complaints without paper.",
   },
   {
     title: "Real-Time Insights",
@@ -779,7 +783,7 @@ export const PLAN_COMPARISON: ComparisonGroup[] = [
         values: { visitor: true, "gate-duo": true, "site-ops": true },
       },
       {
-        feature: "Vehicle management",
+        feature: "Vehicle ANPR / boom barrier / SOS",
         values: { vehicle: true, "gate-duo": true, "site-ops": true },
       },
       {

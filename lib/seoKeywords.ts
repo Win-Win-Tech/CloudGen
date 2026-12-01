@@ -81,11 +81,15 @@ export const SEO_KEYWORD_CLUSTERS: KeywordCluster[] = [
     keywords: [
       "vehicle management system",
       "vehicle entry exit software",
+      "ANPR boom barrier India",
       "gate vehicle tracking India",
       "vehicle entry exit management system",
       "parking vehicle log software",
       "factory gate vehicle management",
       "campus vehicle entry system",
+      "vehicle blacklist whitelist alert",
+      "ANPR check in check out overstay",
+      "mobile ANPR gate India",
     ],
   },
   {

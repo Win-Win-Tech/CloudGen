@@ -25,7 +25,7 @@ export function Footer() {
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--steel)]">
-            Smart Patrol packages for attendance, checkpoints, visitors, vehicles,
+            Smart Patrol packages for attendance, checkpoints, visitors, ANPR vehicle gates,
             Vision AI, industry apps and custom builds — from Madurai, India.
           </p>
           <SocialLinks className="mt-5" />
