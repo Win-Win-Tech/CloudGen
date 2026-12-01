@@ -42,7 +42,7 @@ export const SOLUTIONS: Solution[] = [
   {
     id: "vehicle-management",
     name: "Vehicle Management System (ANPR + Boom Barrier)",
-    platform: "Mobile App / CCTV",
+    platform: "CCTV / Mobile App",
     summary:
       "CCTV or mobile ANPR, relay boom open/close, check-in/out & overstay, blacklist/whitelist SOS.",
     category: "security",
