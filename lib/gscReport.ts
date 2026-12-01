@@ -50,9 +50,10 @@ function credentialsFromEnv(): object | null {
 export function gscSiteUrl() {
   const fromEnv = process.env.GSC_SITE_URL?.trim();
   if (fromEnv) return fromEnv;
-  // Prefer www hostname used in production; trailing slash required for URL-prefix properties.
-  const base = site.url.replace(/\/$/, "");
-  return `${base}/`;
+  // Default to the Search Console URL-prefix property that has the SEO
+  // service account (apex host + trailing slash). Override with GSC_SITE_URL
+  // if you use the www property or a Domain property instead.
+  return "https://cloudgentechnologies.com/";
 }
 
 export function gscReportConfigured() {
