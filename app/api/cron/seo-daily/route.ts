@@ -6,6 +6,10 @@ import { mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
 import { site } from "@/lib/site";
+import {
+  ensureGlobalVisitorAccess,
+  tawkAdminConfigured,
+} from "@/lib/tawkAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,7 +38,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [report, ga, gsc, crmRun] = await Promise.all([
+  const [report, ga, gsc, crmRun, tawkGlobal] = await Promise.all([
     runSeoHealthCheck(),
     gaReportConfigured()
       ? fetchGaDailyReport()
@@ -51,6 +55,20 @@ export async function GET(req: Request) {
       details: [],
       error: err instanceof Error ? err.message : "CRM follow-up failed",
     })),
+    tawkAdminConfigured()
+      ? ensureGlobalVisitorAccess().catch((err: unknown) => ({
+          ok: false as const,
+          propertyId: site.tawkPropertyId,
+          widgetId: site.tawkWidgetId,
+          error: err instanceof Error ? err.message : "tawk global access failed",
+        }))
+      : Promise.resolve({
+          ok: true as const,
+          skipped: true as const,
+          reason: "TAWK_API_KEY not set",
+          propertyId: site.tawkPropertyId,
+          widgetId: site.tawkWidgetId,
+        }),
   ]);
 
   let mail: { sent: boolean; provider: string } = {
@@ -161,5 +179,6 @@ export async function GET(req: Request) {
     crm: crmRun,
     crmSummaryMail,
     mail,
+    tawkGlobal,
   });
 }

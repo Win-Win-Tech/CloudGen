@@ -7,12 +7,16 @@ import { site } from "@/lib/site";
 export function ClickToChat() {
   const [open, setOpen] = useState(false);
   const [openingTawk, setOpeningTawk] = useState(false);
+  const [tawkUnavailable, setTawkUnavailable] = useState(false);
 
   async function openTawk() {
     setOpeningTawk(true);
+    setTawkUnavailable(false);
     try {
       await openTawkChat();
       setOpen(false);
+    } catch {
+      setTawkUnavailable(true);
     } finally {
       setOpeningTawk(false);
     }
@@ -25,7 +29,7 @@ export function ClickToChat() {
           <div className="border-b border-[var(--line)] bg-[#f8fafc] px-4 py-3">
             <p className="text-sm font-bold text-[var(--ink)]">Click to chat</p>
             <p className="text-xs text-[var(--steel)]">
-              Live chat or email CloudGen sales
+              Live chat or email CloudGen sales — available worldwide
             </p>
           </div>
           <div className="flex flex-col p-2">
@@ -40,6 +44,12 @@ export function ClickToChat() {
               </span>
               {openingTawk ? "Opening chat…" : "Live chat (Tawk.to)"}
             </button>
+            {tawkUnavailable ? (
+              <p className="px-3 pb-1 text-xs text-[var(--steel)]">
+                Live chat could not load from this location. Email us instead —
+                we reply worldwide.
+              </p>
+            ) : null}
             <a
               href={`mailto:${site.email}`}
               className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[#f4f7fb]"
