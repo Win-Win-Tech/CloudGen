@@ -144,7 +144,11 @@ function PackageGroup({
         </h3>
         <p className="mt-1 text-sm text-[var(--steel)]">{subtitle}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={`grid gap-3 sm:grid-cols-2 ${
+          ids.length <= 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+        }`}
+      >
         {packages.map((pkg) => {
           if (!pkg) return null;
           const active = packageId === pkg.id;
@@ -161,7 +165,7 @@ function PackageGroup({
               key={pkg.id}
               type="button"
               onClick={() => onSelect(pkg.id)}
-              className={`relative flex flex-col rounded-xl border bg-white p-4 text-left transition ${
+              className={`relative flex h-full flex-col rounded-xl border bg-white p-4 text-left transition ${
                 active
                   ? "border-[var(--teal)] shadow-[0_12px_28px_rgba(15,143,154,0.12)] ring-2 ring-[var(--teal)]"
                   : "border-[var(--line)] hover:border-[var(--teal)]"
@@ -175,7 +179,7 @@ function PackageGroup({
               <p className="display text-lg font-extrabold leading-snug">
                 {SHORT_NAME[pkg.id] ?? pkg.name}
               </p>
-              <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-[var(--steel)]">
+              <p className="mt-1.5 flex-1 text-sm leading-snug text-[var(--steel)]">
                 {pkg.blurb}
               </p>
               <p className="display mt-3 text-2xl font-extrabold text-[var(--ink)]">

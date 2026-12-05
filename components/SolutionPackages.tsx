@@ -49,13 +49,13 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
         <p className="mt-1 text-sm text-[var(--steel)]">
           Published prices — configure capacity on Pricing.
         </p>
-        <div className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
           {paid.map((pkg) => {
             const included = solutionsForPackage(pkg);
             return (
               <article
                 key={pkg.id}
-                className={`relative flex flex-col border-t-2 pt-5 ${
+                className={`relative flex h-full flex-col border-t-2 pt-5 ${
                   pkg.popular
                     ? "border-[var(--orange)]"
                     : "border-[var(--teal)]"
@@ -69,7 +69,7 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
                 <p className="display text-2xl font-extrabold">
                   {SHORT_NAME[pkg.id] ?? pkg.name}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
+                <p className="mt-2 min-h-[3.5rem] text-sm leading-relaxed text-[var(--steel)]">
                   {pkg.blurb}
                 </p>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[var(--teal-deep)]">
@@ -98,7 +98,7 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
                 <p className="mt-3 text-xs font-semibold text-[var(--teal-deep)]">
                   {pkg.bestFor}
                 </p>
-                <ul className="mt-4 space-y-2 text-sm text-[var(--navy)]">
+                <ul className="mt-4 flex-1 space-y-2 text-sm text-[var(--navy)]">
                   {pkg.highlights.map((item) => (
                     <li key={item} className="flex gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-sm bg-[var(--teal)]" />

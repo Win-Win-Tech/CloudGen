@@ -208,13 +208,13 @@ export default function HomePage() {
             <Link
               key={pkg.id}
               href="/pricing#configure"
-              className="group home-rise block border-t-2 border-[var(--teal)] pt-4 transition hover:border-[var(--orange)]"
+              className="group home-rise flex h-full flex-col border-t-2 border-[var(--teal)] pt-4 transition hover:border-[var(--orange)]"
               style={{ animationDelay: `${index * 70}ms` }}
             >
               <p className="display text-lg font-bold text-[var(--ink)] group-hover:text-[var(--teal-deep)]">
                 {pkg.name.replace("Smart Patrol ", "")}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--steel)]">
                 {pkg.blurb}
               </p>
               {pkg.usdMonthly != null ? (
