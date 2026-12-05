@@ -37,14 +37,14 @@ export function PlanComparison() {
 
   return (
     <section className="space-y-6">
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="max-w-3xl">
         <p className="eyebrow">Compare packages</p>
         <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
-          Plan Comparison
+          What each product includes
         </h2>
-        <p className="mt-3 text-[var(--steel)]">
-          See what each Smart Patrol package includes. Expand a section for feature
-          detail — Ticket Complaints Tracking ships with every package.
+        <p className="mt-3 text-[var(--steel)] leading-relaxed">
+          Expand a section for feature detail. Ticket Complaints Tracking ships
+          with every SmartPatrol package.
         </p>
       </div>
 
