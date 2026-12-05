@@ -36,6 +36,16 @@ Set:
 
 Without keys, checkout runs in **demo mode** and still records the subscription intent.
 
+## Daily video social campaign
+
+Vercel Cron hits `/api/cron/social-daily` (09:30 IST) to:
+
+1. Rotate Face Attendance → QR Checkpoint → Visitor Management campaign videos
+2. Auto-post video to **Facebook Page**, **Instagram Reels**, and **X** when API tokens are set
+3. Email a digest with captions + publish results (`SOCIAL_DIGEST_TO`)
+
+Set Meta + X secrets (see `.env.example`). Without tokens the job still emails the pack and reports `skipped`. Dry-run: `GET /api/cron/social-daily?dryRun=1` with `Authorization: Bearer $CRON_SECRET`.
+
 ## Scripts
 
 ```bash
