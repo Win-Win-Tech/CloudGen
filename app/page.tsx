@@ -4,6 +4,11 @@ import Link from "next/link";
 import { HOME_FAQS } from "@/lib/homeSeo";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
+import {
+  ANNUAL_MONTHS_CHARGED,
+  formatUSD,
+  SOLUTION_PACKAGES,
+} from "@/lib/solutions";
 
 export const metadata: Metadata = {
   title: {
@@ -83,6 +88,10 @@ const audiences = [
   { label: "Apartments & societies", href: "/solutions/visitor-management-system" },
   { label: "Hospitals & campuses", href: "/industries" },
 ] as const;
+
+const featuredPackages = SOLUTION_PACKAGES.filter((p) =>
+  ["face", "qr-patrol", "visitor", "vehicle", "site-ops"].includes(p.id),
+);
 
 export default function HomePage() {
   return (
@@ -175,14 +184,65 @@ export default function HomePage() {
             <Link href="/solutions" className="btn-outline">
               View full product list
             </Link>
-            <Link href="/blog" className="btn-outline">
-              Read guides
+            <Link href="/pricing" className="btn-outline">
+              See all pricing
             </Link>
           </div>
         </div>
       </section>
 
       <section className="shell py-16 sm:py-20">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Product & pricing</p>
+          <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
+            Packages you can buy today
+          </h2>
+          <p className="mt-3 text-[var(--steel)] leading-relaxed">
+            Start with one module from {formatUSD(49)}/mo, or take Site Ops Suite
+            for the full stack. Annual billing charges {ANNUAL_MONTHS_CHARGED}{" "}
+            months for 12 months access. Ticket tracking is included.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {featuredPackages.map((pkg, index) => (
+            <Link
+              key={pkg.id}
+              href="/pricing#configure"
+              className="group home-rise block border-t-2 border-[var(--teal)] pt-4 transition hover:border-[var(--orange)]"
+              style={{ animationDelay: `${index * 70}ms` }}
+            >
+              <p className="display text-lg font-bold text-[var(--ink)] group-hover:text-[var(--teal-deep)]">
+                {pkg.name.replace("Smart Patrol ", "")}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
+                {pkg.blurb}
+              </p>
+              {pkg.usdMonthly != null ? (
+                <p className="display mt-3 text-2xl font-extrabold">
+                  {formatUSD(pkg.usdMonthly)}
+                  <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
+                    /mo
+                  </span>
+                </p>
+              ) : null}
+              <p className="mt-1 text-xs font-medium text-[var(--navy)]">
+                {pkg.unitLimit}
+              </p>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="/pricing" className="btn-primary">
+            Configure & subscribe
+          </Link>
+          <Link href="/solutions" className="btn-outline">
+            Compare products
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-y border-[var(--line)] bg-white/70 py-16 sm:py-20">
+        <div className="shell">
         <div className="max-w-2xl">
           <p className="eyebrow">Who it is for</p>
           <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -206,10 +266,10 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
-      <section className="border-y border-[var(--line)] bg-white/70 py-16 sm:py-20">
-        <div className="shell">
+      <section className="shell py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="eyebrow">Why teams choose it</p>
             <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -224,11 +284,10 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
       </section>
 
-      <section className="shell py-16 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+      <section className="border-y border-[var(--line)] bg-white/70 py-16 sm:py-20">
+        <div className="shell mx-auto max-w-3xl">
           <p className="eyebrow">FAQ</p>
           <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
             Common questions about SmartPatrol
@@ -253,7 +312,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--line)] bg-[linear-gradient(180deg,#f4f7fb_0%,#ffffff_100%)] py-16 sm:py-20">
+      <section className="bg-[linear-gradient(180deg,#f4f7fb_0%,#ffffff_100%)] py-16 sm:py-20">
         <div className="shell grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <p className="eyebrow">Next step</p>
