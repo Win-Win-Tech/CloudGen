@@ -1,6 +1,7 @@
 /**
  * Target keywords for organic ranking + manual SERP checks.
- * Prefer exact-match searches in an incognito window (India / English).
+ * Prefer exact-match searches in an incognito window (local locale / English).
+ * Clusters cover India plus APAC, EMEA and US buyer queries.
  */
 
 export type KeywordCluster = {
@@ -162,6 +163,62 @@ export const SEO_KEYWORD_CLUSTERS: KeywordCluster[] = [
       "best visitor management system for society India",
     ],
   },
+  {
+    cluster: "APAC — Malaysia / Singapore / Australia",
+    intent: "local",
+    primaryUrl: "/blog/guard-tour-system-malaysia-singapore",
+    keywords: [
+      "guard tour system Malaysia",
+      "guard tour system Singapore",
+      "QR checkpoint patrol software Malaysia",
+      "security guard patrolling app Singapore",
+      "patrol management software APAC",
+      "face biometric attendance software Australia",
+      "geofence attendance app Australia",
+      "visitor management system Singapore",
+      "digital visitor pass Singapore",
+      "condo visitor management Singapore",
+      "workforce attendance software APAC",
+    ],
+  },
+  {
+    cluster: "EMEA — UAE / Saudi / UK / Europe",
+    intent: "local",
+    primaryUrl: "/blog/guard-tour-software-uae-saudi",
+    keywords: [
+      "guard tour system UAE",
+      "guard tour software Saudi Arabia",
+      "QR checkpoint patrol Dubai",
+      "security guard patrolling app UAE",
+      "patrol management software Middle East",
+      "security operations software UK",
+      "guard tour system UK",
+      "security guard management software UK",
+      "ANPR software Europe",
+      "ANPR boom barrier Europe",
+      "vehicle entry exit software Europe",
+      "facility security software UK",
+    ],
+  },
+  {
+    cluster: "US — guard tour / attendance / visitor",
+    intent: "local",
+    primaryUrl: "/blog/best-guard-tour-app-usa",
+    keywords: [
+      "best guard tour app USA",
+      "guard tour system USA",
+      "QR checkpoint patrol software USA",
+      "security guard patrolling app United States",
+      "patrol management software USA",
+      "face recognition attendance software USA",
+      "geofence attendance app USA",
+      "security guard attendance system USA",
+      "visitor management system USA",
+      "visitor management software United States",
+      "office visitor management system USA",
+      "security guard management software USA",
+    ],
+  },
 ];
 
 /** Flat unique list for meta keywords + checklists. */
@@ -186,4 +243,9 @@ export const PRIMARY_META_KEYWORDS: string[] = [
   "security operations Madurai",
   "guard management Tamil Nadu",
   "security guard management software India",
+  "guard tour system Malaysia",
+  "guard tour system UAE",
+  "best guard tour app USA",
+  "visitor management system Singapore",
+  "face recognition attendance software USA",
 ];

@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Guides & SEO resources",
-  description: `Practical guides on guard tour, face attendance, visitors and vehicle ANPR / boom barriers from ${site.company} — builders of SmartPatrol in Madurai, India.`,
+  description: `Practical guides on guard tour, face attendance, visitors and vehicle ANPR / boom barriers from ${site.company} — for buyers across India, APAC, EMEA and the US.`,
   alternates: { canonical: absoluteUrl("/blog") },
 };
 
@@ -22,8 +22,8 @@ export default function BlogIndexPage() {
           </h1>
           <p className="mt-4 text-lg text-[var(--steel)]">
             Field-focused articles on QR patrol, attendance, visitor/vehicle gates
-            and Vision AI — written to help security and facility buyers in India
-            choose the right stack.
+            and Vision AI — written for security and facility buyers in India,
+            APAC, EMEA and the US.
           </p>
         </div>
       </section>

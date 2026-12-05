@@ -52,6 +52,15 @@ export function Footer() {
             <Link href="/blog/security-guard-management-software-india">
               Guard management software
             </Link>
+            <Link href="/blog/guard-tour-system-malaysia-singapore">
+              Guard tour Malaysia & Singapore
+            </Link>
+            <Link href="/blog/guard-tour-software-uae-saudi">
+              Guard tour UAE & Saudi
+            </Link>
+            <Link href="/blog/best-guard-tour-app-usa">
+              Best guard tour app USA
+            </Link>
             <Link href="/contact">Contact</Link>
             <Link href="/app">Get the App</Link>
             <Link href="/demo">Book a Demo</Link>

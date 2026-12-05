@@ -676,6 +676,399 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  // --- Daily regional SEO guides (APAC / EMEA / US) ---
+  {
+    slug: "guard-tour-system-malaysia-singapore",
+    title: "Guard tour system for Malaysia & Singapore sites",
+    description:
+      "How security agencies and FM teams in Malaysia and Singapore digitize QR checkpoint patrols with SmartPatrol — proof of rounds, missed-scan alerts and multi-site reporting.",
+    date: "2026-12-05",
+    readingMinutes: 7,
+    keywords: [
+      "guard tour system Malaysia",
+      "guard tour system Singapore",
+      "QR checkpoint patrol software Malaysia",
+      "security guard patrolling app Singapore",
+      "patrol management software APAC",
+      "digital guard tour system Malaysia",
+    ],
+    relatedSlugs: ["qr-checkpoint-guard-tour", "face-biometric-attendance"],
+    sections: [
+      {
+        heading: "Why APAC buyers search for digital guard tours",
+        body: [
+          "Security and facility teams across Kuala Lumpur, Penang, Johor, Singapore CBD and industrial estates still rely on paper patrol books. Clients and auditors now expect timestamped checkpoint proof — not a signed clipboard at shift end.",
+          "A mobile QR checkpoint guard tour system turns each door, stairwell, loading bay and perimeter corner into a scan event with time and location context, so missed rounds surface the same night.",
+        ],
+      },
+      {
+        heading: "What Malaysian and Singaporean sites need",
+        body: [
+          "Multi-site agencies need one playbook across condominiums, factories and commercial towers — with role-based access for supervisors in each country.",
+          "Offline-tolerant Android use, clear exception alerts, and client-ready daily reports matter more than feature bloat. Ticket Complaints Tracking should sit beside patrol so incidents do not die in chat apps.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol Checkpoint fits APAC operations",
+        body: [
+          `${site.product} Checkpoint by ${site.company} gives QR scan proof, route history and supervisor visibility. Pair with Face Attendance in Workforce Duo when you also need geofence punch discipline.`,
+          "USD packaging with local-currency planning hints (MYR / SGD) helps regional buyers compare packages before a demo. Start with Checkpoint alone, then add Attendance or Gate modules as sites grow.",
+        ],
+      },
+      {
+        heading: "Quick rollout checklist for APAC",
+        body: [
+          "Map high-risk zones and required visit frequency per site before placing codes.",
+          "Train one pilot building in under a week; expand once missed-scan reviews are weekly habit.",
+          "Share automated reports with property managers or end clients — not only internal SOC staff.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "face-biometric-attendance-software-australia",
+    title: "Face biometric attendance software for Australian sites",
+    description:
+      "Geofence face biometric attendance for security and workforce teams in Australia — cut buddy punching, prove on-site presence and feed cleaner payroll inputs.",
+    date: "2026-12-05",
+    readingMinutes: 6,
+    keywords: [
+      "face biometric attendance software Australia",
+      "face recognition attendance app Australia",
+      "geofence attendance app Australia",
+      "security guard attendance system Australia",
+      "mobile face attendance Australia",
+      "workforce attendance software APAC",
+    ],
+    relatedSlugs: ["face-biometric-attendance", "qr-checkpoint-guard-tour"],
+    sections: [
+      {
+        heading: "Distributed posts need more than a wall clock",
+        body: [
+          "Australian security and FM contracts often span campuses, mines-adjacent facilities, hospitals and retail precincts. A shared tablet at the gate does not prove who was on which post.",
+          "Face biometric attendance with liveness checks and geofencing ties each punch to a person and an approved site boundary — reducing proxy punching disputes that erode agency margins.",
+        ],
+      },
+      {
+        heading: "Attendance + patrol is the common stack",
+        body: [
+          "Buyers searching for face recognition attendance apps in Australia usually also need proof of rounds. Smart Patrol Attendance covers punch; Checkpoint covers QR tours; Workforce Duo discounts that pair.",
+          "Ticket Complaints Tracking is included so late arrivals, site hazards and client complaints have owners and timelines.",
+        ],
+      },
+      {
+        heading: "Why teams evaluate SmartPatrol from overseas",
+        body: [
+          `${site.company} ships SmartPatrol worldwide with USD commercial packages and Android Guards workflows designed for field connectivity. Book a demo to map geofences, shift rules and payroll export needs for your Australian sites.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "visitor-management-system-singapore",
+    title: "Visitor management system for Singapore buildings",
+    description:
+      "Digitize lobby and gate visitor logs for Singapore offices, condos and campuses — digital passes, host workflow and cleaner audit trails with SmartPatrol Visitor.",
+    date: "2026-12-05",
+    readingMinutes: 6,
+    keywords: [
+      "visitor management system Singapore",
+      "digital visitor pass Singapore",
+      "condo visitor management Singapore",
+      "office visitor management system Singapore",
+      "visitor entry management software APAC",
+      "visitor management for residential Singapore",
+    ],
+    relatedSlugs: ["visitor-management-system", "vehicle-management-system"],
+    sections: [
+      {
+        heading: "Peak-hour lobbies outgrow paper registers",
+        body: [
+          "Singapore office towers and condominiums see concentrated morning and evening visitor traffic. Paper registers slow the desk, create incomplete entries and make incident look-backs painful.",
+          "A visitor management system keeps gate staff on a consistent checklist — host, purpose, ID capture and pass — with searchable records for security reviews.",
+        ],
+      },
+      {
+        heading: "Visitor + vehicle at the same gate",
+        body: [
+          "Many Singapore sites also need ANPR and boom-barrier control for resident and contractor cars. Gate Duo combines Smart Patrol Visitor with Vehicle (CCTV or mobile ANPR, overstay and blacklist / whitelist SOS).",
+          "Roll out one property first, prove queue time and audit quality, then expand across the portfolio.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol helps",
+        body: [
+          `${site.product} Visitor is licensed per site with Ticket Complaints Tracking included. Compare packages on Pricing or book a demo to map lobby vs car-park workflows for your Singapore buildings.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "guard-tour-software-uae-saudi",
+    title: "Guard tour software for UAE & Saudi Arabia",
+    description:
+      "QR checkpoint patrol software for security agencies and facilities in the UAE and Saudi Arabia — timestamped rounds, supervisor alerts and multi-site control with SmartPatrol.",
+    date: "2026-12-05",
+    readingMinutes: 7,
+    keywords: [
+      "guard tour system UAE",
+      "guard tour software Saudi Arabia",
+      "QR checkpoint patrol Dubai",
+      "security guard patrolling app UAE",
+      "patrol management software Middle East",
+      "digital guard tour system GCC",
+      "security operations software Dubai",
+    ],
+    relatedSlugs: ["qr-checkpoint-guard-tour", "visitor-management-system"],
+    sections: [
+      {
+        heading: "GCC sites demand proof, not promises",
+        body: [
+          "Hotels, malls, compounds, industrial cities and critical facilities across Dubai, Abu Dhabi, Riyadh and Jeddah expect documented guard presence. Paper logbooks fail under night-shift pressure and client SLAs.",
+          "QR checkpoint patrol software creates a scan trail at each required stop so supervisors see missed rounds before the morning briefing.",
+        ],
+      },
+      {
+        heading: "Multi-national crews, one operating model",
+        body: [
+          "Agencies hiring multilingual guards need an app that is quick to train: scan code, confirm location, escalate tickets with photo evidence.",
+          "SmartPatrol Checkpoint plus included Ticket Complaints Tracking keeps patrol exceptions and site complaints in one workflow instead of scattered WhatsApp groups.",
+        ],
+      },
+      {
+        heading: "Stack modules as gates and attendance grow",
+        body: [
+          "Start with Checkpoint for tour compliance. Add Face Attendance for geofence punch, or Gate Duo when visitor passes and ANPR boom barriers matter at the same compound.",
+          `${site.company} supports international deployments with USD packaging and AED / SAR planning hints on Pricing. Book a demo to map checkpoints for your UAE or Saudi sites.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "security-operations-software-uk",
+    title: "Security operations software for UK facilities",
+    description:
+      "A practical guide to security guard management and patrol software for UK facilities, estates and multi-site agencies — attendance, QR tours, visitors and gate control.",
+    date: "2026-12-05",
+    readingMinutes: 7,
+    keywords: [
+      "security operations software UK",
+      "guard tour system UK",
+      "security guard management software UK",
+      "patrol management software UK",
+      "facility security software UK",
+      "QR checkpoint patrol UK",
+      "workforce security app UK",
+    ],
+    relatedSlugs: [
+      "qr-checkpoint-guard-tour",
+      "face-biometric-attendance",
+      "visitor-management-system",
+    ],
+    sections: [
+      {
+        heading: "UK buyers compare full shift coverage",
+        body: [
+          "Security operations software in the UK should cover who booked on, which patrol points were hit, which visitors entered and how incidents were closed — not attendance alone.",
+          "Estates, FM contractors and in-house teams use the same checklist when evaluating vendors: mobile usability, audit exports and clear commercial packaging.",
+        ],
+      },
+      {
+        heading: "Core modules that show up in UK RFPs",
+        body: [
+          "Workforce: face or geofence attendance to reduce proxy punching.",
+          "Patrol: QR or NFC-style checkpoint tours with missed-round alerts.",
+          "Gate: visitor management plus vehicle ANPR where car parks are controlled.",
+          "Operations: tickets so complaints and hazards have owners.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol maps to UK operations",
+        body: [
+          `${site.product} packages Attendance, Checkpoint, Visitor and Vehicle as single modules or Site Ops Suite. Vision AI remains quote-only for camera-heavy sites.`,
+          "Use Pricing for USD / GBP planning estimates, then book a demo to align SOPs with your sites across England, Scotland, Wales or Northern Ireland.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "anpr-vehicle-management-europe",
+    title: "ANPR vehicle management for European site gates",
+    description:
+      "How European factories, campuses and parks use ANPR boom barriers, check-in / check-out overstay and blacklist / whitelist SOS — and where SmartPatrol Vehicle fits.",
+    date: "2026-12-05",
+    readingMinutes: 6,
+    keywords: [
+      "ANPR software Europe",
+      "vehicle entry exit software Europe",
+      "ANPR boom barrier Europe",
+      "gate vehicle management Europe",
+      "automatic number plate recognition software",
+      "vehicle blacklist whitelist alert",
+      "parking vehicle log software Europe",
+    ],
+    relatedSlugs: ["vehicle-management-system", "vision-ai-cctv"],
+    sections: [
+      {
+        heading: "Three ways European gates actually run",
+        body: [
+          "CCTV ANPR: fixed cameras read plates and can open / close the boom via relay — best for busy main lanes.",
+          "Mobile ANPR + barrier: guards capture plates on the Guards app when a secondary or temporary gate needs control.",
+          "Mobile check-in / check-out: log entry and exit, then alert on overstay so docks and visitor bays stay clear.",
+        ],
+      },
+      {
+        heading: "Blacklist and whitelist SOS on every mode",
+        body: [
+          "Blacklisted plates raise an SOS and can keep the barrier closed. Whitelisted staff or resident fleets can move faster with a desk confirmation alert.",
+          "Keep one policy across CCTV and mobile lanes so security rules do not diverge between the main gate and the goods entrance.",
+        ],
+      },
+      {
+        heading: "Pair with visitor management",
+        body: [
+          "Guest cars and contractor vans often need a visitor pass first. Gate Duo combines Smart Patrol Visitor with Vehicle so people and plates share one commercial path.",
+          `${site.company} scopes camera angle, lighting and relay wiring during discovery. Contact sales for a European site walkthrough.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "best-guard-tour-app-usa",
+    title: "Best guard tour app in the USA: what to evaluate in 2026",
+    description:
+      "How US security companies and facility teams choose a guard tour and QR checkpoint patrol app — must-have features, proof of presence and how SmartPatrol compares.",
+    date: "2026-12-05",
+    readingMinutes: 7,
+    keywords: [
+      "best guard tour app USA",
+      "guard tour system USA",
+      "QR checkpoint patrol software USA",
+      "security guard patrolling app United States",
+      "patrol management software USA",
+      "digital guard tour system USA",
+      "security guard management software USA",
+    ],
+    relatedSlugs: [
+      "qr-checkpoint-guard-tour",
+      "face-biometric-attendance",
+      "visitor-management-system",
+    ],
+    sections: [
+      {
+        heading: "What “best” means for US guard tour software",
+        body: [
+          "The best guard tour app in the USA is the one officers will use on night shifts — clear checkpoint proof, short training time and reports that clients and insurers trust.",
+          "Prioritise QR or NFC-style scans with timestamps, GPS or geofence context, exception alerts and a supervisor view that does not require spreadsheet exports.",
+        ],
+      },
+      {
+        heading: "Must-have features for US agencies and FM teams",
+        body: [
+          "Checkpoint guard tour with route history and missed-round alerts.",
+          "Face or geofence attendance so proxy punching is harder across multi-state contracts.",
+          "Incident / ticket logging with photo evidence.",
+          "Visitor and vehicle modules when the same campus also runs a lobby or parking lane.",
+          "Transparent monthly and annual USD packaging.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol fits US buyers",
+        body: [
+          `${site.product} by ${site.company} combines QR checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control — with Ticket Complaints Tracking included.`,
+          "Start with Checkpoint from USD 49/month, then add modules as posts grow. Book a demo to map your US sites, or compare packages on Pricing.",
+        ],
+      },
+      {
+        heading: "Evaluation checklist",
+        body: [
+          "Can a new officer complete a round with under 15 minutes of training?",
+          "Can a client see yesterday’s missed checkpoints without calling the branch?",
+          "Is pricing clear for one site vs multi-state agencies?",
+          "Can you add visitor or ANPR later without ripping out the patrol stack?",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "face-recognition-attendance-software-usa",
+    title: "Face recognition attendance software for US security teams",
+    description:
+      "Why US security and facility teams adopt mobile face biometric attendance with geofencing — and how SmartPatrol reduces buddy punching on multi-site contracts.",
+    date: "2026-12-05",
+    readingMinutes: 6,
+    keywords: [
+      "face recognition attendance software USA",
+      "face biometric attendance software United States",
+      "geofence attendance app USA",
+      "security guard attendance system USA",
+      "mobile face attendance USA",
+      "workforce attendance software USA",
+    ],
+    relatedSlugs: ["face-biometric-attendance", "qr-checkpoint-guard-tour"],
+    sections: [
+      {
+        heading: "Buddy punching still drains US agency margins",
+        body: [
+          "When one officer punches for another, clients pay for coverage that never happened. Face recognition attendance with liveness checks makes that harder than PINs or shared tablets.",
+          "Geofencing further ties punches to the contracted site instead of a nearby parking lot or break room.",
+        ],
+      },
+      {
+        heading: "Attendance + patrol is the usual upgrade path",
+        body: [
+          "Many US buyers start with Smart Patrol Attendance, then add QR Checkpoint. Workforce Duo discounts Face + QR versus buying both alone.",
+          "Included Ticket Complaints Tracking keeps late punches, site issues and client complaints in one operations loop.",
+        ],
+      },
+      {
+        heading: "Deploy with clear privacy and site rules",
+        body: [
+          "Document who is enrolled, where geofences apply and how long attendance images are retained. SmartPatrol demos walk through field enrollment and supervisor review for US site types — warehouses, campuses, hospitals and commercial towers.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "visitor-management-system-usa",
+    title: "Visitor management system for US offices & campuses",
+    description:
+      "Digitize visitor entry for US offices, apartments and campuses — digital passes, cleaner lobbies and searchable security records with SmartPatrol Visitor.",
+    date: "2026-12-05",
+    readingMinutes: 6,
+    keywords: [
+      "visitor management system USA",
+      "visitor management software United States",
+      "digital visitor pass USA",
+      "office visitor management system USA",
+      "apartment visitor management system USA",
+      "visitor entry management software USA",
+      "campus visitor management USA",
+    ],
+    relatedSlugs: ["visitor-management-system", "vehicle-management-system"],
+    sections: [
+      {
+        heading: "US lobbies still lose time to clipboards",
+        body: [
+          "Office towers, multifamily properties and campuses need faster check-in without sacrificing who-visited-whom records. Paper badges and binders fail during peak hours and after-incident reviews.",
+          "A visitor management system standardizes host lookup, purpose, ID capture and pass printing or QR display — with searchable logs for security and compliance teams.",
+        ],
+      },
+      {
+        heading: "When to add vehicle ANPR at the same site",
+        body: [
+          "If parking lanes are as chaotic as the lobby, Gate Duo adds Smart Patrol Vehicle: CCTV or mobile ANPR, boom open/close, overstay alerts and blacklist / whitelist SOS.",
+          "Pilot one building, measure queue time and audit completeness, then expand across the portfolio.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol helps",
+        body: [
+          `${site.product} Visitor is priced per site in USD with Ticket Complaints Tracking included. Compare packages on Pricing or book a demo for your US offices and campuses.`,
+        ],
+      },
+    ],
+  },
 ];
 
 export function getProductPillar(slug: string) {

@@ -62,6 +62,15 @@ App: https://play.google.com/store/apps/details?id=com.guards.app
 - /blog/face-biometric-attendance-for-security-guards
 - /blog/guard-tour-compliance-checklist-india
 - /blog/security-operations-software-madurai
+- /blog/guard-tour-system-malaysia-singapore — Guard tour Malaysia & Singapore (APAC)
+- /blog/face-biometric-attendance-software-australia — Face attendance Australia (APAC)
+- /blog/visitor-management-system-singapore — Visitor management Singapore (APAC)
+- /blog/guard-tour-software-uae-saudi — Guard tour UAE & Saudi (EMEA / GCC)
+- /blog/security-operations-software-uk — Security operations UK (EMEA)
+- /blog/anpr-vehicle-management-europe — ANPR vehicle gates Europe (EMEA)
+- /blog/best-guard-tour-app-usa — Best guard tour app USA
+- /blog/face-recognition-attendance-software-usa — Face attendance USA
+- /blog/visitor-management-system-usa — Visitor management USA
 
 ## Primary SEO topics
 - guard tour system India / QR checkpoint patrol software / best guard tour app India
@@ -71,3 +80,6 @@ App: https://play.google.com/store/apps/details?id=com.guards.app
 - security guard management software India / facility security software India
 - CCTV attendance / ANPR software India
 - security operations Madurai / guard management Tamil Nadu
+- APAC: guard tour Malaysia / Singapore, face attendance Australia, visitor management Singapore
+- EMEA: guard tour UAE / Saudi, security operations UK, ANPR Europe
+- US: best guard tour app USA, face recognition attendance USA, visitor management USA
