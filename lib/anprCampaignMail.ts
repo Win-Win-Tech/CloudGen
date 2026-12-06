@@ -31,21 +31,22 @@ export function formatAnprCampaignDigest(
     "SMART PATROL — daily ANPR / boom barrier campaign",
     `Date: ${pack.dateKey}`,
     `Theme: ${pack.theme}`,
-    `Today's visual: ${pack.visualId}`,
-    `Visual URL: ${pack.visualUrl}`,
+    `Today's video: ${pack.visualId}`,
+    `Video URL: ${pack.videoUrl}`,
+    `Poster URL: ${pack.posterUrl}`,
     "",
     pack.emailHeadline,
     "",
     pack.emailBody,
     "",
-    `Campaign video page: ${pack.pageUrl}`,
+    `Campaign page: ${pack.pageUrl}`,
     `Solution page: ${pack.solutionUrl}`,
     "",
     "Facebook:",
     fbStatus,
     ...(facebook.kind ? [`Post type: ${facebook.kind}`] : []),
     "",
-    "Facebook caption (auto-posted with today's visual):",
+    "Facebook caption (auto-posted with today's video):",
     pack.facebookMessage,
     "",
     "—",
@@ -59,14 +60,14 @@ export function formatAnprCampaignDigest(
       <p style="margin:0 0 16px;color:#5c6b7a">${escapeHtml(pack.dateKey)} · ${escapeHtml(pack.theme)}</p>
       <h3 style="margin:0 0 8px">${escapeHtml(pack.emailHeadline)}</h3>
       <p>${escapeHtml(pack.emailBody)}</p>
-      <p style="margin:12px 0 8px"><strong>Today's visual</strong> · <code>${escapeHtml(pack.visualId)}</code></p>
-      <p><img src="${escapeHtml(pack.visualUrl)}" alt="${escapeHtml(pack.visualId)}" width="540" style="max-width:100%;border-radius:12px;border:1px solid #d9e2ec" /></p>
+      <p style="margin:12px 0 8px"><strong>Today's video</strong> · <code>${escapeHtml(pack.visualId)}</code></p>
+      <p><img src="${escapeHtml(pack.posterUrl)}" alt="${escapeHtml(pack.visualId)}" width="540" style="max-width:100%;border-radius:12px;border:1px solid #d9e2ec" /></p>
       <p>
-        <a href="${escapeHtml(pack.pageUrl)}">Campaign video</a>
+        <a href="${escapeHtml(pack.videoUrl)}">Today's MP4</a>
+        &nbsp;·&nbsp;
+        <a href="${escapeHtml(pack.pageUrl)}">Campaign page</a>
         &nbsp;·&nbsp;
         <a href="${escapeHtml(pack.solutionUrl)}">Vehicle / ANPR product</a>
-        &nbsp;·&nbsp;
-        <a href="${escapeHtml(pack.visualUrl)}">Today's image</a>
       </p>
       <h3 style="margin:20px 0 8px">Facebook</h3>
       <p><strong>${escapeHtml(fbStatus)}</strong>${facebook.kind ? ` · ${escapeHtml(facebook.kind)}` : ""}</p>
