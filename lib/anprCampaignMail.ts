@@ -2,6 +2,7 @@ import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
+import type { XPostResult } from "@/lib/xVideoPost";
 import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
@@ -21,6 +22,10 @@ type ChannelStatus = {
   youtube: Pick<
     YouTubeUploadResult,
     "posted" | "videoId" | "url" | "skipped" | "error"
+  >;
+  x: Pick<
+    XPostResult,
+    "posted" | "tweetId" | "url" | "skipped" | "error" | "kind"
   >;
 };
 
@@ -46,6 +51,16 @@ function youtubeStatusLine(youtube: ChannelStatus["youtube"]) {
   return `YouTube auto-post failed (${youtube.error || "unknown error"})`;
 }
 
+function xStatusLine(x: ChannelStatus["x"]) {
+  if (x.posted) {
+    return `Posted to X / Twitter (id: ${x.tweetId}${x.url ? ` · ${x.url}` : ""})`;
+  }
+  if (x.skipped) {
+    return `X auto-post skipped (${x.error || "not configured"})`;
+  }
+  return `X auto-post failed (${x.error || "unknown error"})`;
+}
+
 export function formatAnprCampaignDigest(
   pack: AnprCampaignPack,
   channels: ChannelStatus,
@@ -54,6 +69,7 @@ export function formatAnprCampaignDigest(
   const contact = anprCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
   const ytStatus = youtubeStatusLine(channels.youtube);
+  const xStatus = xStatusLine(channels.x);
 
   const text = [
     "SMART PATROL — daily ANPR / boom barrier campaign",
@@ -77,8 +93,15 @@ export function formatAnprCampaignDigest(
     "YouTube:",
     ytStatus,
     "",
-    "Caption / description used for auto-post:",
+    "X / Twitter:",
+    xStatus,
+    ...(channels.x.kind ? [`Post type: ${channels.x.kind}`] : []),
+    "",
+    "Facebook caption:",
     pack.facebookMessage,
+    "",
+    "X caption:",
+    pack.xMessage,
     "",
     "—",
     contact,
@@ -108,8 +131,18 @@ export function formatAnprCampaignDigest(
           ? ` · <a href="${escapeHtml(channels.youtube.url)}">Open video</a>`
           : ""
       }</p>
-      <h3 style="margin:20px 0 8px">Caption / description</h3>
+      <h3 style="margin:20px 0 8px">X / Twitter</h3>
+      <p><strong>${escapeHtml(xStatus)}</strong>${
+        channels.x.kind ? ` · ${escapeHtml(channels.x.kind)}` : ""
+      }${
+        channels.x.url
+          ? ` · <a href="${escapeHtml(channels.x.url)}">Open post</a>`
+          : ""
+      }</p>
+      <h3 style="margin:20px 0 8px">Facebook caption</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.facebookMessage)}</pre>
+      <h3 style="margin:20px 0 8px">X caption</h3>
+      <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.xMessage)}</pre>
       <hr style="border:none;border-top:1px solid #d9e2ec;margin:24px 0" />
       <pre style="white-space:pre-wrap;font-family:Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5c6b7a;margin:0">${escapeHtml(contact)}</pre>
     </div>
