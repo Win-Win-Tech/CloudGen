@@ -1,5 +1,4 @@
 import { GoogleAuth } from "google-auth-library";
-import { site } from "@/lib/site";
 
 export type GscQueryRow = {
   query: string;
@@ -23,13 +22,28 @@ export type GscDailyReport = {
     ctr: number;
     position: number;
   } | null;
-  /** Top Google search keywords that showed/clicked through to the site. */
+  /**
+   * Every Google search keyword Search Console returned for the period
+   * (named queries only — Google may anonymize some low-volume queries).
+   * Sorted by clicks desc, then impressions desc.
+   */
   topQueries: GscQueryRow[];
-  /** Top landing pages from Google Search. */
+  /** Landing pages from Google Search for the same period. */
   topPages: GscQueryRow[];
+  /** True when more rows existed than we fetched (should be rare). */
+  queriesTruncated?: boolean;
+  pagesTruncated?: boolean;
 };
 
 const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+
+/** GSC API max rows per request. */
+const GSC_PAGE_SIZE = 25_000;
+/** Soft cap so a huge property cannot blow up the digest email / cron. */
+const MAX_QUERY_ROWS = 5_000;
+const MAX_PAGE_ROWS = 1_000;
+/** Lookback window (inclusive days) ending at the last "final" GSC day. */
+const LOOKBACK_DAYS = 28;
 
 function credentialsFromEnv(): object | null {
   const raw = process.env.GA_SERVICE_ACCOUNT_JSON?.trim();
@@ -65,13 +79,15 @@ function ymd(d: Date) {
 }
 
 /**
- * GSC search analytics usually lag 2–3 days. Use a 7-day window ending 3 days ago.
+ * GSC search analytics usually lag 2–3 days. Use a 28-day window ending
+ * 3 days ago so the daily email lists the full set of customer search
+ * keywords (not just a short 7-day sample).
  */
 function defaultDateRange() {
   const end = new Date();
   end.setUTCDate(end.getUTCDate() - 3);
   const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 6);
+  start.setUTCDate(start.getUTCDate() - (LOOKBACK_DAYS - 1));
   return { startDate: ymd(start), endDate: ymd(end) };
 }
 
@@ -80,14 +96,16 @@ function num(v: unknown) {
   return Number.isFinite(n) ? n : 0;
 }
 
+type GscApiRow = {
+  keys?: string[];
+  clicks?: number;
+  impressions?: number;
+  ctr?: number;
+  position?: number;
+};
+
 function mapRows(
-  rows: Array<{
-    keys?: string[];
-    clicks?: number;
-    impressions?: number;
-    ctr?: number;
-    position?: number;
-  }> | undefined,
+  rows: GscApiRow[] | undefined,
   keyLabel: "query" | "page",
 ): GscQueryRow[] {
   return (rows || []).map((row) => ({
@@ -97,6 +115,15 @@ function mapRows(
     ctr: num(row.ctr),
     position: num(row.position),
   }));
+}
+
+/** Prefer clicked keywords, then high-impression discovery terms. */
+export function sortGscRows(rows: GscQueryRow[]): GscQueryRow[] {
+  return [...rows].sort((a, b) => {
+    if (b.clicks !== a.clicks) return b.clicks - a.clicks;
+    if (b.impressions !== a.impressions) return b.impressions - a.impressions;
+    return a.query.localeCompare(b.query);
+  });
 }
 
 function emptyReport(partial?: Partial<GscDailyReport>): GscDailyReport {
@@ -133,13 +160,7 @@ async function searchAnalytics(
 
   const json = (await res.json().catch(() => ({}))) as {
     error?: { message?: string; status?: string };
-    rows?: Array<{
-      keys?: string[];
-      clicks?: number;
-      impressions?: number;
-      ctr?: number;
-      position?: number;
-    }>;
+    rows?: GscApiRow[];
   };
 
   if (!res.ok) {
@@ -150,6 +171,60 @@ async function searchAnalytics(
   }
 
   return json;
+}
+
+/**
+ * Page through Search Console until exhausted or softCap is reached.
+ * Returns mapped + sorted rows and whether we stopped early.
+ */
+async function fetchAllDimensionRows(
+  accessToken: string,
+  siteUrl: string,
+  startDate: string,
+  endDate: string,
+  dimension: "query" | "page",
+  softCap: number,
+): Promise<{ rows: GscQueryRow[]; truncated: boolean }> {
+  const collected: GscApiRow[] = [];
+  let startRow = 0;
+  let truncated = false;
+
+  while (collected.length < softCap) {
+    const pageLimit = Math.min(GSC_PAGE_SIZE, softCap - collected.length);
+    const res = await searchAnalytics(accessToken, siteUrl, {
+      startDate,
+      endDate,
+      dimensions: [dimension],
+      rowLimit: pageLimit,
+      startRow,
+      dataState: "final",
+      type: "web",
+    });
+    const batch = res.rows || [];
+    if (batch.length === 0) break;
+    collected.push(...batch);
+    if (batch.length < pageLimit) break;
+    startRow += batch.length;
+    if (collected.length >= softCap) {
+      // One more probe to see if more data exists beyond the soft cap.
+      const probe = await searchAnalytics(accessToken, siteUrl, {
+        startDate,
+        endDate,
+        dimensions: [dimension],
+        rowLimit: 1,
+        startRow: collected.length,
+        dataState: "final",
+        type: "web",
+      });
+      truncated = (probe.rows?.length || 0) > 0;
+      break;
+    }
+  }
+
+  return {
+    rows: sortGscRows(mapRows(collected, dimension)),
+    truncated,
+  };
 }
 
 /**
@@ -190,28 +265,31 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
       });
     }
 
-    const [totalsRes, queriesRes, pagesRes] = await Promise.all([
+    const [totalsRes, queries, pages] = await Promise.all([
       searchAnalytics(accessToken, siteUrl, {
         startDate,
         endDate,
         dimensions: [],
         rowLimit: 1,
         dataState: "final",
+        type: "web",
       }),
-      searchAnalytics(accessToken, siteUrl, {
+      fetchAllDimensionRows(
+        accessToken,
+        siteUrl,
         startDate,
         endDate,
-        dimensions: ["query"],
-        rowLimit: 25,
-        dataState: "final",
-      }),
-      searchAnalytics(accessToken, siteUrl, {
+        "query",
+        MAX_QUERY_ROWS,
+      ),
+      fetchAllDimensionRows(
+        accessToken,
+        siteUrl,
         startDate,
         endDate,
-        dimensions: ["page"],
-        rowLimit: 10,
-        dataState: "final",
-      }),
+        "page",
+        MAX_PAGE_ROWS,
+      ),
     ]);
 
     const totalRow = totalsRes.rows?.[0];
@@ -235,8 +313,10 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
       startDate,
       endDate,
       totals,
-      topQueries: mapRows(queriesRes.rows, "query"),
-      topPages: mapRows(pagesRes.rows, "page"),
+      topQueries: queries.rows,
+      topPages: pages.rows,
+      queriesTruncated: queries.truncated,
+      pagesTruncated: pages.truncated,
     };
   } catch (err) {
     return emptyReport({
@@ -256,4 +336,16 @@ export function formatCtr(ctr: number) {
 
 export function formatPosition(position: number) {
   return position > 0 ? position.toFixed(1) : "—";
+}
+
+/** Sum of named-query metrics (may be less than totals due to anonymized queries). */
+export function sumGscRows(rows: GscQueryRow[]) {
+  return rows.reduce(
+    (acc, r) => {
+      acc.clicks += r.clicks;
+      acc.impressions += r.impressions;
+      return acc;
+    },
+    { clicks: 0, impressions: 0 },
+  );
 }
