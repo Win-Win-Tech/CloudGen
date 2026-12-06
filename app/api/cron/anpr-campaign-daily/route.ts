@@ -24,7 +24,7 @@ function authorized(req: Request) {
  * - Auto-post to the Facebook Page when META_PAGE_* is set
  * - Email the management team the campaign pack + post status
  *
- * Schedule: vercel.json → 45 1 * * * (07:15 IST)
+ * Schedule: vercel.json → 45 10 * * * (16:15 IST / 4:15 PM IST)
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
