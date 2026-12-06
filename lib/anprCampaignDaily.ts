@@ -7,6 +7,8 @@ export type AnprCampaignPack = {
   pageUrl: string;
   solutionUrl: string;
   facebookMessage: string;
+  /** Short caption for X / Twitter (≤280 chars) */
+  xMessage: string;
   emailHeadline: string;
   emailBody: string;
   hashtags: string[];
@@ -148,12 +150,18 @@ export function getAnprCampaignPack(date = new Date()): AnprCampaignPack {
     hashtags.join(" "),
   ].join("\n");
 
+  const xTags = hashtags.slice(0, 4).join(" ");
+  const xFull = `${pick.facebookHook}\n\n${pageUrl}\n\n${xTags}`;
+  const xShort = `${pick.facebookHook}\n${pageUrl}\n${xTags}`;
+  const xMessage = (xFull.length <= 280 ? xFull : xShort).slice(0, 280);
+
   return {
     dateKey: date.toISOString().slice(0, 10),
     theme: pick.theme,
     pageUrl,
     solutionUrl,
     facebookMessage,
+    xMessage,
     emailHeadline: pick.headline,
     emailBody: pick.body,
     hashtags,
