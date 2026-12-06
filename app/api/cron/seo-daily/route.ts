@@ -30,7 +30,7 @@ function authorized(req: Request) {
  * - CRM nurture emails due today (day 2 / 5 / 10; day 0 also fires on form submit)
  * - Email digests
  *
- * Schedule: vercel.json → 30 3 * * * (09:00 IST)
+ * Schedule: vercel.json → 30 1 * * * (07:00 IST)
  * CRM stays on this job so we do not exceed Hobby cron limits / intervals.
  */
 export async function GET(req: Request) {

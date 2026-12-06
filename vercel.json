@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/seo-daily",
-      "schedule": "30 3 * * *"
+      "schedule": "30 1 * * *"
     },
     {
       "path": "/api/cron/anpr-campaign-daily",
