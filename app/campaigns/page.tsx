@@ -6,13 +6,19 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "SmartPatrol Campaign Videos",
   description:
-    "Watch CloudGen SmartPatrol campaign videos — face biometric attendance, QR checkpoint patrol, and visitor management.",
+    "Watch CloudGen SmartPatrol campaign videos — face biometric attendance, QR checkpoint patrol, visitor management, and CCTV ANPR boom barrier control.",
   alternates: {
     canonical: absoluteUrl("/campaigns"),
   },
 };
 
 const CAMPAIGNS = [
+  {
+    href: "/campaigns/anpr-boom-barrier",
+    title: "CCTV ANPR + Boom Barrier",
+    body: "Plate reads on gate cameras, auto open/close for registered vehicles, daily management email.",
+    poster: "/campaigns/anpr-boom-barrier-campaign-poster.jpg",
+  },
   {
     href: "/campaigns/face-biometric-attendance",
     title: "Face Biometric Attendance",
@@ -45,14 +51,14 @@ export default function CampaignsIndexPage() {
             SmartPatrol videos
           </h1>
           <p className="mt-4 max-w-2xl text-base text-white/80">
-            Product explainers for {site.company} — attendance, patrol, and
-            visitor control.
+            Product explainers for {site.company} — attendance, patrol, visitor
+            control, and CCTV ANPR boom barriers.
           </p>
         </div>
       </section>
 
       <section className="shell py-14">
-        <ul className="grid gap-8 md:grid-cols-3">
+        <ul className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
           {CAMPAIGNS.map((c) => (
             <li key={c.href} className="flex flex-col">
               <Link

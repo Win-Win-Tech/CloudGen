@@ -5,6 +5,10 @@
       "schedule": "30 3 * * *"
     },
     {
+      "path": "/api/cron/anpr-campaign-daily",
+      "schedule": "45 1 * * *"
+    },
+    {
       "path": "/api/cron/social-daily",
       "schedule": "0 4 * * *"
     }
