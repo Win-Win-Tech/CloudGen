@@ -1,5 +1,6 @@
 import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
+import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
@@ -13,7 +14,10 @@ function escapeHtml(value: string) {
 
 export function formatAnprCampaignDigest(
   pack: AnprCampaignPack,
-  facebook: { posted: boolean; postId?: string; skipped?: boolean; error?: string },
+  facebook: Pick<
+    FacebookPostResult,
+    "posted" | "postId" | "skipped" | "error" | "kind"
+  >,
 ) {
   const subject = `[ANPR campaign daily] ${pack.dateKey} · ${pack.theme}`;
   const contact = anprCampaignContactBlock();
@@ -27,6 +31,8 @@ export function formatAnprCampaignDigest(
     "SMART PATROL — daily ANPR / boom barrier campaign",
     `Date: ${pack.dateKey}`,
     `Theme: ${pack.theme}`,
+    `Today's visual: ${pack.visualId}`,
+    `Visual URL: ${pack.visualUrl}`,
     "",
     pack.emailHeadline,
     "",
@@ -37,8 +43,9 @@ export function formatAnprCampaignDigest(
     "",
     "Facebook:",
     fbStatus,
+    ...(facebook.kind ? [`Post type: ${facebook.kind}`] : []),
     "",
-    "Suggested Facebook copy (also used for auto-post when configured):",
+    "Facebook caption (auto-posted with today's visual):",
     pack.facebookMessage,
     "",
     "—",
@@ -52,13 +59,17 @@ export function formatAnprCampaignDigest(
       <p style="margin:0 0 16px;color:#5c6b7a">${escapeHtml(pack.dateKey)} · ${escapeHtml(pack.theme)}</p>
       <h3 style="margin:0 0 8px">${escapeHtml(pack.emailHeadline)}</h3>
       <p>${escapeHtml(pack.emailBody)}</p>
+      <p style="margin:12px 0 8px"><strong>Today's visual</strong> · <code>${escapeHtml(pack.visualId)}</code></p>
+      <p><img src="${escapeHtml(pack.visualUrl)}" alt="${escapeHtml(pack.visualId)}" width="540" style="max-width:100%;border-radius:12px;border:1px solid #d9e2ec" /></p>
       <p>
         <a href="${escapeHtml(pack.pageUrl)}">Campaign video</a>
         &nbsp;·&nbsp;
         <a href="${escapeHtml(pack.solutionUrl)}">Vehicle / ANPR product</a>
+        &nbsp;·&nbsp;
+        <a href="${escapeHtml(pack.visualUrl)}">Today's image</a>
       </p>
       <h3 style="margin:20px 0 8px">Facebook</h3>
-      <p><strong>${escapeHtml(fbStatus)}</strong></p>
+      <p><strong>${escapeHtml(fbStatus)}</strong>${facebook.kind ? ` · ${escapeHtml(facebook.kind)}` : ""}</p>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.facebookMessage)}</pre>
       <hr style="border:none;border-top:1px solid #d9e2ec;margin:24px 0" />
       <pre style="white-space:pre-wrap;font-family:Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5c6b7a;margin:0">${escapeHtml(contact)}</pre>
@@ -70,7 +81,10 @@ export function formatAnprCampaignDigest(
 
 export async function sendAnprCampaignDigest(
   pack: AnprCampaignPack,
-  facebook: { posted: boolean; postId?: string; skipped?: boolean; error?: string },
+  facebook: Pick<
+    FacebookPostResult,
+    "posted" | "postId" | "skipped" | "error" | "kind"
+  >,
 ) {
   const { subject, text, html } = formatAnprCampaignDigest(pack, facebook);
   const to =
