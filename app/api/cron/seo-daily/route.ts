@@ -13,7 +13,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 90;
 
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -162,7 +162,13 @@ export async function GET(req: Request) {
           endDate: gsc.endDate,
           error: gsc.error,
           totals: gsc.totals,
-          topQueries: gsc.topQueries.slice(0, 10),
+          queryCount: gsc.topQueries.length,
+          pageCount: gsc.topPages.length,
+          queriesTruncated: gsc.queriesTruncated || false,
+          pagesTruncated: gsc.pagesTruncated || false,
+          // Full keyword list is in the email; keep the JSON payload short.
+          topQueries: gsc.topQueries.slice(0, 25),
+          topPages: gsc.topPages.slice(0, 15),
         }
       : { configured: false },
     analytics: ga

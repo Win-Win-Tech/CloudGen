@@ -1,7 +1,7 @@
 import type { GaDailyReport } from "@/lib/gaReport";
 import { formatDuration, formatPct } from "@/lib/gaReport";
 import type { GscDailyReport, GscQueryRow } from "@/lib/gscReport";
-import { formatCtr, formatPosition } from "@/lib/gscReport";
+import { formatCtr, formatPosition, sumGscRows } from "@/lib/gscReport";
 import type { SeoDailyReport } from "@/lib/seoDaily";
 import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
@@ -124,6 +124,18 @@ function gscTableHtml(rows: GscQueryRow[], empty: string, firstCol: string) {
   return `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px">${head}${body}</table>`;
 }
 
+function gscAnonymizedNote(gsc: GscDailyReport) {
+  const t = gsc.totals;
+  if (!t) return [];
+  const named = sumGscRows(gsc.topQueries);
+  const missingClicks = Math.max(0, t.clicks - named.clicks);
+  const missingImpressions = Math.max(0, t.impressions - named.impressions);
+  if (missingClicks === 0 && missingImpressions === 0) return [];
+  return [
+    `Note: ${missingClicks} click(s) and ${missingImpressions} impression(s) are in period totals but not attached to a named keyword (Google anonymizes some low-volume queries).`,
+  ];
+}
+
 function gscTextBlock(gsc: GscDailyReport | null | undefined) {
   if (!gsc) {
     return ["Google Search keywords:", "- Not included in this run."];
@@ -139,10 +151,20 @@ function gscTextBlock(gsc: GscDailyReport | null | undefined) {
   }
 
   const t = gsc.totals!;
+  const queryCount = gsc.topQueries.length;
+  const pageCount = gsc.topPages.length;
+  const anonNote = gscAnonymizedNote(gsc);
+  const truncNote = gsc.queriesTruncated
+    ? ` (list capped; more keywords exist in Search Console)`
+    : "";
+  const pageTruncNote = gsc.pagesTruncated
+    ? ` (list capped; more pages exist in Search Console)`
+    : "";
+
   return [
     "Google Search keywords (Search Console)",
     `Property: ${gsc.siteUrl}`,
-    `Period: ${gsc.startDate} → ${gsc.endDate} (GSC data lags ~2–3 days)`,
+    `Period: ${gsc.startDate} → ${gsc.endDate} (last 28 final days; GSC lags ~2–3 days)`,
     "",
     "People from Google Search (period totals):",
     `- Clicks (visited from Google): ${t.clicks}`,
@@ -150,10 +172,12 @@ function gscTextBlock(gsc: GscDailyReport | null | undefined) {
     `- CTR: ${formatCtr(t.ctr)}`,
     `- Avg position: ${formatPosition(t.position)}`,
     "",
-    "Top keywords customers typed in Google:",
+    `All keywords customers typed in Google (${queryCount})${truncNote}:`,
+    "Each row: search text | clicks | impressions | CTR | avg position",
     ...gscTableText(gsc.topQueries, "No keyword data yet for this period."),
+    ...(anonNote.length ? ["", ...anonNote] : []),
     "",
-    "Top landing pages from Google:",
+    `All landing pages from Google (${pageCount})${pageTruncNote}:`,
     ...gscTableText(gsc.topPages, "No page data yet for this period."),
   ];
 }
@@ -170,9 +194,19 @@ function gscHtmlBlock(gsc: GscDailyReport | null | undefined) {
   }
 
   const t = gsc.totals!;
+  const queryCount = gsc.topQueries.length;
+  const pageCount = gsc.topPages.length;
+  const anon = gscAnonymizedNote(gsc);
+  const truncHtml = gsc.queriesTruncated
+    ? `<p style="color:#b45309;font-size:13px">List capped — more keywords exist in Search Console.</p>`
+    : "";
+  const pageTruncHtml = gsc.pagesTruncated
+    ? `<p style="color:#b45309;font-size:13px">List capped — more pages exist in Search Console.</p>`
+    : "";
+
   return `
     <p style="color:#5c6b7a;margin:0 0 8px">Property <code>${escapeHtml(String(gsc.siteUrl))}</code><br/>
-    Period <strong>${escapeHtml(String(gsc.startDate))}</strong> → <strong>${escapeHtml(String(gsc.endDate))}</strong> (Search Console lags ~2–3 days)</p>
+    Period <strong>${escapeHtml(String(gsc.startDate))}</strong> → <strong>${escapeHtml(String(gsc.endDate))}</strong> (last 28 final days; Search Console lags ~2–3 days)</p>
     <h4 style="margin:12px 0 6px">People from Google Search</h4>
     <ul>
       <li>Clicks (visited from Google): <strong>${t.clicks}</strong></li>
@@ -180,13 +214,20 @@ function gscHtmlBlock(gsc: GscDailyReport | null | undefined) {
       <li>CTR: <strong>${escapeHtml(formatCtr(t.ctr))}</strong></li>
       <li>Avg position: <strong>${escapeHtml(formatPosition(t.position))}</strong></li>
     </ul>
-    <h4 style="margin:12px 0 6px">Keywords customers searched on Google</h4>
-    ${gscTableHtml(gsc.topQueries, "No keyword data yet for this period.", "Keyword")}
-    <h4 style="margin:12px 0 6px">Landing pages from Google</h4>
+    <h4 style="margin:12px 0 6px">All keywords customers searched on Google (${queryCount})</h4>
+    <p style="color:#5c6b7a;margin:0 0 8px;font-size:13px">Every named Search Console query for this period, with clicks, impressions, CTR and average position (sorted by clicks, then impressions).</p>
+    ${truncHtml}
+    ${gscTableHtml(gsc.topQueries, "No keyword data yet for this period.", "Search text / keyword")}
+    ${
+      anon.length
+        ? `<p style="color:#5c6b7a;font-size:13px">${escapeHtml(anon[0]!)}</p>`
+        : ""
+    }
+    <h4 style="margin:12px 0 6px">All landing pages from Google (${pageCount})</h4>
+    ${pageTruncHtml}
     ${gscTableHtml(gsc.topPages, "No page data yet for this period.", "Page")}
   `;
 }
-
 function gaHtmlBlock(ga: GaDailyReport | null | undefined) {
   if (!ga) {
     return `<p style="color:#5c6b7a">Not included in this run.</p>`;
@@ -276,7 +317,7 @@ export function formatSeoDigest(
     "",
     ...gaTextBlock(ga),
     "",
-    "Today's keyword focus (optimize titles/H1/FAQ or a short guide):",
+    "Internal SEO targets for today (not customer searches — optimize titles/H1/FAQ):",
     ...kw,
     "",
     "Search Console links:",
@@ -315,7 +356,8 @@ export function formatSeoDigest(
       ${gscHtmlBlock(gsc)}
       <h3 style="margin:20px 0 8px">Google Analytics</h3>
       ${gaHtmlBlock(ga)}
-      <h3 style="margin:20px 0 8px">Keyword focus today</h3>
+      <h3 style="margin:20px 0 8px">Internal SEO targets today</h3>
+      <p style="color:#5c6b7a;font-size:13px;margin:0 0 8px">Rotating focus cluster for content work — not the live customer search list above.</p>
       ${kwHtml}
       <h3 style="margin:20px 0 8px">Search Console links</h3>
       <ul>
