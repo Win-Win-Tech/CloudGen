@@ -72,6 +72,13 @@ function buildThemes(): Theme[] {
 
   const alwaysOn: Theme[] = [
     {
+      theme: "CCTV ANPR boom barrier campaign",
+      pagePath: "/campaigns/anpr-boom-barrier",
+      hook: "CCTV ANPR + boom barrier auto open/close",
+      body: "Registered vehicles get hands-free gate control — plate read on camera, boom opens and closes via relay, and management can get daily email visibility.",
+      cta: `Watch the campaign: ${absoluteUrl("/campaigns/anpr-boom-barrier")}`,
+    },
+    {
       theme: "SmartPatrol platform",
       pagePath: "/",
       hook: "One platform for site security work",
