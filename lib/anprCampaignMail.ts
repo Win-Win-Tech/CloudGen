@@ -1,6 +1,7 @@
 import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
+import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
@@ -12,20 +13,47 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-export function formatAnprCampaignDigest(
-  pack: AnprCampaignPack,
+type ChannelStatus = {
   facebook: Pick<
     FacebookPostResult,
     "posted" | "postId" | "skipped" | "error" | "kind"
-  >,
+  >;
+  youtube: Pick<
+    YouTubeUploadResult,
+    "posted" | "videoId" | "url" | "skipped" | "error"
+  >;
+};
+
+function facebookStatusLine(
+  facebook: ChannelStatus["facebook"],
+) {
+  if (facebook.posted) {
+    return `Posted to Facebook Page (id: ${facebook.postId})`;
+  }
+  if (facebook.skipped) {
+    return `Facebook auto-post skipped (${facebook.error || "not configured"})`;
+  }
+  return `Facebook auto-post failed (${facebook.error || "unknown error"})`;
+}
+
+function youtubeStatusLine(youtube: ChannelStatus["youtube"]) {
+  if (youtube.posted) {
+    return `Uploaded to YouTube (id: ${youtube.videoId}${youtube.url ? ` · ${youtube.url}` : ""})`;
+  }
+  if (youtube.skipped) {
+    return `YouTube auto-post skipped (${youtube.error || "not configured"})`;
+  }
+  return `YouTube auto-post failed (${youtube.error || "unknown error"})`;
+}
+
+export function formatAnprCampaignDigest(
+  pack: AnprCampaignPack,
+  channels: ChannelStatus,
 ) {
   const subject = `[ANPR campaign daily] ${pack.dateKey} · ${pack.theme}`;
   const contact = anprCampaignContactBlock();
-  const fbStatus = facebook.posted
-    ? `Posted to Facebook Page (id: ${facebook.postId})`
-    : facebook.skipped
-      ? `Facebook auto-post skipped (${facebook.error || "not configured"})`
-      : `Facebook auto-post failed (${facebook.error || "unknown error"})`;
+  const fbStatus = facebookStatusLine(channels.facebook);
+  const ytStatus = youtubeStatusLine(channels.youtube);
 
   const text = [
     "SMART PATROL — daily ANPR / boom barrier campaign",
@@ -44,9 +72,12 @@ export function formatAnprCampaignDigest(
     "",
     "Facebook:",
     fbStatus,
-    ...(facebook.kind ? [`Post type: ${facebook.kind}`] : []),
+    ...(channels.facebook.kind ? [`Post type: ${channels.facebook.kind}`] : []),
     "",
-    "Facebook caption (auto-posted with today's video):",
+    "YouTube:",
+    ytStatus,
+    "",
+    "Caption / description used for auto-post:",
     pack.facebookMessage,
     "",
     "—",
@@ -70,7 +101,14 @@ export function formatAnprCampaignDigest(
         <a href="${escapeHtml(pack.solutionUrl)}">Vehicle / ANPR product</a>
       </p>
       <h3 style="margin:20px 0 8px">Facebook</h3>
-      <p><strong>${escapeHtml(fbStatus)}</strong>${facebook.kind ? ` · ${escapeHtml(facebook.kind)}` : ""}</p>
+      <p><strong>${escapeHtml(fbStatus)}</strong>${channels.facebook.kind ? ` · ${escapeHtml(channels.facebook.kind)}` : ""}</p>
+      <h3 style="margin:20px 0 8px">YouTube</h3>
+      <p><strong>${escapeHtml(ytStatus)}</strong>${
+        channels.youtube.url
+          ? ` · <a href="${escapeHtml(channels.youtube.url)}">Open video</a>`
+          : ""
+      }</p>
+      <h3 style="margin:20px 0 8px">Caption / description</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.facebookMessage)}</pre>
       <hr style="border:none;border-top:1px solid #d9e2ec;margin:24px 0" />
       <pre style="white-space:pre-wrap;font-family:Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5c6b7a;margin:0">${escapeHtml(contact)}</pre>
@@ -82,12 +120,9 @@ export function formatAnprCampaignDigest(
 
 export async function sendAnprCampaignDigest(
   pack: AnprCampaignPack,
-  facebook: Pick<
-    FacebookPostResult,
-    "posted" | "postId" | "skipped" | "error" | "kind"
-  >,
+  channels: ChannelStatus,
 ) {
-  const { subject, text, html } = formatAnprCampaignDigest(pack, facebook);
+  const { subject, text, html } = formatAnprCampaignDigest(pack, channels);
   const to =
     process.env.ANPR_CAMPAIGN_TO?.trim() ||
     process.env.SOCIAL_DIGEST_TO?.trim() ||
