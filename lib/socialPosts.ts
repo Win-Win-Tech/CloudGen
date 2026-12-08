@@ -1,3 +1,9 @@
+import {
+  campaignCaptions,
+  campaignVideoPublicUrl,
+  getDailyVideoCampaign,
+  type VideoCampaign,
+} from "@/lib/campaignVideos";
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { SOLUTION_PACKAGES, formatUSD } from "@/lib/solutions";
@@ -15,12 +21,23 @@ export type DailySocialPack = {
     description: string;
     talkTrack: string;
   };
+  /** Daily rotating campaign video for auto-post. */
+  video: {
+    campaignId: string;
+    title: string;
+    videoUrl: string;
+    posterPath: string;
+    pageUrl: string;
+  };
 };
 
 function dayIndex(date = new Date()) {
-  // Stable day-of-year rotation (UTC).
   const start = Date.UTC(date.getUTCFullYear(), 0, 0);
-  const now = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const now = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
   return Math.floor((now - start) / 86_400_000);
 }
 
@@ -111,7 +128,65 @@ function buildThemes(): Theme[] {
   return [...alwaysOn, ...pillarThemes, ...blogThemes];
 }
 
-export function getDailySocialPack(date = new Date()): DailySocialPack {
+function packFromVideoCampaign(
+  campaign: VideoCampaign,
+  dateKey: string,
+): DailySocialPack {
+  const captions = campaignCaptions(campaign);
+  return {
+    dateKey,
+    theme: campaign.title,
+    pageUrl: captions.pageUrl,
+    hashtags: campaign.hashtags,
+    x: captions.x,
+    facebook: captions.facebook,
+    instagram: captions.instagram,
+    youtube: {
+      title: `${campaign.hook} | ${site.product}`,
+      description: [
+        campaign.body,
+        "",
+        `Watch: ${captions.pageUrl}`,
+        "",
+        `Company: ${site.company}`,
+        `Web: ${site.url}`,
+        `Contact: ${site.phone}`,
+        "",
+        captions.tags,
+      ].join("\n"),
+      talkTrack: [
+        `Open with: "${campaign.hook}".`,
+        `Explain in 45–60s: ${campaign.body}`,
+        `Close with CTA to ${captions.pageUrl} or book a demo.`,
+        "Use today's campaign video cut for Shorts / Reels.",
+      ].join(" "),
+    },
+    video: {
+      campaignId: campaign.id,
+      title: campaign.title,
+      videoUrl: campaignVideoPublicUrl(campaign),
+      posterPath: campaign.posterPath,
+      pageUrl: captions.pageUrl,
+    },
+  };
+}
+
+/**
+ * Daily social pack.
+ * Prefer rotating campaign-video themes so auto-post captions match the video.
+ * Falls back to text themes when forceTextThemes is set (tests / preview).
+ */
+export function getDailySocialPack(
+  date = new Date(),
+  opts?: { forceTextThemes?: boolean },
+): DailySocialPack {
+  const dateKey = date.toISOString().slice(0, 10);
+  const campaign = getDailyVideoCampaign(date);
+
+  if (!opts?.forceTextThemes) {
+    return packFromVideoCampaign(campaign, dateKey);
+  }
+
   const themes = buildThemes();
   const pick = themes[dayIndex(date) % themes.length]!;
   const pageUrl = absoluteUrl(pick.pagePath);
@@ -145,29 +220,6 @@ export function getDailySocialPack(date = new Date()): DailySocialPack {
     tagLine,
   ].join("\n");
 
-  const youtube = {
-    title: `${pick.hook} | ${site.product}`,
-    description: [
-      pick.body,
-      "",
-      pick.cta,
-      "",
-      `Company: ${site.company}`,
-      `Web: ${site.url}`,
-      `Contact: ${site.phone}`,
-      "",
-      tagLine,
-    ].join("\n"),
-    talkTrack: [
-      `Open with: "${pick.hook}".`,
-      `Explain in 45–60s: ${pick.body}`,
-      `Close with CTA: ${pick.cta}`,
-      "Show the Guards app screen or website module if filming today.",
-    ].join(" "),
-  };
-
-  const dateKey = date.toISOString().slice(0, 10);
-
   return {
     dateKey,
     theme: pick.theme,
@@ -176,6 +228,32 @@ export function getDailySocialPack(date = new Date()): DailySocialPack {
     x,
     facebook,
     instagram,
-    youtube,
+    youtube: {
+      title: `${pick.hook} | ${site.product}`,
+      description: [
+        pick.body,
+        "",
+        pick.cta,
+        "",
+        `Company: ${site.company}`,
+        `Web: ${site.url}`,
+        `Contact: ${site.phone}`,
+        "",
+        tagLine,
+      ].join("\n"),
+      talkTrack: [
+        `Open with: "${pick.hook}".`,
+        `Explain in 45–60s: ${pick.body}`,
+        `Close with CTA: ${pick.cta}`,
+        "Show the Guards app screen or website module if filming today.",
+      ].join(" "),
+    },
+    video: {
+      campaignId: campaign.id,
+      title: campaign.title,
+      videoUrl: campaignVideoPublicUrl(campaign),
+      posterPath: campaign.posterPath,
+      pageUrl: campaignCaptions(campaign).pageUrl,
+    },
   };
 }
