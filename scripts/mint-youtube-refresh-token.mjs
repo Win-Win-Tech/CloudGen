@@ -7,10 +7,19 @@
  * 2. OAuth client (Desktop or Web) → copy client id + secret
  * 3. OAuth consent screen includes yourself as a test user (while in Testing)
  *
+ * IMPORTANT (Testing apps):
+ * Google OAuth apps in "Testing" publish status expire refresh tokens after
+ * ~7 days. If daily uploads start failing with invalid_grant, re-run this
+ * script, or publish the consent screen / keep re-minting.
+ *
+ * If invalid_grant appears sooner, revoke app access at
+ * https://myaccount.google.com/permissions then re-run with prompt=consent.
+ *
  * Usage:
  *   YOUTUBE_CLIENT_ID=... YOUTUBE_CLIENT_SECRET=... node scripts/mint-youtube-refresh-token.mjs
  *
- * Then paste the printed refresh token into Vercel as YOUTUBE_REFRESH_TOKEN.
+ * Then paste the printed refresh token into Vercel as YOUTUBE_REFRESH_TOKEN
+ * (full value, no spaces/quotes) and Redeploy Production.
  */
 
 import http from "node:http";

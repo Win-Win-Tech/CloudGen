@@ -20,6 +20,13 @@ export function facebookPageConfigured() {
   );
 }
 
+function annotateFacebookError(message: string) {
+  if (/session has expired|access token.*expired|OAuthException/i.test(message)) {
+    return `${message} — remint a never-expiring Page token with scripts/mint-facebook-page-token.mjs and update META_PAGE_ACCESS_TOKEN in Vercel`;
+  }
+  return message;
+}
+
 async function graphFormPost(
   path: string,
   fields: Record<string, string>,
@@ -73,7 +80,9 @@ export async function postToFacebookPage(opts: {
         configured: true,
         posted: false,
         kind: "link",
-        error: json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        error: annotateFacebookError(
+          json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        ),
       };
     }
     return { configured: true, posted: true, postId: json.id, kind: "link" };
@@ -82,7 +91,9 @@ export async function postToFacebookPage(opts: {
       configured: true,
       posted: false,
       kind: "link",
-      error: err instanceof Error ? err.message : "Facebook post failed",
+      error: annotateFacebookError(
+        err instanceof Error ? err.message : "Facebook post failed",
+      ),
     };
   }
 }
@@ -119,7 +130,9 @@ export async function postPhotoToFacebookPage(opts: {
         configured: true,
         posted: false,
         kind: "photo",
-        error: json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        error: annotateFacebookError(
+          json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        ),
       };
     }
     return { configured: true, posted: true, postId: json.id, kind: "photo" };
@@ -128,7 +141,9 @@ export async function postPhotoToFacebookPage(opts: {
       configured: true,
       posted: false,
       kind: "photo",
-      error: err instanceof Error ? err.message : "Facebook photo post failed",
+      error: annotateFacebookError(
+        err instanceof Error ? err.message : "Facebook photo post failed",
+      ),
     };
   }
 }
@@ -167,7 +182,9 @@ export async function postVideoToFacebookPage(opts: {
         configured: true,
         posted: false,
         kind: "video",
-        error: json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        error: annotateFacebookError(
+          json.error?.message || `Facebook Graph API HTTP ${json.status}`,
+        ),
       };
     }
     return { configured: true, posted: true, postId: json.id, kind: "video" };
@@ -176,7 +193,9 @@ export async function postVideoToFacebookPage(opts: {
       configured: true,
       posted: false,
       kind: "video",
-      error: err instanceof Error ? err.message : "Facebook video post failed",
+      error: annotateFacebookError(
+        err instanceof Error ? err.message : "Facebook video post failed",
+      ),
     };
   }
 }

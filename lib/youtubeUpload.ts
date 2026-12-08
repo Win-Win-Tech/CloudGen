@@ -166,10 +166,14 @@ export async function uploadVideoToYouTube(opts: {
       url: `https://www.youtube.com/watch?v=${json.id}`,
     };
   } catch (err) {
+    let message = err instanceof Error ? err.message : "YouTube upload failed";
+    if (/invalid_grant/i.test(message)) {
+      message = `${message} — re-run scripts/mint-youtube-refresh-token.mjs, update YOUTUBE_REFRESH_TOKEN in Vercel, redeploy (Testing apps expire refresh tokens ~every 7 days)`;
+    }
     return {
       configured: true,
       posted: false,
-      error: err instanceof Error ? err.message : "YouTube upload failed",
+      error: message,
     };
   }
 }
