@@ -6,6 +6,10 @@ import {
   postToFacebookPage,
   postVideoToFacebookPage,
 } from "@/lib/facebookPagePost";
+import {
+  instagramReelConfigured,
+  postReelToInstagram,
+} from "@/lib/instagramReelPost";
 import { mailConfigured } from "@/lib/mail";
 import {
   uploadVideoToYouTube,
@@ -27,7 +31,7 @@ function authorized(req: Request) {
 /**
  * Daily SMART PATROL ANPR / boom barrier campaign.
  * - Rotating short VIDEO (7 pre-built variants)
- * - Posts the same day's video to Facebook Page + YouTube + X (Twitter)
+ * - Posts the same day's video to Facebook + Instagram + YouTube + X
  * - Emails management the campaign pack + post status
  *
  * Schedule: vercel.json → 10 3 * * * (08:40 IST / 8:40 AM IST)
@@ -41,7 +45,7 @@ export async function GET(req: Request) {
   const videoTitle = `SmartPatrol · ${pack.theme}`.slice(0, 100);
   const youtubeTags = pack.hashtags.map((t) => t.replace(/^#/, ""));
 
-  const [facebookRaw, youtube, x] = await Promise.all([
+  const [facebookRaw, instagram, youtube, x] = await Promise.all([
     facebookPageConfigured()
       ? postVideoToFacebookPage({
           title: videoTitle,
@@ -54,6 +58,19 @@ export async function GET(req: Request) {
           skipped: true as const,
           kind: "video" as const,
           error: "META_PAGE_ID / META_PAGE_ACCESS_TOKEN not set",
+        }),
+    instagramReelConfigured()
+      ? postReelToInstagram({
+          caption: pack.facebookMessage,
+          videoUrl: pack.videoUrl,
+        })
+      : Promise.resolve({
+          configured: false,
+          posted: false,
+          skipped: true as const,
+          kind: "reel" as const,
+          error:
+            "META_IG_USER_ID / META_PAGE_ACCESS_TOKEN not set — Instagram auto-post skipped",
         }),
     youtubeUploadConfigured()
       ? uploadVideoToYouTube({
@@ -109,16 +126,23 @@ export async function GET(req: Request) {
     provider: "none",
   };
   if (mailConfigured()) {
-    mail = await sendAnprCampaignDigest(pack, { facebook, youtube, x });
+    mail = await sendAnprCampaignDigest(pack, {
+      facebook,
+      instagram,
+      youtube,
+      x,
+    });
   }
 
   return NextResponse.json({
     ok:
       facebook.posted ||
+      instagram.posted ||
       youtube.posted ||
       x.posted ||
       mail.sent ||
       facebook.skipped === true ||
+      instagram.skipped === true ||
       youtube.skipped === true ||
       x.skipped === true,
     dateKey: pack.dateKey,
@@ -128,6 +152,7 @@ export async function GET(req: Request) {
     posterUrl: pack.posterUrl,
     pageUrl: pack.pageUrl,
     facebook,
+    instagram,
     youtube,
     x,
     mail,
