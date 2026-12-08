@@ -11,6 +11,7 @@ import {
   uploadVideoToYouTube,
   youtubeUploadConfigured,
 } from "@/lib/youtubeUpload";
+import { postVideoToX, xPostConfigured } from "@/lib/xVideoPost";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ function authorized(req: Request) {
 /**
  * Daily SMART PATROL ANPR / boom barrier campaign.
  * - Rotating short VIDEO (7 pre-built variants)
- * - Posts the same day's video to Facebook Page + YouTube
+ * - Posts the same day's video to Facebook Page + YouTube + X (Twitter)
  * - Emails management the campaign pack + post status
  *
  * Schedule: vercel.json → 45 10 * * * (16:15 IST / 4:15 PM IST)
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
   const videoTitle = `SmartPatrol · ${pack.theme}`.slice(0, 100);
   const youtubeTags = pack.hashtags.map((t) => t.replace(/^#/, ""));
 
-  const [facebookRaw, youtube] = await Promise.all([
+  const [facebookRaw, youtube, x] = await Promise.all([
     facebookPageConfigured()
       ? postVideoToFacebookPage({
           title: videoTitle,
@@ -73,6 +74,18 @@ export async function GET(req: Request) {
           error:
             "YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN not set",
         }),
+    xPostConfigured()
+      ? postVideoToX({
+          text: pack.xMessage,
+          videoUrl: pack.videoUrl,
+        })
+      : Promise.resolve({
+          configured: false,
+          posted: false,
+          skipped: true as const,
+          error:
+            "X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET not set",
+        }),
   ]);
 
   let facebook = facebookRaw;
@@ -96,16 +109,18 @@ export async function GET(req: Request) {
     provider: "none",
   };
   if (mailConfigured()) {
-    mail = await sendAnprCampaignDigest(pack, { facebook, youtube });
+    mail = await sendAnprCampaignDigest(pack, { facebook, youtube, x });
   }
 
   return NextResponse.json({
     ok:
       facebook.posted ||
       youtube.posted ||
+      x.posted ||
       mail.sent ||
       facebook.skipped === true ||
-      youtube.skipped === true,
+      youtube.skipped === true ||
+      x.skipped === true,
     dateKey: pack.dateKey,
     theme: pack.theme,
     visualId: pack.visualId,
@@ -114,6 +129,7 @@ export async function GET(req: Request) {
     pageUrl: pack.pageUrl,
     facebook,
     youtube,
+    x,
     mail,
   });
 }
