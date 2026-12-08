@@ -30,7 +30,7 @@ function authorized(req: Request) {
  * - Posts the same day's video to Facebook Page + YouTube + X (Twitter)
  * - Emails management the campaign pack + post status
  *
- * Schedule: vercel.json → 45 10 * * * (16:15 IST / 4:15 PM IST)
+ * Schedule: vercel.json → 0 3 * * * (08:30 IST / 8:30 AM IST)
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
