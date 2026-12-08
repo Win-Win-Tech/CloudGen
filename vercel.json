@@ -10,7 +10,7 @@
     },
     {
       "path": "/api/cron/social-daily",
-      "schedule": "0 4 * * *"
+      "schedule": "30 1 * * *"
     }
   ]
 }
