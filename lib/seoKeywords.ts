@@ -226,6 +226,20 @@ export const ALL_SEO_KEYWORDS: string[] = Array.from(
   new Set(SEO_KEYWORD_CLUSTERS.flatMap((c) => c.keywords)),
 );
 
+/**
+ * Priority product / Tamil Nadu search themes for the daily SEO digest.
+ * The email lists GSC queries that match these seeds or are closely related.
+ */
+export const SEO_DIGEST_FOCUS_SEEDS: string[] = [
+  "face biometric mobile app tamilnadu",
+  "qr code checkpoint scanning & patrolling system face biometric attendance",
+  "qr code checkpoint scan patrolling",
+  "qr pass visitor management tamilnadu",
+  "cctv anpr vehicle management system tamilnadu",
+  "cctv anpr boom barrier vehicle management system tamilnadu",
+  "cctv anpr boom barrier auto gate open close vehicle management system tamilnadu",
+];
+
 /** High-priority terms for <meta name="keywords"> (keep focused). */
 export const PRIMARY_META_KEYWORDS: string[] = [
   "CloudGen Technologies",

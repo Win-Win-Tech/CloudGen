@@ -1,7 +1,17 @@
 import type { GaDailyReport } from "@/lib/gaReport";
 import { formatDuration, formatPct } from "@/lib/gaReport";
-import type { GscDailyReport, GscQueryRow } from "@/lib/gscReport";
-import { formatCtr, formatPosition, sumGscRows } from "@/lib/gscReport";
+import type {
+  GscDailyReport,
+  GscQueryPageRow,
+  GscQueryRow,
+} from "@/lib/gscReport";
+import {
+  formatCtr,
+  formatPosition,
+  shortGscPagePath,
+  sumGscRows,
+} from "@/lib/gscReport";
+import { SEO_DIGEST_FOCUS_SEEDS } from "@/lib/seoKeywords";
 import type { SeoDailyReport } from "@/lib/seoDaily";
 import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
@@ -97,6 +107,21 @@ function gscTableText(rows: GscQueryRow[], empty: string) {
   ];
 }
 
+function gscFocusQueryPageText(
+  rows: GscQueryPageRow[],
+  siteUrl: string | null | undefined,
+  empty: string,
+) {
+  if (!rows.length) return [empty];
+  return [
+    "Keyword | Page | Position | Clicks | Impressions | CTR",
+    ...rows.map((r) => {
+      const page = shortGscPagePath(r.page, siteUrl);
+      return `${r.query} | ${page} | ${formatPosition(r.position)} | ${r.clicks} | ${r.impressions} | ${formatCtr(r.ctr)}`;
+    }),
+  ];
+}
+
 function gscTableHtml(rows: GscQueryRow[], empty: string, firstCol: string) {
   if (!rows.length) {
     return `<p style="color:#5c6b7a">${escapeHtml(empty)}</p>`;
@@ -120,6 +145,40 @@ function gscTableHtml(rows: GscQueryRow[], empty: string, firstCol: string) {
       <td align="right" style="padding:6px 8px;border-bottom:1px solid #eef2f6">${escapeHtml(formatPosition(r.position))}</td>
     </tr>`,
     )
+    .join("");
+  return `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px">${head}${body}</table>`;
+}
+
+function gscFocusQueryPageHtml(
+  rows: GscQueryPageRow[],
+  siteUrl: string | null | undefined,
+  empty: string,
+) {
+  if (!rows.length) {
+    return `<p style="color:#5c6b7a">${escapeHtml(empty)}</p>`;
+  }
+  const head = `
+    <tr>
+      <th align="left" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">Keyword</th>
+      <th align="left" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">Page</th>
+      <th align="right" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">Position</th>
+      <th align="right" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">Clicks</th>
+      <th align="right" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">Impressions</th>
+      <th align="right" style="padding:6px 8px;border-bottom:1px solid #d9e2ec">CTR</th>
+    </tr>`;
+  const body = rows
+    .map((r) => {
+      const page = shortGscPagePath(r.page, siteUrl);
+      return `
+    <tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eef2f6;max-width:220px;word-break:break-word">${escapeHtml(r.query)}</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eef2f6;max-width:200px;word-break:break-word"><code style="font-size:12px">${escapeHtml(page)}</code></td>
+      <td align="right" style="padding:6px 8px;border-bottom:1px solid #eef2f6"><strong>${escapeHtml(formatPosition(r.position))}</strong></td>
+      <td align="right" style="padding:6px 8px;border-bottom:1px solid #eef2f6">${r.clicks}</td>
+      <td align="right" style="padding:6px 8px;border-bottom:1px solid #eef2f6">${r.impressions}</td>
+      <td align="right" style="padding:6px 8px;border-bottom:1px solid #eef2f6">${escapeHtml(formatCtr(r.ctr))}</td>
+    </tr>`;
+    })
     .join("");
   return `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px">${head}${body}</table>`;
 }
@@ -153,6 +212,8 @@ function gscTextBlock(gsc: GscDailyReport | null | undefined) {
   const t = gsc.totals!;
   const queryCount = gsc.topQueries.length;
   const pageCount = gsc.topPages.length;
+  const focusRows = gsc.focusQueryPages || [];
+  const focusCount = focusRows.length;
   const anonNote = gscAnonymizedNote(gsc);
   const truncNote = gsc.queriesTruncated
     ? ` (list capped; more keywords exist in Search Console)`
@@ -171,6 +232,18 @@ function gscTextBlock(gsc: GscDailyReport | null | undefined) {
     `- Impressions (showed in Google results): ${t.impressions}`,
     `- CTR: ${formatCtr(t.ctr)}`,
     `- Avg position: ${formatPosition(t.position)}`,
+    "",
+    `Focus / related product keywords with page + position (${focusCount}):`,
+    "Includes the Tamil Nadu / ANPR / QR / biometric seed themes and closely related customer searches.",
+    "Tracked seed themes:",
+    ...SEO_DIGEST_FOCUS_SEEDS.map((s) => `- ${s}`),
+    "",
+    "Each row: keyword | page | position | clicks | impressions | CTR",
+    ...gscFocusQueryPageText(
+      focusRows,
+      gsc.siteUrl,
+      "No matching / related keyword×page rows yet for this period.",
+    ),
     "",
     `All keywords customers typed in Google (${queryCount})${truncNote}:`,
     "Each row: search text | clicks | impressions | CTR | avg position",
@@ -196,6 +269,8 @@ function gscHtmlBlock(gsc: GscDailyReport | null | undefined) {
   const t = gsc.totals!;
   const queryCount = gsc.topQueries.length;
   const pageCount = gsc.topPages.length;
+  const focusRows = gsc.focusQueryPages || [];
+  const focusCount = focusRows.length;
   const anon = gscAnonymizedNote(gsc);
   const truncHtml = gsc.queriesTruncated
     ? `<p style="color:#b45309;font-size:13px">List capped — more keywords exist in Search Console.</p>`
@@ -203,6 +278,9 @@ function gscHtmlBlock(gsc: GscDailyReport | null | undefined) {
   const pageTruncHtml = gsc.pagesTruncated
     ? `<p style="color:#b45309;font-size:13px">List capped — more pages exist in Search Console.</p>`
     : "";
+  const seedListHtml = `<ul style="margin:0 0 8px;padding-left:18px;color:#5c6b7a;font-size:13px">${SEO_DIGEST_FOCUS_SEEDS.map(
+    (s) => `<li>${escapeHtml(s)}</li>`,
+  ).join("")}</ul>`;
 
   return `
     <p style="color:#5c6b7a;margin:0 0 8px">Property <code>${escapeHtml(String(gsc.siteUrl))}</code><br/>
@@ -214,6 +292,14 @@ function gscHtmlBlock(gsc: GscDailyReport | null | undefined) {
       <li>CTR: <strong>${escapeHtml(formatCtr(t.ctr))}</strong></li>
       <li>Avg position: <strong>${escapeHtml(formatPosition(t.position))}</strong></li>
     </ul>
+    <h4 style="margin:12px 0 6px">Focus / related keywords · page · position (${focusCount})</h4>
+    <p style="color:#5c6b7a;margin:0 0 8px;font-size:13px">Customer Google searches that match these product themes or are closely related — with landing page path and average position.</p>
+    ${seedListHtml}
+    ${gscFocusQueryPageHtml(
+      focusRows,
+      gsc.siteUrl,
+      "No matching / related keyword×page rows yet for this period.",
+    )}
     <h4 style="margin:12px 0 6px">All keywords customers searched on Google (${queryCount})</h4>
     <p style="color:#5c6b7a;margin:0 0 8px;font-size:13px">Every named Search Console query for this period, with clicks, impressions, CTR and average position (sorted by clicks, then impressions).</p>
     ${truncHtml}
