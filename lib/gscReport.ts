@@ -1,7 +1,18 @@
 import { GoogleAuth } from "google-auth-library";
+import { SEO_DIGEST_FOCUS_SEEDS } from "@/lib/seoKeywords";
 
 export type GscQueryRow = {
   query: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+};
+
+/** Keyword + landing page + position from Search Console (query × page). */
+export type GscQueryPageRow = {
+  query: string;
+  page: string;
   clicks: number;
   impressions: number;
   ctr: number;
@@ -30,9 +41,15 @@ export type GscDailyReport = {
   topQueries: GscQueryRow[];
   /** Landing pages from Google Search for the same period. */
   topPages: GscQueryRow[];
+  /**
+   * Focus / related product keywords with landing page + average position.
+   * Filtered to SEO_DIGEST_FOCUS_SEEDS and closely related customer queries.
+   */
+  focusQueryPages: GscQueryPageRow[];
   /** True when more rows existed than we fetched (should be rare). */
   queriesTruncated?: boolean;
   pagesTruncated?: boolean;
+  queryPagesTruncated?: boolean;
 };
 
 const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
@@ -42,8 +59,51 @@ const GSC_PAGE_SIZE = 25_000;
 /** Soft cap so a huge property cannot blow up the digest email / cron. */
 const MAX_QUERY_ROWS = 5_000;
 const MAX_PAGE_ROWS = 1_000;
+const MAX_QUERY_PAGE_ROWS = 5_000;
+/** Cap how many focus keyword×page rows we render in the email. */
+const MAX_FOCUS_EMAIL_ROWS = 200;
 /** Lookback window (inclusive days) ending at the last "final" GSC day. */
 const LOOKBACK_DAYS = 28;
+
+const RELATED_STOP_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "app",
+  "auto",
+  "code",
+  "for",
+  "in",
+  "of",
+  "on",
+  "or",
+  "system",
+  "the",
+  "to",
+  "with",
+]);
+
+const RELATED_STRONG_TOKENS = new Set([
+  "anpr",
+  "attendance",
+  "barrier",
+  "biometric",
+  "boom",
+  "cctv",
+  "checkpoint",
+  "face",
+  "gate",
+  "mobile",
+  "patrolling",
+  "patrol",
+  "qr",
+  "tamilnadu",
+  "tamil",
+  "nadu",
+  "vehicle",
+  "visitor",
+  "pass",
+]);
 
 function credentialsFromEnv(): object | null {
   const raw = process.env.GA_SERVICE_ACCOUNT_JSON?.trim();
@@ -135,8 +195,78 @@ function emptyReport(partial?: Partial<GscDailyReport>): GscDailyReport {
     totals: null,
     topQueries: [],
     topPages: [],
+    focusQueryPages: [],
     ...partial,
   };
+}
+
+function tokenizeSearchText(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length > 2 && !RELATED_STOP_WORDS.has(t));
+}
+
+/** True when a live GSC query matches a focus seed or is closely related. */
+export function isRelatedFocusQuery(
+  query: string,
+  seeds: string[] = SEO_DIGEST_FOCUS_SEEDS,
+): boolean {
+  const q = query.toLowerCase().trim();
+  if (!q) return false;
+  const qTokens = new Set(tokenizeSearchText(q));
+
+  for (const seed of seeds) {
+    const s = seed.toLowerCase().trim();
+    if (!s) continue;
+    if (q === s || q.includes(s) || s.includes(q)) return true;
+
+    const sTokens = tokenizeSearchText(s);
+    if (!sTokens.length) continue;
+    const overlap = sTokens.filter((t) => qTokens.has(t));
+    if (overlap.length >= 2) return true;
+    if (
+      overlap.length >= 1 &&
+      overlap.some((t) => RELATED_STRONG_TOKENS.has(t))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function sortGscQueryPageRows(rows: GscQueryPageRow[]): GscQueryPageRow[] {
+  return [...rows].sort((a, b) => {
+    if (b.clicks !== a.clicks) return b.clicks - a.clicks;
+    if (b.impressions !== a.impressions) return b.impressions - a.impressions;
+    if (a.position !== b.position) return a.position - b.position;
+    return a.query.localeCompare(b.query);
+  });
+}
+
+export function filterFocusQueryPages(
+  rows: GscQueryPageRow[],
+  seeds: string[] = SEO_DIGEST_FOCUS_SEEDS,
+): GscQueryPageRow[] {
+  return sortGscQueryPageRows(
+    rows.filter((r) => isRelatedFocusQuery(r.query, seeds)),
+  ).slice(0, MAX_FOCUS_EMAIL_ROWS);
+}
+
+/** Shorten landing URLs for email tables. */
+export function shortGscPagePath(pageUrl: string, siteUrl?: string | null) {
+  try {
+    const u = new URL(pageUrl);
+    const path = `${u.pathname}${u.search}` || "/";
+    return path;
+  } catch {
+    if (siteUrl && pageUrl.startsWith(siteUrl)) {
+      const rest = pageUrl.slice(siteUrl.length);
+      return rest.startsWith("/") ? rest : `/${rest}`;
+    }
+    return pageUrl;
+  }
 }
 
 async function searchAnalytics(
@@ -228,6 +358,65 @@ async function fetchAllDimensionRows(
 }
 
 /**
+ * Page through Search Console query × page rows (keyword + landing + position).
+ */
+async function fetchAllQueryPageRows(
+  accessToken: string,
+  siteUrl: string,
+  startDate: string,
+  endDate: string,
+  softCap: number,
+): Promise<{ rows: GscQueryPageRow[]; truncated: boolean }> {
+  const collected: GscApiRow[] = [];
+  let startRow = 0;
+  let truncated = false;
+
+  while (collected.length < softCap) {
+    const pageLimit = Math.min(GSC_PAGE_SIZE, softCap - collected.length);
+    const res = await searchAnalytics(accessToken, siteUrl, {
+      startDate,
+      endDate,
+      dimensions: ["query", "page"],
+      rowLimit: pageLimit,
+      startRow,
+      dataState: "final",
+      type: "web",
+    });
+    const batch = res.rows || [];
+    if (batch.length === 0) break;
+    collected.push(...batch);
+    if (batch.length < pageLimit) break;
+    startRow += batch.length;
+    if (collected.length >= softCap) {
+      const probe = await searchAnalytics(accessToken, siteUrl, {
+        startDate,
+        endDate,
+        dimensions: ["query", "page"],
+        rowLimit: 1,
+        startRow: collected.length,
+        dataState: "final",
+        type: "web",
+      });
+      truncated = (probe.rows?.length || 0) > 0;
+      break;
+    }
+  }
+
+  const rows = sortGscQueryPageRows(
+    collected.map((row) => ({
+      query: row.keys?.[0] || "(unknown query)",
+      page: row.keys?.[1] || "(unknown page)",
+      clicks: num(row.clicks),
+      impressions: num(row.impressions),
+      ctr: num(row.ctr),
+      position: num(row.position),
+    })),
+  );
+
+  return { rows, truncated };
+}
+
+/**
  * Pull Google Search Console keyword + landing data for the daily digest.
  * Reuses GA_SERVICE_ACCOUNT_JSON. Add that service account email as a user
  * on the Search Console property, and enable the Search Console API in GCP.
@@ -265,7 +454,7 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
       });
     }
 
-    const [totalsRes, queries, pages] = await Promise.all([
+    const [totalsRes, queries, pages, queryPages] = await Promise.all([
       searchAnalytics(accessToken, siteUrl, {
         startDate,
         endDate,
@@ -289,6 +478,13 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
         endDate,
         "page",
         MAX_PAGE_ROWS,
+      ),
+      fetchAllQueryPageRows(
+        accessToken,
+        siteUrl,
+        startDate,
+        endDate,
+        MAX_QUERY_PAGE_ROWS,
       ),
     ]);
 
@@ -315,8 +511,10 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
       totals,
       topQueries: queries.rows,
       topPages: pages.rows,
+      focusQueryPages: filterFocusQueryPages(queryPages.rows),
       queriesTruncated: queries.truncated,
       pagesTruncated: pages.truncated,
+      queryPagesTruncated: queryPages.truncated,
     };
   } catch (err) {
     return emptyReport({

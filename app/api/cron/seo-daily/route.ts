@@ -164,11 +164,14 @@ export async function GET(req: Request) {
           totals: gsc.totals,
           queryCount: gsc.topQueries.length,
           pageCount: gsc.topPages.length,
+          focusQueryPageCount: gsc.focusQueryPages.length,
           queriesTruncated: gsc.queriesTruncated || false,
           pagesTruncated: gsc.pagesTruncated || false,
+          queryPagesTruncated: gsc.queryPagesTruncated || false,
           // Full keyword list is in the email; keep the JSON payload short.
           topQueries: gsc.topQueries.slice(0, 25),
           topPages: gsc.topPages.slice(0, 15),
+          focusQueryPages: gsc.focusQueryPages.slice(0, 25),
         }
       : { configured: false },
     analytics: ga
