@@ -317,7 +317,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     inrSetup: 3000,
     solutionIds: ["visitor-management", "vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
-      "Visitor + vehicle ANPR / boom barrier",
+      "QR Pass Visitor + plate match → barrier open",
       "List ₹6,000/mo → ₹5,300/mo",
       "Ticket Complaints Tracking System",
       "Single-site gate operations",
@@ -340,7 +340,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
       ...COMMON_SOLUTION_IDS,
     ],
     highlights: [
-      "Face + QR + Visitor + Vehicle",
+      "Face + QR + QR Pass Visitor + Vehicle",
       "List ₹11,000/mo → ₹8,500/mo",
       "Ticket Complaints Tracking System",
       "Best value full site operations",
