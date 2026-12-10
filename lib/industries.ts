@@ -53,7 +53,7 @@ export const INDUSTRIES: Industry[] = [
     modules: [
       "Smart Patrol Checkpoint",
       "Ticket Complaints Tracking",
-      "Smart Patrol Visitor",
+      "Smart Patrol QR Pass Visitor",
       "Smart Patrol Vehicle",
     ],
   },
@@ -86,7 +86,7 @@ export const INDUSTRIES: Industry[] = [
     modules: [
       "Smart Patrol Attendance",
       "Smart Patrol Checkpoint",
-      "Smart Patrol Visitor",
+      "Smart Patrol QR Pass Visitor",
       "Smart Patrol Vision AI",
     ],
   },
@@ -102,7 +102,7 @@ export const INDUSTRIES: Industry[] = [
       "ANPR check-in / check-out at school gates with overstay and blacklist SOS",
       "Keep principal and admin offices informed via daily automated reports",
     ],
-    modules: ["Smart Patrol Checkpoint", "Smart Patrol Visitor", "Smart Patrol Vehicle"],
+    modules: ["Smart Patrol Checkpoint", "Smart Patrol QR Pass Visitor", "Smart Patrol Vehicle"],
   },
   {
     slug: "it-sector",

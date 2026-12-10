@@ -16,7 +16,7 @@ export const HOME_FAQS = [
   {
     question: "Does SmartPatrol include visitor and vehicle management?",
     answer:
-      "Yes. SmartPatrol Visitor issues digital visitor passes with host approval. SmartPatrol Vehicle uses CCTV or mobile ANPR, can open and close boom barriers via relay, logs check-in / check-out and overstay, and sends blacklist / whitelist SOS alerts. Buy modules alone or as Gate Duo / Site Ops Suite.",
+      "Yes. SmartPatrol QR Pass Visitor issues digital visitor passes with host approval. SmartPatrol Vehicle runs CCTV ANPR → plate match → barrier open, logs check-in / check-out and overstay, and sends blacklist / whitelist SOS alerts. Buy modules alone or as Gate Duo / Site Ops Suite.",
   },
   {
     question: "How much does SmartPatrol cost?",

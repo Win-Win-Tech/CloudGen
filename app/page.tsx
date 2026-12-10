@@ -51,13 +51,13 @@ const pillars = [
     href: "/solutions/qr-checkpoint-guard-tour",
   },
   {
-    title: "Visitor gate",
-    body: "Digital visitor passes, host approval, and a clear entry trail.",
+    title: "QR Pass Visitor gate",
+    body: "QR visitor passes, host approval, and a clear entry trail.",
     href: "/solutions/visitor-management-system",
   },
   {
     title: "Vehicle gate (ANPR)",
-    body: "CCTV or mobile plate read, boom barrier open/close, overstay and SOS lists.",
+    body: "CCTV ANPR → plate match → barrier open, overstay and SOS lists.",
     href: "/solutions/vehicle-management-system",
   },
 ] as const;

@@ -42,14 +42,14 @@ App: https://play.google.com/store/apps/details?id=com.guards.app
 - Custom — Web App / Mobile App / Website Development
 - CCTV — Attendance, People Counting, ANPR, OCR
 
-## Smart Patrol packages (USD catalog; checkout INR or USD mode)
-- Smart Patrol Attendance — $49/mo · $490/yr (upto 25 users)
-- Smart Patrol Checkpoint — $49/mo · $490/yr (upto 20 codes)
-- Smart Patrol Visitor — $79/mo · $790/yr (per site)
-- Smart Patrol Vehicle — $79/mo · $790/yr (per site)
-- Smart Patrol Workforce Duo (Face + QR) — $89/mo · $890/yr
-- Smart Patrol Gate Duo (Visitor + Vehicle) — $139/mo · $1,390/yr
-- Smart Patrol Site Ops Suite (all four) — $199/mo · $1,990/yr
+## Smart Patrol packages (INR catalog; checkout INR+GST or USD LUT)
+- Smart Patrol Attendance — ₹2,500/mo · ₹25,000/yr (25 users)
+- Smart Patrol Checkpoint — ₹2,500/mo · ₹25,000/yr (25 codes)
+- Smart Patrol QR Pass Visitor — ₹3,000/mo · ₹30,000/yr (per site)
+- Smart Patrol Vehicle — ₹3,000/mo · ₹30,000/yr (per site; CCTV ANPR → plate match → barrier open)
+- Smart Patrol Workforce Duo (Face + QR) — ₹4,500/mo · ₹45,000/yr
+- Smart Patrol Gate Duo (QR Pass Visitor + Vehicle) — ₹5,300/mo · ₹53,000/yr
+- Smart Patrol Site Ops Suite (all four) — ₹8,500/mo · ₹85,000/yr
 - Smart Patrol Vision AI / Industry Suite / Custom Build — Quote
 - Ticket Complaints Tracking included on every package
 - Annual billing = 10× monthly (2 months free)

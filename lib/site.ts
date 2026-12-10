@@ -17,7 +17,7 @@ export const site = {
   founderEmail: "ravit@cloudgentechnologies.com",
   /** Default automated lead recipients (override with LEAD_INBOX env). */
   leadEmails: ["sales@cloudgentechnologies.com"] as const,
-  supportEmail: "info@smartpatrol.asia",
+  supportEmail: "sales@cloudgentechnologies.com",
   phone: "+91 82483 59796",
   phoneHref: "tel:+918248359796",
   /**

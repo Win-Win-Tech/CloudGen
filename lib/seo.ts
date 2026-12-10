@@ -128,7 +128,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
     title: "Visitor Management System for Sites & Societies",
     h1: "Visitor management system for gates, societies and campuses",
     description:
-      "Digital visitor check-in, passes and host workflows with SmartPatrol Visitor — per-site licensing for Indian residential and commercial gates.",
+      "Digital visitor check-in, passes and host workflows with SmartPatrol QR Pass Visitor — per-site licensing for Indian residential and commercial gates.",
     keywords: [
       "visitor management system India",
       "visitor management for society",
@@ -148,7 +148,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
         heading: "Faster gate check-in, clearer records",
         body: [
           "Visitor registers get messy during peak hours. A digital visitor management system shortens check-in and keeps a searchable history for security reviews.",
-          "SmartPatrol Visitor is priced per site so agencies and facility managers can roll out property by property.",
+          "SmartPatrol QR Pass Visitor is priced per site so agencies and facility managers can roll out property by property.",
         ],
       },
       {
@@ -384,7 +384,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Roll out one property at a time",
         body: [
-          "SmartPatrol Visitor is licensed per site, which fits RWAs and facility teams that want to prove value on one tower or campus before expanding.",
+          "SmartPatrol QR Pass Visitor is licensed per site, which fits RWAs and facility teams that want to prove value on one tower or campus before expanding.",
           "If parking is equally messy, Gate Duo adds vehicle ANPR, boom barrier and SOS on the same commercial path.",
         ],
       },
@@ -768,7 +768,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "visitor-management-system-singapore",
     title: "Visitor management system for Singapore buildings",
     description:
-      "Digitize lobby and gate visitor logs for Singapore offices, condos and campuses — digital passes, host workflow and cleaner audit trails with SmartPatrol Visitor.",
+      "Digitize lobby and gate visitor logs for Singapore offices, condos and campuses — digital passes, host workflow and cleaner audit trails with SmartPatrol QR Pass Visitor.",
     date: "2026-12-05",
     readingMinutes: 6,
     keywords: [
@@ -791,7 +791,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Visitor + vehicle at the same gate",
         body: [
-          "Many Singapore sites also need ANPR and boom-barrier control for resident and contractor cars. Gate Duo combines Smart Patrol Visitor with Vehicle (CCTV or mobile ANPR, overstay and blacklist / whitelist SOS).",
+          "Many Singapore sites also need ANPR and boom-barrier control for resident and contractor cars. Gate Duo combines Smart Patrol QR Pass Visitor with Vehicle (CCTV or mobile ANPR, overstay and blacklist / whitelist SOS).",
           "Roll out one property first, prove queue time and audit quality, then expand across the portfolio.",
         ],
       },
@@ -927,7 +927,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Pair with visitor management",
         body: [
-          "Guest cars and contractor vans often need a visitor pass first. Gate Duo combines Smart Patrol Visitor with Vehicle so people and plates share one commercial path.",
+          "Guest cars and contractor vans often need a visitor pass first. Gate Duo combines Smart Patrol QR Pass Visitor with Vehicle so people and plates share one commercial path.",
           `${site.company} scopes camera angle, lighting and relay wiring during discovery. Contact sales for a European site walkthrough.`,
         ],
       },
@@ -1033,7 +1033,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "visitor-management-system-usa",
     title: "Visitor management system for US offices & campuses",
     description:
-      "Digitize visitor entry for US offices, apartments and campuses — digital passes, cleaner lobbies and searchable security records with SmartPatrol Visitor.",
+      "Digitize visitor entry for US offices, apartments and campuses — digital passes, cleaner lobbies and searchable security records with SmartPatrol QR Pass Visitor.",
     date: "2026-12-05",
     readingMinutes: 6,
     keywords: [
