@@ -6,6 +6,10 @@ import {
   postToFacebookPage,
   postVideoToFacebookPage,
 } from "@/lib/facebookPagePost";
+import {
+  linkedInPageConfigured,
+  postVideoToLinkedInPage,
+} from "@/lib/linkedinPagePost";
 import { mailConfigured } from "@/lib/mail";
 import {
   uploadVideoToYouTube,
@@ -15,7 +19,7 @@ import { postVideoToX, xPostConfigured } from "@/lib/xVideoPost";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 90;
+export const maxDuration = 120;
 
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -27,7 +31,7 @@ function authorized(req: Request) {
 /**
  * Daily SMART PATROL ANPR / boom barrier campaign.
  * - Rotating short VIDEO (7 pre-built variants)
- * - Posts the same day's video to Facebook Page + YouTube + X (Twitter)
+ * - Posts the same day's video to Facebook Page + YouTube + LinkedIn + X
  * - Emails management the campaign pack + post status
  *
  * Schedule: vercel.json → 10 3 * * * (08:40 IST / 8:40 AM IST)
@@ -41,7 +45,7 @@ export async function GET(req: Request) {
   const videoTitle = `SmartPatrol · ${pack.theme}`.slice(0, 100);
   const youtubeTags = pack.hashtags.map((t) => t.replace(/^#/, ""));
 
-  const [facebookRaw, youtube, x] = await Promise.all([
+  const [facebookRaw, youtube, linkedin, x] = await Promise.all([
     facebookPageConfigured()
       ? postVideoToFacebookPage({
           title: videoTitle,
@@ -73,6 +77,20 @@ export async function GET(req: Request) {
           skipped: true as const,
           error:
             "YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN not set",
+        }),
+    linkedInPageConfigured()
+      ? postVideoToLinkedInPage({
+          title: videoTitle,
+          commentary: pack.facebookMessage,
+          videoUrl: pack.videoUrl,
+        })
+      : Promise.resolve({
+          configured: false,
+          posted: false,
+          skipped: true as const,
+          kind: "video" as const,
+          error:
+            "LINKEDIN_ORGANIZATION_ID and LINKEDIN_ACCESS_TOKEN (or refresh trio) not set",
         }),
     xPostConfigured()
       ? postVideoToX({
@@ -109,17 +127,24 @@ export async function GET(req: Request) {
     provider: "none",
   };
   if (mailConfigured()) {
-    mail = await sendAnprCampaignDigest(pack, { facebook, youtube, x });
+    mail = await sendAnprCampaignDigest(pack, {
+      facebook,
+      youtube,
+      linkedin,
+      x,
+    });
   }
 
   return NextResponse.json({
     ok:
       facebook.posted ||
       youtube.posted ||
+      linkedin.posted ||
       x.posted ||
       mail.sent ||
       facebook.skipped === true ||
       youtube.skipped === true ||
+      linkedin.skipped === true ||
       x.skipped === true,
     dateKey: pack.dateKey,
     theme: pack.theme,
@@ -129,6 +154,7 @@ export async function GET(req: Request) {
     pageUrl: pack.pageUrl,
     facebook,
     youtube,
+    linkedin,
     x,
     mail,
   });

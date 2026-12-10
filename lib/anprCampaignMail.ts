@@ -1,6 +1,7 @@
 import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
+import type { LinkedInPostResult } from "@/lib/linkedinPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import type { XPostResult } from "@/lib/xVideoPost";
 import { sendSimpleEmail } from "@/lib/mail";
@@ -22,6 +23,10 @@ type ChannelStatus = {
   youtube: Pick<
     YouTubeUploadResult,
     "posted" | "videoId" | "url" | "skipped" | "error"
+  >;
+  linkedin: Pick<
+    LinkedInPostResult,
+    "posted" | "postId" | "url" | "skipped" | "error" | "kind"
   >;
   x: Pick<
     XPostResult,
@@ -51,6 +56,16 @@ function youtubeStatusLine(youtube: ChannelStatus["youtube"]) {
   return `YouTube auto-post failed (${youtube.error || "unknown error"})`;
 }
 
+function linkedInStatusLine(linkedin: ChannelStatus["linkedin"]) {
+  if (linkedin.posted) {
+    return `Posted to LinkedIn Page (id: ${linkedin.postId}${linkedin.url ? ` · ${linkedin.url}` : ""})`;
+  }
+  if (linkedin.skipped) {
+    return `LinkedIn auto-post skipped (${linkedin.error || "not configured"})`;
+  }
+  return `LinkedIn auto-post failed (${linkedin.error || "unknown error"})`;
+}
+
 function xStatusLine(x: ChannelStatus["x"]) {
   if (x.posted) {
     return `Posted to X / Twitter (id: ${x.tweetId}${x.url ? ` · ${x.url}` : ""})`;
@@ -69,6 +84,7 @@ export function formatAnprCampaignDigest(
   const contact = anprCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
   const ytStatus = youtubeStatusLine(channels.youtube);
+  const liStatus = linkedInStatusLine(channels.linkedin);
   const xStatus = xStatusLine(channels.x);
 
   const text = [
@@ -93,11 +109,15 @@ export function formatAnprCampaignDigest(
     "YouTube:",
     ytStatus,
     "",
+    "LinkedIn:",
+    liStatus,
+    ...(channels.linkedin.kind ? [`Post type: ${channels.linkedin.kind}`] : []),
+    "",
     "X / Twitter:",
     xStatus,
     ...(channels.x.kind ? [`Post type: ${channels.x.kind}`] : []),
     "",
-    "Facebook caption:",
+    "Facebook / LinkedIn caption:",
     pack.facebookMessage,
     "",
     "X caption:",
@@ -131,6 +151,14 @@ export function formatAnprCampaignDigest(
           ? ` · <a href="${escapeHtml(channels.youtube.url)}">Open video</a>`
           : ""
       }</p>
+      <h3 style="margin:20px 0 8px">LinkedIn</h3>
+      <p><strong>${escapeHtml(liStatus)}</strong>${
+        channels.linkedin.kind ? ` · ${escapeHtml(channels.linkedin.kind)}` : ""
+      }${
+        channels.linkedin.url
+          ? ` · <a href="${escapeHtml(channels.linkedin.url)}">Open post</a>`
+          : ""
+      }</p>
       <h3 style="margin:20px 0 8px">X / Twitter</h3>
       <p><strong>${escapeHtml(xStatus)}</strong>${
         channels.x.kind ? ` · ${escapeHtml(channels.x.kind)}` : ""
@@ -139,7 +167,7 @@ export function formatAnprCampaignDigest(
           ? ` · <a href="${escapeHtml(channels.x.url)}">Open post</a>`
           : ""
       }</p>
-      <h3 style="margin:20px 0 8px">Facebook caption</h3>
+      <h3 style="margin:20px 0 8px">Facebook / LinkedIn caption</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.facebookMessage)}</pre>
       <h3 style="margin:20px 0 8px">X caption</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.xMessage)}</pre>
