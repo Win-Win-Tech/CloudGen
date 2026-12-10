@@ -149,7 +149,7 @@ export const COMPARISON: {
     rows: [
       { name: "CCTV — CCTV Attendance System", base: "Quote", pro: "Quote", gold: "Quote" },
       { name: "CCTV — CCTV People Counting", base: "Quote", pro: "Quote", gold: "Quote" },
-      { name: "CCTV — CCTV ANPR (Automatic Number Plate Recognition)", base: "Quote", pro: "Quote", gold: "Quote" },
+      { name: "CCTV — CCTV ANPR → Plate Match → Barrier Open", base: "Quote", pro: "Quote", gold: "Quote" },
       { name: "CCTV / Mobile App — CCTV / Mobile OCR for ID Cards", base: "Quote", pro: "Quote", gold: "Quote" },
     ],
   },
