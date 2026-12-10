@@ -54,7 +54,7 @@ export const INDUSTRIES: Industry[] = [
       "Smart Patrol Checkpoint",
       "Ticket Complaints Tracking",
       "Smart Patrol QR Pass Visitor",
-      "Smart Patrol Vehicle",
+      "Smart Patrol ANPR Vehicle (CCTV/Mobile App)",
     ],
   },
   {
@@ -102,7 +102,7 @@ export const INDUSTRIES: Industry[] = [
       "ANPR check-in / check-out at school gates with overstay and blacklist SOS",
       "Keep principal and admin offices informed via daily automated reports",
     ],
-    modules: ["Smart Patrol Checkpoint", "Smart Patrol QR Pass Visitor", "Smart Patrol Vehicle"],
+    modules: ["Smart Patrol Checkpoint", "Smart Patrol QR Pass Visitor", "Smart Patrol ANPR Vehicle (CCTV/Mobile App)"],
   },
   {
     slug: "it-sector",
@@ -133,7 +133,7 @@ export const INDUSTRIES: Industry[] = [
     modules: [
       "Smart Patrol Attendance",
       "Smart Patrol Checkpoint",
-      "Smart Patrol Vehicle",
+      "Smart Patrol ANPR Vehicle (CCTV/Mobile App)",
       "Ticket Complaints Tracking",
     ],
   },
@@ -182,7 +182,7 @@ export const INDUSTRIES: Industry[] = [
       "Mobile ANPR check-in / check-out for service vehicles with overstay SOS",
       "Deliver shift reports to station managers without paper logbooks",
     ],
-    modules: ["Smart Patrol Checkpoint", "Ticket Complaints Tracking", "Smart Patrol Vehicle"],
+    modules: ["Smart Patrol Checkpoint", "Ticket Complaints Tracking", "Smart Patrol ANPR Vehicle (CCTV/Mobile App)"],
   },
   {
     slug: "apartments",
@@ -213,7 +213,7 @@ export const INDUSTRIES: Industry[] = [
     modules: [
       "Smart Patrol Attendance",
       "Smart Patrol Checkpoint",
-      "Smart Patrol Vehicle",
+      "Smart Patrol ANPR Vehicle (CCTV/Mobile App)",
       "Ticket Complaints Tracking",
     ],
   },

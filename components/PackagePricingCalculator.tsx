@@ -403,12 +403,12 @@ export function PackagePricingCalculator() {
 
             {dims.vehicleSites ? (
               <CapacitySlider
-                label="Vehicle sites"
+                label="CCTV cameras (per site)"
                 value={qty.vehicleSites}
-                unit={qty.vehicleSites === 1 ? "site" : "sites"}
+                unit={qty.vehicleSites === 1 ? "camera" : "cameras"}
                 index={vehicleSiteIdx}
                 onIndexChange={setVehicleSiteIdx}
-                ariaLabel="Number of vehicle sites"
+                ariaLabel="Number of CCTV cameras per site"
               />
             ) : null}
 
