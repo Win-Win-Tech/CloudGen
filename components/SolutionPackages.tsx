@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ANNUAL_MONTHS_CHARGED,
+  formatINR,
   formatUSD,
   SOLUTION_PACKAGES,
   solutionsForPackage,
@@ -15,14 +16,14 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
     <div className="space-y-8">
       {showCatalogHint ? (
         <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow">SmartPatrol packages · USD</p>
+          <p className="eyebrow">SmartPatrol packages · INR</p>
           <h2 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
             Pick the stack that matches your site
           </h2>
           <p className="mt-3 text-[var(--steel)]">
             Buy a single Smart Patrol module, combine Face + QR, or take Site Ops Suite.
             Ticket Complaints Tracking is included on every package. Vision AI, Industry
-            Suite and Custom Build are quote-only. Choose USD (LUT) or INR (+GST) on Pricing /
+            Suite and Custom Build are quote-only. Choose INR (+GST) or USD (LUT) on Pricing /
             Checkout; Razorpay always collects INR.
           </p>
         </div>
@@ -55,7 +56,7 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
                 {pkg.unitLimit}
               </p>
 
-              {quoteOnly || pkg.usdMonthly == null ? (
+              {quoteOnly || pkg.inrMonthly == null ? (
                 <p className="display mt-4 text-3xl font-extrabold text-[var(--ink)]">
                   Custom quote
                 </p>
@@ -63,14 +64,18 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
                 <>
                   <p className="mt-4 text-sm text-[var(--steel)]">from</p>
                   <p className="display text-4xl font-extrabold text-[var(--ink)]">
-                    {formatUSD(pkg.usdMonthly)}
+                    {formatINR(pkg.inrMonthly)}
                     <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
                       /mo
                     </span>
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--navy)]">
-                    {formatUSD(pkg.usdAnnual!)} / year ({ANNUAL_MONTHS_CHARGED} mo
-                    cost) · setup {formatUSD(pkg.usdSetup!)}
+                    {formatINR(pkg.inrAnnual!)} / year ({ANNUAL_MONTHS_CHARGED} mo
+                    cost) · setup {formatINR(pkg.inrSetup!)}
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--steel)]">
+                    ≈ {formatUSD(pkg.usdMonthly!)}/mo · {formatUSD(pkg.usdAnnual!)}
+                    /yr (LUT)
                   </p>
                 </>
               )}

@@ -1,12 +1,13 @@
 /**
- * CloudGen SmartPatrol solution catalog + USD commercial packages.
- * Mid-market SaaS pricing (guard tour / visitor / workforce tools typically $49–$299/mo):
- * Face/QR $49/mo · Visitor/Vehicle $79/mo · Site Ops $199/mo.
- * Annual = 10× monthly (≈2 months free). Bundles discount vs à-la-carte.
- * Catalog is priced in USD. Checkout supports:
+ * CloudGen SmartPatrol solution catalog + commercial packages.
+ * INR rate card (source of truth from commercial sheet):
+ * Attendance/Checkpoint ₹2,500/mo (25-unit slab, scale to 100) ·
+ * Visitor/Vehicle ₹3,000/mo per site · Annual = 10× monthly (2 months free).
+ * Bundles discount vs à-la-carte. USD and other currencies are derived for display.
+ * Checkout supports:
  * - USD + LUT (0% GST) for export
  * - INR + 18% GST for domestic India
- * Razorpay always collects INR (USD × USD_TO_INR [+ GST if domestic]).
+ * Razorpay always collects INR ([+ GST if domestic]).
  */
 
 export type SolutionPlatform =
@@ -159,11 +160,17 @@ export type SolutionPackage = {
   quoteOnly?: boolean;
   /** Capacity / commercial unit from rate card. */
   unitLimit: string;
-  /** USD list price per month (mid-market SaaS). */
+  /** INR list price per month (commercial sheet source of truth). */
+  inrMonthly: number | null;
+  /** INR billed for one year — always 10× monthly (2 months free). */
+  inrAnnual: number | null;
+  /** One-time setup / onboarding in INR. */
+  inrSetup: number | null;
+  /** USD display / LUT equivalent derived from INR. */
   usdMonthly: number | null;
-  /** USD billed for one year — always 10× monthly (2 months free). */
+  /** USD billed for one year — derived from INR annual. */
   usdAnnual: number | null;
-  /** One-time setup / onboarding in USD. */
+  /** One-time setup / onboarding in USD (derived). */
   usdSetup: number | null;
   solutionIds: string[];
   highlights: string[];
@@ -173,129 +180,158 @@ export type SolutionPackage = {
 /** Annual bill = 10 months of monthly price (2 months free). */
 export const ANNUAL_MONTHS_CHARGED = 10;
 
-export function annualFromMonthly(usdMonthly: number) {
-  return usdMonthly * ANNUAL_MONTHS_CHARGED;
+export function annualFromMonthly(monthly: number) {
+  return monthly * ANNUAL_MONTHS_CHARGED;
+}
+
+/** Convert published INR package totals to USD for LUT / multi-currency display. */
+export const USD_TO_INR = Number(process.env.NEXT_PUBLIC_USD_TO_INR || 92.9699);
+
+export function inrToUsd(inr: number) {
+  return Math.max(1, Math.round(inr / USD_TO_INR));
+}
+
+export function usdToInr(usd: number) {
+  return Math.round(usd * USD_TO_INR);
+}
+
+function pricedPackage(opts: {
+  id: SolutionPackageId;
+  name: string;
+  blurb: string;
+  popular?: boolean;
+  unitLimit: string;
+  inrMonthly: number;
+  inrSetup: number;
+  solutionIds: string[];
+  highlights: string[];
+  bestFor: string;
+}): SolutionPackage {
+  const inrAnnual = annualFromMonthly(opts.inrMonthly);
+  return {
+    ...opts,
+    quoteOnly: false,
+    inrMonthly: opts.inrMonthly,
+    inrAnnual,
+    inrSetup: opts.inrSetup,
+    usdMonthly: inrToUsd(opts.inrMonthly),
+    usdAnnual: inrToUsd(inrAnnual),
+    usdSetup: inrToUsd(opts.inrSetup),
+  };
 }
 
 /**
- * Mid-market competitive USD packages (aligned with global guard/visitor SaaS bands):
- * Face/QR $49 · Visitor/Vehicle $79 · Workforce Duo $89 · Gate Duo $139 · Site Ops $199.
+ * Commercial sheet packages (INR):
+ * Attendance/Checkpoint ₹2,500/mo · Visitor/Vehicle ₹3,000/mo per site.
  * Annual = 10× monthly only. Combos undercut à-la-carte. CCTV / Industry / Custom = quote.
  */
 export const SOLUTION_PACKAGES: SolutionPackage[] = [
-  {
+  pricedPackage({
     id: "face",
     name: "Smart Patrol Attendance",
     blurb: "Face biometric attendance only — for sites that only need workforce punch.",
-    unitLimit: "Upto 25 users",
-    usdMonthly: 49,
-    usdAnnual: annualFromMonthly(49),
-    usdSetup: 19,
+    unitLimit: "25 users base · scale to 100",
+    inrMonthly: 2500,
+    inrSetup: 1500,
     solutionIds: ["face-attendance", ...COMMON_SOLUTION_IDS],
     highlights: [
       "Face biometric attendance",
-      "Upto 25 users",
+      "₹2,500/mo for 25 users",
       "Ticket Complaints Tracking System",
       "Mobile app access",
     ],
     bestFor: "Customers who only need face biometric",
-  },
-  {
+  }),
+  pricedPackage({
     id: "qr-patrol",
     name: "Smart Patrol Checkpoint",
     blurb: "QR checkpoint scan patrolling only — proof of presence on routes.",
-    unitLimit: "Upto 20 codes",
-    usdMonthly: 49,
-    usdAnnual: annualFromMonthly(49),
-    usdSetup: 19,
+    unitLimit: "25 codes base · scale to 100",
+    inrMonthly: 2500,
+    inrSetup: 1500,
     solutionIds: ["qr-patrolling", ...COMMON_SOLUTION_IDS],
     highlights: [
       "QR code checkpoint scan",
-      "Upto 20 codes",
+      "₹2,500/mo for 25 codes",
       "Ticket Complaints Tracking System",
       "Time & location proof",
     ],
     bestFor: "Customers who only need QR scan",
-  },
-  {
+  }),
+  pricedPackage({
     id: "visitor",
     name: "Smart Patrol Visitor",
     blurb: "Visitor management only — digital check-in for a single site.",
     unitLimit: "Per site",
-    usdMonthly: 79,
-    usdAnnual: annualFromMonthly(79),
-    usdSetup: 29,
+    inrMonthly: 3000,
+    inrSetup: 2000,
     solutionIds: ["visitor-management", ...COMMON_SOLUTION_IDS],
     highlights: [
       "Visitor management system",
-      "Per site license",
+      "₹3,000/mo per site",
       "Ticket Complaints Tracking System",
       "Digital passes",
     ],
     bestFor: "Customers who only need visitor management",
-  },
-  {
+  }),
+  pricedPackage({
     id: "vehicle",
     name: "Smart Patrol Vehicle",
     blurb:
       "ANPR by CCTV or mobile, boom barrier open/close, check-in/out, overstay and SOS lists.",
     unitLimit: "Per site",
-    usdMonthly: 79,
-    usdAnnual: annualFromMonthly(79),
-    usdSetup: 29,
+    inrMonthly: 3000,
+    inrSetup: 2000,
     solutionIds: ["vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
       "CCTV or mobile ANPR at the gate",
+      "₹3,000/mo per site",
       "Relay + boom barrier auto open / close",
-      "Check-in / check-out and overstay",
       "Blacklist & whitelist SOS alerts",
     ],
     bestFor: "Sites that need plate-based vehicle gate control",
-  },
-  {
+  }),
+  pricedPackage({
     id: "workforce-duo",
     name: "Smart Patrol Workforce Duo",
     blurb: "Face biometric + QR patrol together — save vs buying both alone.",
-    unitLimit: "25 users · 20 codes",
-    usdMonthly: 89,
-    usdAnnual: annualFromMonthly(89),
-    usdSetup: 39,
+    unitLimit: "25 users · 25 codes",
+    inrMonthly: 4500,
+    inrSetup: 2500,
     solutionIds: ["face-attendance", "qr-patrolling", ...COMMON_SOLUTION_IDS],
     highlights: [
       "Face biometric + QR patrol",
-      "List $98/mo → $89/mo",
+      "List ₹5,000/mo → ₹4,500/mo",
       "Ticket Complaints Tracking System",
       "Ideal attendance + checkpoint stack",
     ],
     bestFor: "Customers who need face biometric and QR scan",
-  },
-  {
+  }),
+  pricedPackage({
     id: "gate-duo",
     name: "Smart Patrol Gate Duo",
     blurb:
       "Visitor passes + vehicle ANPR, boom barrier and SOS — one gate desk.",
     unitLimit: "Per site",
-    usdMonthly: 139,
-    usdAnnual: annualFromMonthly(139),
-    usdSetup: 49,
+    inrMonthly: 5300,
+    inrSetup: 3000,
     solutionIds: ["visitor-management", "vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
       "Visitor + vehicle ANPR / boom barrier",
-      "List $158/mo → $139/mo",
+      "List ₹6,000/mo → ₹5,300/mo",
       "Ticket Complaints Tracking System",
       "Single-site gate operations",
     ],
     bestFor: "Customers who need visitor and vehicle together",
-  },
-  {
+  }),
+  pricedPackage({
     id: "site-ops",
     name: "Smart Patrol Site Ops Suite",
     blurb: "Full site stack — face, QR, visitor and vehicle ANPR in one competitive bundle.",
     popular: true,
-    unitLimit: "25 users · 20 codes · per site gate",
-    usdMonthly: 199,
-    usdAnnual: annualFromMonthly(199),
-    usdSetup: 79,
+    unitLimit: "25 users · 25 codes · per site gate",
+    inrMonthly: 8500,
+    inrSetup: 5000,
     solutionIds: [
       "face-attendance",
       "qr-patrolling",
@@ -305,18 +341,21 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     ],
     highlights: [
       "Face + QR + Visitor + Vehicle",
-      "List $256/mo → $199/mo",
+      "List ₹11,000/mo → ₹8,500/mo",
       "Ticket Complaints Tracking System",
       "Best value full site operations",
     ],
     bestFor: "Customers who need the complete site operations stack",
-  },
+  }),
   {
     id: "vision-ai",
     name: "Smart Patrol Vision AI",
     blurb: "CCTV attendance, people counting, ANPR and ID OCR — scoped per camera set.",
     quoteOnly: true,
     unitLimit: "Per camera set · custom scope",
+    inrMonthly: null,
+    inrAnnual: null,
+    inrSetup: null,
     usdMonthly: null,
     usdAnnual: null,
     usdSetup: null,
@@ -341,6 +380,9 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     blurb: "Hospital, pharmacy and AI doctor appointment booking — scoped per deployment.",
     quoteOnly: true,
     unitLimit: "Custom scope",
+    inrMonthly: null,
+    inrAnnual: null,
+    inrSetup: null,
     usdMonthly: null,
     usdAnnual: null,
     usdSetup: null,
@@ -364,6 +406,9 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     blurb: "Custom web, mobile and website builds tailored to your workflows.",
     quoteOnly: true,
     unitLimit: "Project quote",
+    inrMonthly: null,
+    inrAnnual: null,
+    inrSetup: null,
     usdMonthly: null,
     usdAnnual: null,
     usdSetup: null,
@@ -406,27 +451,28 @@ export const PAID_PACKAGE_IDS = SOLUTION_PACKAGES.filter((p) => !p.quoteOnly).ma
   (p) => p.id,
 ) as SolutionPackageId[];
 
-/** USD rate card unit bases (pro-rata beyond these). Mid-market SaaS. */
+/**
+ * INR rate card unit bases (pro-rata beyond these).
+ * Attendance/Checkpoint: ₹2,500 for 25 units, online max 100.
+ * Visitor/Vehicle: ₹3,000 per site.
+ */
 export const RATE_CARD = {
   faceUsersBase: 25,
-  faceMonthly: 49,
-  faceAnnual: annualFromMonthly(49),
-  qrCodesBase: 20,
-  qrMonthly: 49,
-  qrAnnual: annualFromMonthly(49),
-  siteMonthly: 79,
-  siteAnnual: annualFromMonthly(79),
-  usersMaxOnline: 200,
-  codesMaxOnline: 200,
+  faceMonthlyInr: 2500,
+  faceAnnualInr: annualFromMonthly(2500),
+  qrCodesBase: 25,
+  qrMonthlyInr: 2500,
+  qrAnnualInr: annualFromMonthly(2500),
+  siteMonthlyInr: 3000,
+  siteAnnualInr: annualFromMonthly(3000),
+  usersMaxOnline: 100,
+  codesMaxOnline: 100,
   sitesMaxOnline: 10,
 } as const;
 
-/** Convert published USD package totals to INR for Razorpay (RBI/FBIL ref ~20 Nov 2026). */
-export const USD_TO_INR = Number(process.env.NEXT_PUBLIC_USD_TO_INR || 92.9699);
-
-/** Discrete bands for QR-Patrol-style drag (index → quantity). */
-export const USER_STEPS = [25, 50, 75, 100, 150, 200] as const;
-export const CODE_STEPS = [20, 40, 60, 80, 120, 200] as const;
+/** Discrete bands for capacity drag (index → quantity). Sheet slabs: 25 → 100. */
+export const USER_STEPS = [25, 50, 75, 100] as const;
+export const CODE_STEPS = [25, 50, 75, 100] as const;
 export const SITE_STEPS = [1, 2, 3, 5, 8, 10] as const;
 
 export type PackageQty = {
@@ -478,11 +524,11 @@ export function defaultPackageQty(_id: SolutionPackageId): PackageQty {
 /** Bundle factor from published base price vs rate-card list at default qty. */
 export function bundleFactor(packageId: SolutionPackageId, billing: PackageBilling) {
   const pkg = getPackage(packageId);
-  if (pkg.quoteOnly || pkg.usdMonthly == null || pkg.usdAnnual == null) return 1;
+  if (pkg.quoteOnly || pkg.inrMonthly == null || pkg.inrAnnual == null) return 1;
   const dims = packageDimensions(packageId);
-  const list = listPeriodUsd(dims, defaultPackageQty(packageId), billing);
+  const list = listPeriodInr(dims, defaultPackageQty(packageId), billing);
   if (list <= 0) return 1;
-  const published = billing === "monthly" ? pkg.usdMonthly : pkg.usdAnnual;
+  const published = billing === "monthly" ? pkg.inrMonthly : pkg.inrAnnual;
   return published / list;
 }
 
@@ -565,10 +611,6 @@ export function formatINR(n: number) {
   }).format(n);
 }
 
-export function usdToInr(usd: number) {
-  return Math.round(usd * USD_TO_INR);
-}
-
 /** Domestic India GST on INR checkout. Export USD uses LUT (0%). */
 export const GST_RATE = 0.18;
 export const GST_PERCENT_LABEL = "18%";
@@ -587,7 +629,8 @@ export function normalizePackageCurrency(value?: string | null): PackageCurrency
   return value?.toUpperCase() === "INR" ? "INR" : "USD";
 }
 
-function listPeriodUsd(
+/** Pro-rata INR period total from sheet slabs (before bundle factor). */
+function listPeriodInr(
   dims: PackageDimensions,
   qty: PackageQty,
   billing: PackageBilling,
@@ -596,25 +639,26 @@ function listPeriodUsd(
   if (dims.users) {
     const unit =
       billing === "monthly"
-        ? RATE_CARD.faceMonthly / RATE_CARD.faceUsersBase
-        : RATE_CARD.faceAnnual / RATE_CARD.faceUsersBase;
+        ? RATE_CARD.faceMonthlyInr / RATE_CARD.faceUsersBase
+        : RATE_CARD.faceAnnualInr / RATE_CARD.faceUsersBase;
     total += qty.users * unit;
   }
   if (dims.codes) {
     const unit =
       billing === "monthly"
-        ? RATE_CARD.qrMonthly / RATE_CARD.qrCodesBase
-        : RATE_CARD.qrAnnual / RATE_CARD.qrCodesBase;
+        ? RATE_CARD.qrMonthlyInr / RATE_CARD.qrCodesBase
+        : RATE_CARD.qrAnnualInr / RATE_CARD.qrCodesBase;
     total += qty.codes * unit;
   }
-  const siteUnit = billing === "monthly" ? RATE_CARD.siteMonthly : RATE_CARD.siteAnnual;
+  const siteUnit =
+    billing === "monthly" ? RATE_CARD.siteMonthlyInr : RATE_CARD.siteAnnualInr;
   if (dims.visitorSites) total += qty.visitorSites * siteUnit;
   if (dims.vehicleSites) total += qty.vehicleSites * siteUnit;
   return total;
 }
 
 /**
- * Pro-rata quote from USD rate card + published bundle factor.
+ * Pro-rata quote from INR rate card + published bundle factor.
  * Beyond online max users/codes/sites → needsQuote.
  * currency=USD → LUT (0% GST); currency=INR → domestic 18% GST on Razorpay INR.
  */
@@ -622,7 +666,7 @@ export function quotePackage(
   packageId: SolutionPackageId,
   billing: PackageBilling,
   qtyInput?: Partial<PackageQty> & { sites?: number },
-  currency: PackageCurrency = "USD",
+  currency: PackageCurrency = "INR",
 ) {
   const pkg = getPackage(packageId);
   const dims = packageDimensions(packageId);
@@ -630,7 +674,12 @@ export function quotePackage(
   const selectedCurrency = normalizePackageCurrency(currency);
   const taxMode: PackageTaxMode = selectedCurrency === "INR" ? "gst" : "lut";
 
-  if (pkg.quoteOnly || pkg.usdMonthly == null || pkg.usdAnnual == null || pkg.usdSetup == null) {
+  if (
+    pkg.quoteOnly ||
+    pkg.inrMonthly == null ||
+    pkg.inrAnnual == null ||
+    pkg.inrSetup == null
+  ) {
     return {
       pkg,
       billing,
@@ -643,6 +692,7 @@ export function quotePackage(
       usdListPeriod: null as number | null,
       inrPeriod: null as number | null,
       inrSetup: null as number | null,
+      inrListPeriod: null as number | null,
       inrSubtotal: null as number | null,
       inrGst: null as number | null,
       inrDue: null as number | null,
@@ -672,6 +722,7 @@ export function quotePackage(
       usdListPeriod: null as number | null,
       inrPeriod: null as number | null,
       inrSetup: null as number | null,
+      inrListPeriod: null as number | null,
       inrSubtotal: null as number | null,
       inrGst: null as number | null,
       inrDue: null as number | null,
@@ -681,8 +732,8 @@ export function quotePackage(
     };
   }
 
-  const listPeriod = listPeriodUsd(dims, qty, billing);
-  const usdPeriod = Math.round(listPeriod * factor);
+  const listPeriodInrValue = listPeriodInr(dims, qty, billing);
+  const inrPeriod = Math.round(listPeriodInrValue * factor);
   const scale = Math.max(
     dims.users ? qty.users / RATE_CARD.faceUsersBase : 0,
     dims.codes ? qty.codes / RATE_CARD.qrCodesBase : 0,
@@ -690,9 +741,9 @@ export function quotePackage(
     dims.vehicleSites ? qty.vehicleSites : 0,
     1,
   );
-  const usdSetup = Math.round(pkg.usdSetup * Math.min(scale, 3));
-  const inrPeriod = usdToInr(usdPeriod);
-  const inrSetup = usdToInr(usdSetup);
+  const inrSetup = Math.round(pkg.inrSetup * Math.min(scale, 3));
+  const usdPeriod = inrToUsd(inrPeriod);
+  const usdSetup = inrToUsd(inrSetup);
   const inrSubtotal = inrPeriod + inrSetup;
   const taxed =
     taxMode === "gst"
@@ -708,14 +759,15 @@ export function quotePackage(
     dims,
     usdPeriod,
     usdSetup,
-    usdListPeriod: Math.round(listPeriod),
+    usdListPeriod: inrToUsd(Math.round(listPeriodInrValue)),
     inrPeriod,
     inrSetup,
+    inrListPeriod: Math.round(listPeriodInrValue),
     inrSubtotal: taxed.taxable,
     inrGst: taxed.gst,
     /** Razorpay payable in INR (with GST only for domestic INR mode). */
     inrDue: taxed.total,
-    listPeriod: Math.round(listPeriod),
+    listPeriod: Math.round(listPeriodInrValue),
     factor,
     needsQuote: false as const,
   };
