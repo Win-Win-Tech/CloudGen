@@ -86,8 +86,19 @@ function CapacitySlider({
   );
 }
 
-function formatShown(usdAmount: number, display: PriceDisplayCode) {
-  return formatPriceDisplay(usdAmount, display, formatUSD, formatINR, usdToInr);
+function formatShown(
+  usdAmount: number,
+  display: PriceDisplayCode,
+  inrAmount?: number | null,
+) {
+  return formatPriceDisplay(
+    usdAmount,
+    display,
+    formatUSD,
+    formatINR,
+    usdToInr,
+    inrAmount,
+  );
 }
 
 export function PackagePricingCalculator() {
@@ -228,10 +239,17 @@ export function PackagePricingCalculator() {
           {PAID_PACKAGES.map((pkg) => {
             const active = packageId === pkg.id;
             const fromQuote = quotePackage(pkg.id, billing, undefined, currency);
-            const fromUsd = fromQuote.usdPeriod ?? (billing === "annual" ? pkg.usdAnnual : pkg.usdMonthly) ?? 0;
-            const monthlyUsd = pkg.usdMonthly ?? 0;
+            const fromUsd =
+              fromQuote.usdPeriod ??
+              (billing === "annual" ? pkg.usdAnnual : pkg.usdMonthly) ??
+              0;
+            const fromInr =
+              fromQuote.inrPeriod ??
+              (billing === "annual" ? pkg.inrAnnual : pkg.inrMonthly) ??
+              0;
+            const monthlyInr = pkg.inrMonthly ?? 0;
             const showAnnualSave =
-              billing === "annual" && monthlyUsd > 0 && fromUsd > 0;
+              billing === "annual" && monthlyInr > 0 && fromInr > 0;
             return (
               <button
                 key={pkg.id}
@@ -250,7 +268,7 @@ export function PackagePricingCalculator() {
                 ) : null}
                 <p className="display text-base font-extrabold leading-snug">{pkg.name}</p>
                 <p className="mt-1.5 display text-xl font-extrabold text-[var(--ink)]">
-                  {formatShown(fromUsd, priceDisplay)}
+                  {formatShown(fromUsd, priceDisplay, fromInr)}
                   <span className="ml-1 text-xs font-semibold text-[var(--steel)]">
                     /{billing === "annual" ? "yr" : "mo"}
                     {isLocalDisplayCurrency(priceDisplay) ? " · approx" : ""}
@@ -258,7 +276,9 @@ export function PackagePricingCalculator() {
                 </p>
                 {showAnnualSave ? (
                   <p className="mt-1 text-[11px] font-semibold text-[var(--teal-deep)]">
-                    Equals {formatShown(fromUsd / 12, priceDisplay)}/mo · save 2 months
+                    Equals{" "}
+                    {formatShown(fromUsd / 12, priceDisplay, fromInr / 12)}
+                    /mo · save 2 months
                   </p>
                 ) : null}
                 <p className="mt-1 text-[11px] text-[var(--steel)]">{pkg.unitLimit}</p>
@@ -424,24 +444,36 @@ export function PackagePricingCalculator() {
                   {isLocalDisplayCurrency(priceDisplay) ? ` · ${priceDisplay}` : ""}
                 </p>
                 <p className="display text-3xl font-extrabold text-[var(--ink)]">
-                  {formatShown(quote.usdPeriod, priceDisplay)}
+                  {formatShown(quote.usdPeriod, priceDisplay, quote.inrPeriod)}
                   <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
                     /{billing === "annual" ? "yr" : "mo"}
                   </span>
                 </p>
                 {billing === "annual" ? (
                   <p className="mt-0.5 text-sm text-[var(--teal-deep)]">
-                    ≈ {formatShown(quote.usdPeriod / 12, priceDisplay)}/mo effective
+                    ≈{" "}
+                    {formatShown(
+                      quote.usdPeriod / 12,
+                      priceDisplay,
+                      quote.inrPeriod / 12,
+                    )}
+                    /mo effective
                   </p>
                 ) : null}
-                {quote.usdListPeriod != null &&
-                quote.usdListPeriod > quote.usdPeriod ? (
+                {quote.inrListPeriod != null &&
+                quote.inrListPeriod > quote.inrPeriod ? (
                   <p className="mt-0.5 text-sm text-[var(--steel)] line-through">
-                    List {formatShown(quote.usdListPeriod, priceDisplay)}
+                    List{" "}
+                    {formatShown(
+                      quote.usdListPeriod ?? 0,
+                      priceDisplay,
+                      quote.inrListPeriod,
+                    )}
                   </p>
                 ) : null}
                 <p className="mt-1.5 text-sm font-semibold text-[var(--navy)]">
-                  + setup {formatShown(quote.usdSetup!, priceDisplay)}
+                  + setup{" "}
+                  {formatShown(quote.usdSetup!, priceDisplay, quote.inrSetup)}
                 </p>
                 {currency === "INR" && quote.inrGst != null && quote.inrGst > 0 ? (
                   <p className="mt-0.5 text-sm text-[var(--navy)]">

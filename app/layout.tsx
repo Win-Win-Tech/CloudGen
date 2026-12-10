@@ -148,12 +148,12 @@ export default function RootLayout({
         description: site.description,
         offers: {
           "@type": "Offer",
-          priceCurrency: "USD",
-          price: String(SOLUTION_PACKAGES[0].usdMonthly ?? 49),
+          priceCurrency: "INR",
+          price: String(SOLUTION_PACKAGES[0].inrMonthly ?? 2500),
           availability: "https://schema.org/InStock",
           url: absoluteUrl("/pricing"),
           description:
-            "From USD 49 / month for Smart Patrol Attendance (Ticket Complaints Tracking included)",
+            "From ₹2,500 / month for Smart Patrol Attendance (Ticket Complaints Tracking included)",
         },
         aggregateRating: {
           "@type": "AggregateRating",

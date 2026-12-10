@@ -61,7 +61,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
         heading: "Built for Indian security and facility operations",
         body: [
           "Use it for factories, campuses, societies, hospitals and multi-site agencies. Supervisors get clearer attendance trails; finance gets cleaner payroll inputs.",
-          "Start from $49/mo for the base Attendance band, then scale users with pro-rata pricing on the published USD rate card.",
+          "Start from ₹2,500/mo for the base Attendance band (25 users), then scale users with pro-rata pricing on the published INR rate card up to 100.",
         ],
       },
     ],
@@ -617,7 +617,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol fits",
         body: [
           `${site.product} by ${site.company} combines guard tour checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control and SOS lists — with Ticket Complaints Tracking included on packages.`,
-          "Agencies can start with Checkpoint alone from USD 49/month, then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
+          "Agencies can start with Checkpoint alone from ₹2,500/month (25 codes), then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
         ],
       },
       {
@@ -976,7 +976,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol fits US buyers",
         body: [
           `${site.product} by ${site.company} combines QR checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control — with Ticket Complaints Tracking included.`,
-          "Start with Checkpoint from USD 49/month, then add modules as posts grow. Book a demo to map your US sites, or compare packages on Pricing.",
+          "Start with Checkpoint from ₹2,500/month, then add modules as posts grow. Book a demo to map your sites, or compare packages on Pricing.",
         ],
       },
       {

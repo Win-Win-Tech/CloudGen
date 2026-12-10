@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Pricing | Guard Tour & Attendance Packages India",
-  description: `${site.product} pricing — Attendance, Checkpoint, Visitor, Vehicle ANPR / boom barrier, Workforce Duo, Gate Duo and Site Ops Suite. USD LUT or INR GST. Ticket Complaints Tracking included.`,
+  description: `${site.product} pricing — Attendance & Checkpoint from ₹2,500/mo, Visitor & Vehicle from ₹3,000/site. Annual = 10× monthly. INR GST or USD LUT. Ticket Complaints Tracking included.`,
   keywords: [
     "SmartPatrol pricing",
     "Smart Patrol packages",
@@ -21,8 +21,9 @@ export default function PricingPage() {
         <div className="shell">
           <h1 className="display text-2xl font-extrabold sm:text-3xl">Pricing</h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
-            Choose Monthly or Annual (2 months free), then pick a currency — package
-            amounts update instantly for USD, INR and local estimates.
+            Choose Monthly or Annual (2 months free). Drag the capacity slider —
+            amounts recalculate from the sheet slabs (25→100 users/codes, per-site
+            gate modules). Switch currency for INR, USD (LUT) or local estimates.
           </p>
         </div>
       </section>

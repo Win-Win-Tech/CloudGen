@@ -21,7 +21,7 @@ export const HOME_FAQS = [
   {
     question: "How much does SmartPatrol cost?",
     answer:
-      "Published Smart Patrol packages start from USD 49 per month for Attendance or Checkpoint modules. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
+      "Published Smart Patrol packages start from ₹2,500 per month for Attendance or Checkpoint modules (25-unit slab). Visitor and Vehicle are ₹3,000 per site. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
   },
   {
     question: "Who is SmartPatrol for?",

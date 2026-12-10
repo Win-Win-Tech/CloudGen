@@ -1,6 +1,6 @@
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { SOLUTION_PACKAGES, formatUSD } from "@/lib/solutions";
+import { SOLUTION_PACKAGES, formatINR } from "@/lib/solutions";
 
 export type DailySocialPack = {
   dateKey: string;
@@ -49,9 +49,9 @@ type Theme = {
 };
 
 function buildThemes(): Theme[] {
-  const start = SOLUTION_PACKAGES.find((p) => p.usdMonthly != null);
-  const priceLine = start?.usdMonthly
-    ? `Packages from ${formatUSD(start.usdMonthly)}/mo.`
+  const start = SOLUTION_PACKAGES.find((p) => p.inrMonthly != null);
+  const priceLine = start?.inrMonthly
+    ? `Packages from ${formatINR(start.inrMonthly)}/mo.`
     : "See packages on our pricing page.";
 
   const pillarThemes: Theme[] = PRODUCT_PILLARS.map((p) => ({

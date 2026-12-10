@@ -49,7 +49,8 @@ export const PRICE_DISPLAY_OPTIONS: {
 ];
 
 export const DEFAULT_DISPLAY_CURRENCY: DisplayCurrencyCode = "MYR";
-export const DEFAULT_PRICE_DISPLAY: PriceDisplayCode = "USD";
+/** Commercial sheet is INR — default pricing UI to INR (+GST). */
+export const DEFAULT_PRICE_DISPLAY: PriceDisplayCode = "INR";
 
 export function getDisplayCurrency(code: string | null | undefined) {
   const upper = (code || DEFAULT_DISPLAY_CURRENCY).toUpperCase();
@@ -91,15 +92,24 @@ export function formatApproxFromUsd(usd: number, code: DisplayCurrencyCode) {
   return formatDisplayCurrency(usdToDisplayAmount(usd, code), code);
 }
 
-/** Format a USD amount in the selected price-display currency (USD / INR / local). */
+/**
+ * Format a catalog amount in the selected price-display currency.
+ * Prefer exact `inrAmount` when showing INR so sheet prices stay exact
+ * (avoid USD↔INR double rounding).
+ */
 export function formatPriceDisplay(
   usdAmount: number,
   code: PriceDisplayCode,
   formatUsd: (n: number) => string,
   formatInr: (n: number) => string,
   usdToInr: (n: number) => number,
+  inrAmount?: number | null,
 ) {
   if (code === "USD") return formatUsd(usdAmount);
-  if (code === "INR") return formatInr(usdToInr(usdAmount));
+  if (code === "INR") {
+    return formatInr(
+      inrAmount != null ? Math.round(inrAmount) : usdToInr(usdAmount),
+    );
+  }
   return formatApproxFromUsd(usdAmount, code);
 }

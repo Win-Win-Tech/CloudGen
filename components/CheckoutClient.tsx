@@ -71,7 +71,7 @@ export function CheckoutClient({
   initialVisitorSites = 1,
   initialVehicleSites = 1,
   initialBilling,
-  initialCurrency = "USD",
+  initialCurrency = "INR",
   razorpayKeyId,
   razorpayReady,
 }: Props) {
