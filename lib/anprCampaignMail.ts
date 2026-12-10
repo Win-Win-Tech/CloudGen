@@ -1,6 +1,7 @@
 import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
+import type { InstagramPostResult } from "@/lib/instagramReelPost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import type { XPostResult } from "@/lib/xVideoPost";
 import { sendSimpleEmail } from "@/lib/mail";
@@ -18,6 +19,10 @@ type ChannelStatus = {
   facebook: Pick<
     FacebookPostResult,
     "posted" | "postId" | "skipped" | "error" | "kind"
+  >;
+  instagram: Pick<
+    InstagramPostResult,
+    "posted" | "mediaId" | "url" | "skipped" | "error" | "kind"
   >;
   youtube: Pick<
     YouTubeUploadResult,
@@ -39,6 +44,16 @@ function facebookStatusLine(
     return `Facebook auto-post skipped (${facebook.error || "not configured"})`;
   }
   return `Facebook auto-post failed (${facebook.error || "unknown error"})`;
+}
+
+function instagramStatusLine(instagram: ChannelStatus["instagram"]) {
+  if (instagram.posted) {
+    return `Posted Instagram Reel (id: ${instagram.mediaId}${instagram.url ? ` · ${instagram.url}` : ""})`;
+  }
+  if (instagram.skipped) {
+    return `Instagram auto-post skipped (${instagram.error || "not configured"})`;
+  }
+  return `Instagram auto-post failed (${instagram.error || "unknown error"})`;
 }
 
 function youtubeStatusLine(youtube: ChannelStatus["youtube"]) {
@@ -68,6 +83,7 @@ export function formatAnprCampaignDigest(
   const subject = `[ANPR campaign daily] ${pack.dateKey} · ${pack.theme}`;
   const contact = anprCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
+  const igStatus = instagramStatusLine(channels.instagram);
   const ytStatus = youtubeStatusLine(channels.youtube);
   const xStatus = xStatusLine(channels.x);
 
@@ -90,6 +106,10 @@ export function formatAnprCampaignDigest(
     fbStatus,
     ...(channels.facebook.kind ? [`Post type: ${channels.facebook.kind}`] : []),
     "",
+    "Instagram:",
+    igStatus,
+    ...(channels.instagram.kind ? [`Post type: ${channels.instagram.kind}`] : []),
+    "",
     "YouTube:",
     ytStatus,
     "",
@@ -97,7 +117,7 @@ export function formatAnprCampaignDigest(
     xStatus,
     ...(channels.x.kind ? [`Post type: ${channels.x.kind}`] : []),
     "",
-    "Facebook caption:",
+    "Caption (Facebook / Instagram):",
     pack.facebookMessage,
     "",
     "X caption:",
@@ -125,6 +145,14 @@ export function formatAnprCampaignDigest(
       </p>
       <h3 style="margin:20px 0 8px">Facebook</h3>
       <p><strong>${escapeHtml(fbStatus)}</strong>${channels.facebook.kind ? ` · ${escapeHtml(channels.facebook.kind)}` : ""}</p>
+      <h3 style="margin:20px 0 8px">Instagram</h3>
+      <p><strong>${escapeHtml(igStatus)}</strong>${
+        channels.instagram.kind ? ` · ${escapeHtml(channels.instagram.kind)}` : ""
+      }${
+        channels.instagram.url
+          ? ` · <a href="${escapeHtml(channels.instagram.url)}">Open Reel</a>`
+          : ""
+      }</p>
       <h3 style="margin:20px 0 8px">YouTube</h3>
       <p><strong>${escapeHtml(ytStatus)}</strong>${
         channels.youtube.url
@@ -139,7 +167,7 @@ export function formatAnprCampaignDigest(
           ? ` · <a href="${escapeHtml(channels.x.url)}">Open post</a>`
           : ""
       }</p>
-      <h3 style="margin:20px 0 8px">Facebook caption</h3>
+      <h3 style="margin:20px 0 8px">Caption (Facebook / Instagram)</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.facebookMessage)}</pre>
       <h3 style="margin:20px 0 8px">X caption</h3>
       <pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:12px">${escapeHtml(pack.xMessage)}</pre>
