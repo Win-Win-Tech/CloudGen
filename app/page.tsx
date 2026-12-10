@@ -51,7 +51,7 @@ const pillars = [
     href: "/solutions/qr-checkpoint-guard-tour",
   },
   {
-    title: "QR Pass Visitor gate",
+    title: "QR Visitor Pass gate",
     body: "QR visitor passes, host approval, and a clear entry trail.",
     href: "/solutions/visitor-management-system",
   },

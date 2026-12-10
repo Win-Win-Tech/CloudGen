@@ -205,7 +205,7 @@ def slide_feature(
     draw = ImageDraw.Draw(img)
     logo = rounded_logo(96)
     img.paste(logo, (70, 50), logo)
-    draw.text((190, 70), "SmartPatrol QR Pass Visitor", font=font(FONT_BOLD, 28), fill=WHITE)
+    draw.text((190, 70), "SmartPatrol QR Visitor Pass (Mobile App)", font=font(FONT_BOLD, 28), fill=WHITE)
     draw.text((190, 108), "CloudGen Technologies", font=font(FONT_REG, 20), fill=SILVER)
 
     badge(draw, step, 250)

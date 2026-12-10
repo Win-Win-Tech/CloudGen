@@ -10,14 +10,14 @@ const PRIMARY_POSTER = "/campaigns/visitor-management-animated-vo-poster.jpg";
 export const metadata: Metadata = {
   title: "Visitor Management Campaign Video",
   description:
-    "Animated SmartPatrol QR Pass Visitor Management campaign with voice-over — pre/spot registration, QR visitor passes, host SOS alerts, restricted-zone and long-stay alerts, and QR checkout.",
+    "Animated SmartPatrol QR Visitor Pass (Mobile App) Management campaign with voice-over — pre/spot registration, QR visitor passes, host SOS alerts, restricted-zone and long-stay alerts, and QR checkout.",
   alternates: {
     canonical: absoluteUrl("/campaigns/visitor-management"),
   },
   openGraph: {
     title: "Visitor Management System Campaign | CloudGen SmartPatrol",
     description:
-      "Animated campaign video with voice-over for SmartPatrol QR Pass Visitor Management.",
+      "Animated campaign video with voice-over for SmartPatrol QR Visitor Pass (Mobile App) Management.",
     url: absoluteUrl("/campaigns/visitor-management"),
     type: "website",
     videos: [
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         url: absoluteUrl(PRIMARY_POSTER),
         width: 1920,
         height: 1080,
-        alt: "SmartPatrol QR Pass Visitor Management System animated campaign",
+        alt: "SmartPatrol QR Visitor Pass (Mobile App) Management System animated campaign",
       },
     ],
   },
@@ -74,9 +74,9 @@ export default function VisitorManagementCampaignPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    name: "SmartPatrol QR Pass Visitor Management System — Animated Campaign",
+    name: "SmartPatrol QR Visitor Pass (Mobile App) Management System — Animated Campaign",
     description:
-      "Animated campaign with voice-over for CloudGen SmartPatrol QR Pass Visitor Management System.",
+      "Animated campaign with voice-over for CloudGen SmartPatrol QR Visitor Pass (Mobile App) Management System.",
     thumbnailUrl: absoluteUrl(PRIMARY_POSTER),
     contentUrl: absoluteUrl(PRIMARY_VIDEO),
     embedUrl: absoluteUrl("/campaigns/visitor-management"),

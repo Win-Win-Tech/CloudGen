@@ -42,7 +42,7 @@ SEGMENTS = [
         "id": "open",
         "scene": "open",
         "text": (
-            "Welcome to Smart Patrol QR Pass Visitor Management System, "
+            "Welcome to Smart Patrol QR Visitor Pass (Mobile App) Management System, "
             "powered by CloudGen Technologies."
         ),
     },
