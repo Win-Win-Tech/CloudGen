@@ -52,7 +52,7 @@ const pillars = [
   },
   {
     title: "QR Visitor Pass gate",
-    body: "QR visitor passes, host approval, and a clear entry trail.",
+    body: "QR visitor passes (mobile app), host approval, and a clear entry trail.",
     href: "/solutions/visitor-management-system",
   },
   {
