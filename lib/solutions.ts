@@ -2,7 +2,8 @@
  * CloudGen SmartPatrol solution catalog + commercial packages.
  * INR rate card (source of truth from commercial sheet):
  * Attendance/Checkpoint ₹2,500/mo (25-unit slab) ·
- * QR Pass Visitor/Vehicle ₹3,000/mo per site · Annual = 10× monthly (2 months free).
+ * QR Visitor Pass (Mobile App) ₹3,000/mo per site upto 25 users ·
+ * ANPR Vehicle ₹3,000/mo per site per CCTV camera · Annual = 10× monthly (2 months free).
  * Bundles discount vs à-la-carte. USD and other currencies are derived for display.
  * Checkout supports:
  * - USD + LUT (0% GST) for export
@@ -230,13 +231,13 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     id: "face",
     name: "Smart Patrol Attendance",
     blurb: "Face biometric attendance only — for sites that only need workforce punch.",
-    unitLimit: "25 users",
+    unitLimit: "Upto 25 users",
     inrMonthly: 2500,
     inrSetup: 1500,
     solutionIds: ["face-attendance", ...COMMON_SOLUTION_IDS],
     highlights: [
       "Face biometric attendance",
-      "₹2,500/mo for 25 users",
+      "₹2,500/mo upto 25 users",
       "Ticket Complaints Tracking System",
       "Mobile app access",
     ],
@@ -246,13 +247,13 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     id: "qr-patrol",
     name: "Smart Patrol Checkpoint",
     blurb: "QR checkpoint scan patrolling only — proof of presence on routes.",
-    unitLimit: "25 codes",
+    unitLimit: "Upto 25 codes",
     inrMonthly: 2500,
     inrSetup: 1500,
     solutionIds: ["qr-patrolling", ...COMMON_SOLUTION_IDS],
     highlights: [
       "QR code checkpoint scan",
-      "₹2,500/mo for 25 codes",
+      "₹2,500/mo upto 25 codes",
       "Ticket Complaints Tracking System",
       "Time & location proof",
     ],
@@ -260,19 +261,19 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   }),
   pricedPackage({
     id: "visitor",
-    name: "Smart Patrol QR Pass Visitor",
-    blurb: "QR pass visitor management only — digital check-in for a single site.",
-    unitLimit: "Per site",
+    name: "Smart Patrol QR Visitor Pass (Mobile App)",
+    blurb: "QR visitor pass management only — digital check-in for a single site.",
+    unitLimit: "Per site upto 25 users",
     inrMonthly: 3000,
     inrSetup: 2000,
     solutionIds: ["visitor-management", ...COMMON_SOLUTION_IDS],
     highlights: [
-      "QR pass visitor management",
-      "₹3,000/mo per site",
+      "QR visitor pass (mobile app)",
+      "₹3,000/mo per site upto 25 users",
       "Ticket Complaints Tracking System",
       "Digital passes",
     ],
-    bestFor: "Customers who only need QR pass visitor management",
+    bestFor: "Customers who only need QR visitor pass management",
   }),
   pricedPackage({
     id: "vehicle",
@@ -295,7 +296,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     id: "workforce-duo",
     name: "Smart Patrol Workforce Duo",
     blurb: "Face biometric + QR patrol together — save vs buying both alone.",
-    unitLimit: "25 users · 25 codes",
+    unitLimit: "Upto 25 users · upto 25 codes",
     inrMonthly: 4500,
     inrSetup: 2500,
     solutionIds: ["face-attendance", "qr-patrolling", ...COMMON_SOLUTION_IDS],
@@ -311,13 +312,13 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     id: "gate-duo",
     name: "Smart Patrol Gate Duo",
     blurb:
-      "QR pass visitor + CCTV ANPR → plate match → barrier open — one gate desk.",
-    unitLimit: "Per site",
+      "QR visitor pass + CCTV ANPR → plate match → barrier open — one gate desk.",
+    unitLimit: "Per site upto 25 users · per CCTV camera",
     inrMonthly: 5300,
     inrSetup: 3000,
     solutionIds: ["visitor-management", "vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
-      "QR Pass Visitor + plate match → barrier open",
+      "QR Visitor Pass + plate match → barrier open",
       "List ₹6,000/mo → ₹5,300/mo",
       "Ticket Complaints Tracking System",
       "Single-site gate operations",
@@ -329,7 +330,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     name: "Smart Patrol Site Ops Suite",
     blurb: "Full site stack — face, QR, visitor and vehicle ANPR in one competitive bundle.",
     popular: true,
-    unitLimit: "25 users · 25 codes · per site gate",
+    unitLimit: "Upto 25 users · upto 25 codes · per site gate",
     inrMonthly: 8500,
     inrSetup: 5000,
     solutionIds: [
@@ -340,7 +341,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
       ...COMMON_SOLUTION_IDS,
     ],
     highlights: [
-      "Face + QR + QR Pass Visitor + Vehicle",
+      "Face + QR + QR Visitor Pass + Vehicle",
       "List ₹11,000/mo → ₹8,500/mo",
       "Ticket Complaints Tracking System",
       "Best value full site operations",
@@ -352,7 +353,7 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
     name: "Smart Patrol Vision AI",
     blurb: "CCTV attendance, people counting, ANPR and ID OCR — scoped per camera set.",
     quoteOnly: true,
-    unitLimit: "Per camera set · custom scope",
+    unitLimit: "Upto camera set · custom quote",
     inrMonthly: null,
     inrAnnual: null,
     inrSetup: null,
@@ -454,7 +455,7 @@ export const PAID_PACKAGE_IDS = SOLUTION_PACKAGES.filter((p) => !p.quoteOnly).ma
 /**
  * INR rate card unit bases (pro-rata beyond these).
  * Attendance/Checkpoint: ₹2,500 for 25 units (online max 100).
- * QR Pass Visitor: ₹3,000 per site · ANPR Vehicle: ₹3,000 per site per CCTV camera.
+ * QR Visitor Pass: ₹3,000 per site upto 25 users · ANPR Vehicle: ₹3,000 per site per CCTV camera.
  */
 export const RATE_CARD = {
   faceUsersBase: 25,
