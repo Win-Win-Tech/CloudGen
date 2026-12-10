@@ -276,16 +276,16 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   }),
   pricedPackage({
     id: "vehicle",
-    name: "Smart Patrol Vehicle",
+    name: "Smart Patrol ANPR Vehicle (CCTV/Mobile App)",
     blurb:
       "CCTV ANPR → plate match → barrier open — check-in/out, overstay and SOS lists.",
-    unitLimit: "Per site",
+    unitLimit: "Per site per CCTV camera",
     inrMonthly: 3000,
     inrSetup: 2000,
     solutionIds: ["vehicle-management", ...COMMON_SOLUTION_IDS],
     highlights: [
       "CCTV ANPR → plate match → barrier open",
-      "₹3,000/mo per site",
+      "₹3,000/mo per site per CCTV camera",
       "Relay + boom barrier auto open / close",
       "Blacklist & whitelist SOS alerts",
     ],
@@ -454,7 +454,7 @@ export const PAID_PACKAGE_IDS = SOLUTION_PACKAGES.filter((p) => !p.quoteOnly).ma
 /**
  * INR rate card unit bases (pro-rata beyond these).
  * Attendance/Checkpoint: ₹2,500 for 25 units (online max 100).
- * QR Pass Visitor / Vehicle: ₹3,000 per site.
+ * QR Pass Visitor: ₹3,000 per site · ANPR Vehicle: ₹3,000 per site per CCTV camera.
  */
 export const RATE_CARD = {
   faceUsersBase: 25,
@@ -543,7 +543,7 @@ export function qtySummary(dims: PackageDimensions, qty: PackageQty) {
   }
   if (dims.vehicleSites) {
     parts.push(
-      `${qty.vehicleSites} vehicle site${qty.vehicleSites === 1 ? "" : "s"}`,
+      `${qty.vehicleSites} CCTV camera${qty.vehicleSites === 1 ? "" : "s"}`,
     );
   }
   return parts.join(" · ") || "Custom scope";
@@ -847,7 +847,7 @@ export const PLAN_COMPARISON: ComparisonGroup[] = [
         },
       },
       {
-        feature: "Vehicle site scaling (drag)",
+        feature: "CCTV camera scaling (drag)",
         values: {
           vehicle: true,
           "gate-duo": true,

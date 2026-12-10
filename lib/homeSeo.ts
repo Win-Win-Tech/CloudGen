@@ -16,12 +16,12 @@ export const HOME_FAQS = [
   {
     question: "Does SmartPatrol include visitor and vehicle management?",
     answer:
-      "Yes. SmartPatrol QR Pass Visitor issues digital visitor passes with host approval. SmartPatrol Vehicle runs CCTV ANPR → plate match → barrier open, logs check-in / check-out and overstay, and sends blacklist / whitelist SOS alerts. Buy modules alone or as Gate Duo / Site Ops Suite.",
+      "Yes. SmartPatrol QR Pass Visitor issues digital visitor passes with host approval. SmartPatrol ANPR Vehicle (CCTV/Mobile App) runs CCTV ANPR → plate match → barrier open, logs check-in / check-out and overstay, and sends blacklist / whitelist SOS alerts. Buy modules alone or as Gate Duo / Site Ops Suite.",
   },
   {
     question: "How much does SmartPatrol cost?",
     answer:
-      "Published Smart Patrol packages start from ₹2,500 per month for Attendance or Checkpoint modules (25-unit slab). Visitor and Vehicle are ₹3,000 per site. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
+      "Published Smart Patrol packages start from ₹2,500 per month for Attendance or Checkpoint modules (25-unit slab). QR Pass Visitor is ₹3,000 per site; ANPR Vehicle (CCTV/Mobile App) is ₹3,000 per site per CCTV camera. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
   },
   {
     question: "Who is SmartPatrol for?",

@@ -182,7 +182,7 @@ export function LeadForm({
               <option>Smart Patrol Attendance</option>
               <option>Smart Patrol Checkpoint</option>
               <option>Smart Patrol QR Pass Visitor</option>
-              <option>Smart Patrol Vehicle</option>
+              <option>Smart Patrol ANPR Vehicle (CCTV/Mobile App)</option>
               <option>Smart Patrol Workforce Duo</option>
               <option>Smart Patrol Gate Duo</option>
               <option>Smart Patrol Site Ops Suite</option>
