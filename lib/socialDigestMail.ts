@@ -1,4 +1,4 @@
-import { sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import { getSocialLinks, shareUrls } from "@/lib/social";
 import type { DailySocialPack } from "@/lib/socialPosts";
@@ -97,5 +97,5 @@ export async function sendSocialDailyDigest(pack: DailySocialPack) {
     process.env.SOCIAL_DIGEST_TO?.trim() ||
     process.env.SEO_DIGEST_TO?.trim() ||
     site.email;
-  return sendSimpleEmail({ to, subject, text, html });
+  return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }
