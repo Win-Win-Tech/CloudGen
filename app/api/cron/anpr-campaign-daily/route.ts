@@ -25,12 +25,13 @@ function authorized(req: Request) {
 }
 
 /**
- * Daily SMART PATROL ANPR / boom barrier campaign.
- * - Rotating short VIDEO (7 pre-built variants)
- * - Posts the same day's video to Facebook Page + YouTube + X (Twitter)
- * - Emails management the campaign pack + post status
+ * Legacy ANPR-only daily campaign (Facebook + YouTube + X).
  *
- * Schedule: vercel.json → 10 3 * * * (08:40 IST / 8:40 AM IST)
+ * Production cron now uses /api/cron/solutions-campaign-daily which rotates
+ * Face → QR Patrol → Visitor → Vehicle in sequence (08:40 IST). Keep this
+ * route for manual ANPR-only runs or back-compat webhooks.
+ *
+ * Former schedule: vercel.json → 10 3 * * * (08:40 IST)
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {

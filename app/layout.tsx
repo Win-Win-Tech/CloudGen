@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    alternateLocale: ["en_US", "en_GB", "en_MY"],
+    alternateLocale: ["en_US", "en_GB", "en_MY", "en_SG", "en_AE", "en_AU"],
     url: site.url,
     siteName: site.company,
     title: `Guard Tour System & Face Attendance Software | ${site.product}`,

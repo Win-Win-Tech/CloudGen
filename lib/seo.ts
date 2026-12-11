@@ -42,6 +42,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "guard attendance system",
       "face recognition attendance app",
       "security guard attendance app",
+      "face biometric attendance software Australia",
+      "face biometric attendance software UAE",
+      "face recognition attendance software USA",
+      "CCTV face biometric attendance",
     ],
     packageHref: "/pricing",
     highlights: [
@@ -89,6 +93,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "QR code checkpoint scanning system",
       "digital guard tour system",
       "patrol management software India",
+      "guard tour system Malaysia",
+      "guard tour system UAE",
+      "best guard tour app USA",
+      "QR checkpoint patrol software USA",
     ],
     packageHref: "/pricing",
     highlights: [
@@ -136,6 +144,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "apartment visitor management system",
       "society gate visitor system",
       "visitor management system for residential society",
+      "visitor management system Singapore",
+      "visitor management system UAE",
+      "visitor management system USA",
+      "QR visitor pass management",
     ],
     packageHref: "/pricing",
     highlights: [
@@ -185,6 +197,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "factory gate vehicle management",
       "vehicle blacklist whitelist alert",
       "ANPR check in check out overstay",
+      "ANPR boom barrier Malaysia",
+      "ANPR software Europe",
+      "ANPR boom barrier USA",
+      "CCTV ANPR auto gate open close",
     ],
     packageHref: "/pricing",
     highlights: [
@@ -1065,6 +1081,166 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol helps",
         body: [
           `${site.product} Visitor is priced per site in USD with Ticket Complaints Tracking included. Compare packages on Pricing or book a demo for your US offices and campuses.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "anpr-vehicle-management-apac",
+    title: "ANPR vehicle management for APAC site gates",
+    description:
+      "How factories, campuses and condominiums across Malaysia, Singapore and Australia use CCTV / mobile ANPR with boom barriers, overstay alerts and blacklist / whitelist SOS — and where SmartPatrol fits.",
+    date: "2026-12-08",
+    readingMinutes: 6,
+    keywords: [
+      "ANPR boom barrier Malaysia",
+      "vehicle entry exit software Singapore",
+      "ANPR software Australia",
+      "gate vehicle management APAC",
+      "CCTV ANPR boom barrier Singapore",
+      "automatic number plate recognition Malaysia",
+    ],
+    relatedSlugs: ["vehicle-management-system", "visitor-management-system"],
+    sections: [
+      {
+        heading: "APAC gates need more than a paper register",
+        body: [
+          "Industrial parks in Johor and Penang, Singapore campuses and Australian logistics yards still lose time writing plate numbers by hand. Peak shift changes create queues and incomplete logs.",
+          "CCTV or mobile ANPR with relay-driven boom open/close keeps registered fleet moving while unknown plates stay accountable.",
+        ],
+      },
+      {
+        heading: "Match the lane to the right ANPR mode",
+        body: [
+          "Busy main gates: fixed CCTV ANPR cameras with auto boom open/close.",
+          "Secondary or temporary lanes: mobile ANPR on the Guards app when a fixed camera is not justified.",
+          "Visitor bays: check-in / check-out with overstay alerts so docks and guest parking stay clear.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol ANPR Vehicle fits APAC",
+        body: [
+          `${site.product} ANPR Vehicle (CCTV/Mobile App) by ${site.company} pairs plate match, boom control and SOS lists with optional Gate Duo visitor passes.`,
+          "USD packaging with MYR / SGD / AUD planning hints helps regional buyers compare before a demo. Contact sales for a site walkthrough.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "face-biometric-attendance-uae",
+    title: "Face biometric attendance for UAE & GCC sites",
+    description:
+      "Geofence face biometric attendance for security and workforce teams in the UAE and wider GCC — cut buddy punching, prove on-site presence and feed cleaner payroll inputs.",
+    date: "2026-12-08",
+    readingMinutes: 6,
+    keywords: [
+      "face biometric attendance software UAE",
+      "face recognition attendance Dubai",
+      "geofence attendance app Saudi Arabia",
+      "security guard attendance system GCC",
+      "mobile face attendance UAE",
+      "workforce attendance software Middle East",
+    ],
+    relatedSlugs: ["face-biometric-attendance", "qr-checkpoint-guard-tour"],
+    sections: [
+      {
+        heading: "Distributed posts across compounds and towers",
+        body: [
+          "UAE and Saudi contracts often span hotels, malls, compounds and industrial cities. A shared tablet at one gate does not prove who was on which post.",
+          "Face biometric attendance with liveness and geofencing ties each punch to a person and an approved site boundary.",
+        ],
+      },
+      {
+        heading: "Attendance + patrol for GCC SLAs",
+        body: [
+          "Clients expect both booking-on proof and completed guard tours. Pair Face Attendance with QR Checkpoint in Workforce Duo when SLAs demand both.",
+          "Ticket Complaints Tracking is included so late arrivals and site hazards have owners before the morning briefing.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol helps",
+        body: [
+          `${site.company} supports international deployments with USD packaging and AED / SAR planning hints. Book a demo to map geofences and shift rules for your UAE or Saudi sites.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "visitor-management-system-uae-uk",
+    title: "Visitor management for UAE compounds & UK facilities",
+    description:
+      "Digitize lobby and gate visitor logs for UAE compounds and UK estates — digital passes, host workflow and cleaner audit trails with SmartPatrol QR Visitor Pass (Mobile App).",
+    date: "2026-12-08",
+    readingMinutes: 6,
+    keywords: [
+      "visitor management system UAE",
+      "visitor management software UK",
+      "digital visitor pass Dubai",
+      "office visitor management Europe",
+      "compound visitor management UAE",
+      "estate visitor management UK",
+    ],
+    relatedSlugs: ["visitor-management-system", "vehicle-management-system"],
+    sections: [
+      {
+        heading: "EMEA lobbies outgrow clipboards",
+        body: [
+          "Compounds in Dubai and Abu Dhabi, plus UK offices and estates, see concentrated visitor peaks. Paper registers slow the desk and make incident look-backs painful.",
+          "A QR visitor pass system keeps staff on a consistent checklist with searchable records for security reviews.",
+        ],
+      },
+      {
+        heading: "Visitor + vehicle when parking is controlled",
+        body: [
+          "Many EMEA sites also need ANPR and boom-barrier control. Gate Duo combines QR Visitor Pass with Vehicle so people and plates share one commercial path.",
+          "Pilot one property, measure queue time and audit quality, then expand.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol helps",
+        body: [
+          `${site.product} Visitor is licensed per site with Ticket Complaints Tracking included. Compare packages on Pricing or book a demo for your UAE or UK sites.`,
+        ],
+      },
+    ],
+  },
+  {
+    slug: "anpr-vehicle-management-usa",
+    title: "ANPR & boom barrier vehicle management for US sites",
+    description:
+      "How US campuses, warehouses and offices use license-plate recognition with boom barriers, overstay alerts and blacklist / whitelist SOS — and where SmartPatrol ANPR Vehicle fits.",
+    date: "2026-12-08",
+    readingMinutes: 6,
+    keywords: [
+      "ANPR boom barrier USA",
+      "vehicle entry exit software United States",
+      "automatic number plate recognition software USA",
+      "parking vehicle log software USA",
+      "gate vehicle management USA",
+      "license plate recognition boom barrier USA",
+    ],
+    relatedSlugs: ["vehicle-management-system", "visitor-management-system"],
+    sections: [
+      {
+        heading: "US gates still lose time to clipboards",
+        body: [
+          "Warehouses, campuses and office parks across the United States need faster vehicle entry without losing who-entered-when records. Manual plate logs fail during shift changes.",
+          "ANPR with boom open/close keeps registered fleet moving and raises SOS on blacklisted plates.",
+        ],
+      },
+      {
+        heading: "Three modes US buyers usually need",
+        body: [
+          "CCTV ANPR on the main lane with relay boom control.",
+          "Mobile ANPR for secondary or temporary gates.",
+          "Check-in / check-out with overstay alerts for visitor and contractor parking.",
+        ],
+      },
+      {
+        heading: "How SmartPatrol fits US buyers",
+        body: [
+          `${site.product} ANPR Vehicle (CCTV/Mobile App) pairs plate match, boom control and SOS lists with optional Gate Duo visitor passes and clear USD packaging.`,
+          "Book a demo to map camera angles, lighting and relay wiring for your US sites.",
         ],
       },
     ],

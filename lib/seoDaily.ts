@@ -1,5 +1,7 @@
+import { listDailyBlogPosts } from "@/lib/dailyBlog";
 import { absoluteUrl, BLOG_POSTS, PRODUCT_PILLARS } from "@/lib/seo";
 import { SEO_KEYWORD_CLUSTERS, type KeywordCluster } from "@/lib/seoKeywords";
+import { getSolutionsCampaignPack } from "@/lib/solutionsCampaignDaily";
 
 export type UrlHealth = {
   path: string;
@@ -22,6 +24,11 @@ const CORE_PATHS = [
   "/privacy",
   "/sitemap.xml",
   "/robots.txt",
+  "/campaigns",
+  "/campaigns/face-biometric-attendance",
+  "/campaigns/qr-checkpoint-patrol",
+  "/campaigns/visitor-management",
+  "/campaigns/anpr-boom-barrier",
 ] as const;
 
 function dayOfYear(d = new Date()) {
@@ -36,10 +43,20 @@ export function focusClusterForToday(d = new Date()): KeywordCluster {
   return SEO_KEYWORD_CLUSTERS[idx]!;
 }
 
-export function pathsToMonitor(): string[] {
+export async function pathsToMonitor(): Promise<string[]> {
   const pillars = PRODUCT_PILLARS.map((p) => `/solutions/${p.slug}`);
   const posts = BLOG_POSTS.map((p) => `/blog/${p.slug}`);
-  return [...CORE_PATHS, ...pillars, ...posts];
+  const todaysBlog = `/blog/${getSolutionsCampaignPack().blogSlug}`;
+  const recentDaily = await listDailyBlogPosts(14)
+    .then((rows) => rows.map((p) => `/blog/${p.slug}`))
+    .catch(() => [] as string[]);
+  return [
+    ...CORE_PATHS,
+    ...pillars,
+    ...posts,
+    todaysBlog,
+    ...recentDaily,
+  ].filter((path, i, arr) => arr.indexOf(path) === i);
 }
 
 async function checkUrl(path: string): Promise<UrlHealth> {
@@ -71,7 +88,7 @@ async function checkUrl(path: string): Promise<UrlHealth> {
 }
 
 export async function runSeoHealthCheck() {
-  const paths = pathsToMonitor();
+  const paths = await pathsToMonitor();
   const results: UrlHealth[] = [];
   // Small batches to avoid hammering the origin
   for (let i = 0; i < paths.length; i += 6) {
@@ -81,12 +98,20 @@ export async function runSeoHealthCheck() {
   }
   const failing = results.filter((r) => !r.ok);
   const focus = focusClusterForToday();
+  const todayCampaign = getSolutionsCampaignPack();
   return {
     checkedAt: new Date().toISOString(),
     total: results.length,
     okCount: results.length - failing.length,
     failing,
     focus,
+    todayCampaign: {
+      sequence: `Day ${todayCampaign.sequenceIndex + 1}/4`,
+      solutionId: todayCampaign.solutionId,
+      region: todayCampaign.region.id,
+      blogSlug: todayCampaign.blogSlug,
+      campaignPath: todayCampaign.solution.campaignPath,
+    },
     gscLinks: {
       performance:
         "https://search.google.com/search-console/performance/search-analytics",
