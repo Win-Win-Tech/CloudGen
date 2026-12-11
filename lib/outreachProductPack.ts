@@ -151,9 +151,6 @@ export function productPackText() {
     "",
     "FREE DEMO",
     absoluteUrl("/demo"),
-    "",
-    "COMPANY CONTACT",
-    companyContactBlock(),
   ].join("\n");
 }
 
@@ -203,7 +200,5 @@ export function productPackHtml() {
         Book a free SmartPatrol demo
       </a>
     </p>
-    <h3 style="margin:20px 0 8px;font-size:16px">Company contact</h3>
-    ${companyContactHtml()}
   `;
 }

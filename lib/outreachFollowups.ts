@@ -41,6 +41,22 @@ function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] || "there";
 }
 
+function professionalGreeting(fullName: string) {
+  const cleaned = fullName.trim();
+  const first = firstName(cleaned);
+  const looksLikeRole =
+    !cleaned ||
+    first.length <= 2 ||
+    /^(head|ops|desk|team|leadership|captain|md|ceo|coo|cso|facility|property|chief|managing|business|corporate|sales|security|enquiry|enquiries)$/i.test(
+      first,
+    ) ||
+    /\b(desk|leadership|team|operations?|officer|manager|director|head)\b/i.test(
+      cleaned,
+    );
+  if (looksLikeRole) return "Dear Team,";
+  return `Dear ${first},`;
+}
+
 export function buildOutreachFollowupEmail(opts: {
   prospect: Pick<
     OutreachProspect,
@@ -49,14 +65,14 @@ export function buildOutreachFollowupEmail(opts: {
   stepKey: OutreachFollowupStepKey;
   segment: OutreachSegment;
 }) {
-  const name = firstName(opts.prospect.full_name);
+  const greeting = professionalGreeting(opts.prospect.full_name);
   const org = opts.prospect.organization || "your team";
   const unsub = outreachUnsubscribeUrl(opts.prospect.email);
 
   if (opts.stepKey === "day3_checkin") {
     const subject = `${site.product} follow-up — quick check-in for ${org}`;
     const text = [
-      `Hi ${name},`,
+      greeting,
       "",
       `Following up on my note about ${site.product} for ${org}.`,
       "Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes and ANPR gates — with clear subscription pricing.",
@@ -70,7 +86,7 @@ export function buildOutreachFollowupEmail(opts: {
     ].join("\n");
     const html = `
       <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
-        <p>Hi ${escapeHtml(name)},</p>
+        <p>${escapeHtml(greeting)}</p>
         <p>Following up on my note about <strong>${escapeHtml(site.product)}</strong> for
         <strong>${escapeHtml(org)}</strong>.</p>
         <p>Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes and ANPR gates — with clear subscription pricing.</p>
@@ -85,7 +101,7 @@ export function buildOutreachFollowupEmail(opts: {
 
   const subject = `${site.product} — pricing & demo reminder for ${org}`;
   const text = [
-    `Hi ${name},`,
+    greeting,
     "",
     `Quick reminder from ${site.company}: ${site.product} is available on a clear monthly/annual subscription for security and facility teams.`,
     "",
@@ -99,7 +115,7 @@ export function buildOutreachFollowupEmail(opts: {
   ].join("\n");
   const html = `
     <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
-      <p>Hi ${escapeHtml(name)},</p>
+      <p>${escapeHtml(greeting)}</p>
       <p>Quick reminder from <strong>${escapeHtml(site.company)}</strong>:
       <strong>${escapeHtml(site.product)}</strong> is available on a clear monthly/annual subscription
       for security and facility teams.</p>

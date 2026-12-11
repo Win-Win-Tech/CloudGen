@@ -73,6 +73,23 @@ function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] || "there";
 }
 
+/** Avoid awkward "Hi Head," when fullName is a role/desk title. */
+function professionalGreeting(fullName: string) {
+  const cleaned = fullName.trim();
+  const first = firstName(cleaned);
+  const looksLikeRole =
+    !cleaned ||
+    first.length <= 2 ||
+    /^(head|ops|desk|team|leadership|captain|md|ceo|coo|cso|facility|property|chief|managing|business|corporate|sales|security|enquiry|enquiries)$/i.test(
+      first,
+    ) ||
+    /\b(desk|leadership|team|operations?|officer|manager|director|head)\b/i.test(
+      cleaned,
+    );
+  if (looksLikeRole) return "Dear Team,";
+  return `Dear ${first},`;
+}
+
 function prospectId(email: string) {
   return createHash("sha256")
     .update(`outreach:${normalizeEmail(email)}`)
@@ -235,7 +252,7 @@ export function buildOutreachEmail(opts: {
   >;
   segment: OutreachSegment;
 }) {
-  const name = firstName(opts.prospect.full_name);
+  const greeting = professionalGreeting(opts.prospect.full_name);
   const role = opts.prospect.title || opts.segment.role;
   const org =
     opts.prospect.organization ||
@@ -244,9 +261,9 @@ export function buildOutreachEmail(opts: {
   const subject = `${site.product} — free demo & clear pricing for ${org}`;
 
   const text = [
-    `Hi ${name},`,
+    greeting,
     "",
-    `This is Ravi from ${site.company}. Sharing a short note for ${role} leadership at ${org} on digitizing attendance, patrol proof, visitor passes and ANPR gate control with ${site.product}.`,
+    `This is Ravi from ${site.company}. Writing to the ${role} team at ${org} about digitizing attendance, patrol proof, visitor passes and ANPR gate control with ${site.product}.`,
     "",
     opts.segment.pain,
     opts.segment.angle,
@@ -264,10 +281,10 @@ export function buildOutreachEmail(opts: {
 
   const html = `
   <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
-    <p>Hi ${escapeHtml(name)},</p>
-    <p>This is Ravi from <strong>${escapeHtml(site.company)}</strong>. Sharing a short note for
-    <strong>${escapeHtml(role)}</strong> leadership at <strong>${escapeHtml(org)}</strong>
-    on digitizing attendance, patrol proof, visitor passes and ANPR gate control with
+    <p>${escapeHtml(greeting)}</p>
+    <p>This is Ravi from <strong>${escapeHtml(site.company)}</strong>. Writing to the
+    <strong>${escapeHtml(role)}</strong> team at <strong>${escapeHtml(org)}</strong>
+    about digitizing attendance, patrol proof, visitor passes and ANPR gate control with
     <strong>${escapeHtml(site.product)}</strong>.</p>
     <p>${escapeHtml(opts.segment.pain)} ${escapeHtml(opts.segment.angle)}</p>
     <p><strong>${escapeHtml(site.product)}</strong> subscription overview:</p>
