@@ -79,29 +79,48 @@ export function subscriptionPackagesForEmail() {
   }));
 }
 
-export function companyContactBlock() {
+/** Sales signature used on every outreach / daily digest email. */
+export function outreachEmailSignatureText() {
   return [
+    "Regards,",
+    "Ravi T",
+    "General Manager – Sales & Operation",
     site.company,
-    `Website: ${site.url}`,
-    `Sales: ${site.email}`,
-    `Mobile: ${site.phone}`,
-    `Demo: ${absoluteUrl("/demo")}`,
-    `Pricing: ${absoluteUrl("/pricing")}`,
-    `App: ${site.playStoreUrl}`,
     site.address,
+    `Mobile: ${site.phone}`,
+    `Email: ${site.email} | ${site.founderEmail}`,
+    `Website: ${site.companyUrl}`,
+    "",
+    "SmartPatrol | AI-Powered Smart Patrol Solutions",
+    "Workforce Management | Security Operations | CCTV AI Analytics | Incident Management",
   ].join("\n");
 }
 
-export function companyContactHtml() {
+export function outreachEmailSignatureHtml() {
   return `
-    <p style="margin:0 0 4px"><strong>${escape(site.company)}</strong></p>
-    <p style="margin:0;color:#5c6b7a;font-size:13px;line-height:1.5">
-      Website: <a href="${escape(site.url)}">${escape(site.url)}</a><br/>
-      Sales: <a href="mailto:${escape(site.email)}">${escape(site.email)}</a> · ${escape(site.phone)}<br/>
-      Free demo: <a href="${escape(absoluteUrl("/demo"))}">${escape(absoluteUrl("/demo"))}</a><br/>
-      Pricing: <a href="${escape(absoluteUrl("/pricing"))}">${escape(absoluteUrl("/pricing"))}</a><br/>
-      Guards app: <a href="${escape(site.playStoreUrl)}">${escape(site.playStoreUrl)}</a>
+    <p style="margin:24px 0 0;line-height:1.55;color:#1a1f2c;font-size:14px">
+      Regards,<br/>
+      <strong>Ravi T</strong><br/>
+      General Manager – Sales &amp; Operation<br/>
+      ${escape(site.company)}<br/>
+      ${escape(site.address)}<br/>
+      Mobile: <a href="${escape(site.phoneHref)}">${escape(site.phone)}</a><br/>
+      Email: <a href="mailto:${escape(site.email)}">${escape(site.email)}</a>
+      | <a href="mailto:${escape(site.founderEmail)}">${escape(site.founderEmail)}</a><br/>
+      Website: <a href="${escape(site.companyUrl)}">${escape(site.companyUrl)}</a>
+    </p>
+    <p style="margin:12px 0 0;color:#5c6b7a;font-size:12px;line-height:1.5">
+      <strong>SmartPatrol</strong> | AI-Powered Smart Patrol Solutions<br/>
+      Workforce Management | Security Operations | CCTV AI Analytics | Incident Management
     </p>`;
+}
+
+export function companyContactBlock() {
+  return outreachEmailSignatureText();
+}
+
+export function companyContactHtml() {
+  return outreachEmailSignatureHtml();
 }
 
 function escape(value: string) {
