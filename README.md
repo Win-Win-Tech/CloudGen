@@ -14,6 +14,7 @@ Includes:
 - Registration, demo booking, free demo test
 - Play Store–style app download page (`com.guards.app`)
 - Razorpay checkout (INR) for Smart Patrol packages
+- **Daily outreach agent** for MD/CEO/COO/CSO/Captain at security, FM, PMC and corporate buyers — product pack + subscription pricing + free demo CTA
 
 ## Pricing
 

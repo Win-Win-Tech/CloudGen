@@ -258,6 +258,8 @@ export function mailConfigured() {
 
 export type SimpleMail = {
   to?: string | string[];
+  /** Optional CC list (daily digests / outreach copy). */
+  cc?: string | string[];
   subject: string;
   text: string;
   html: string;
@@ -283,6 +285,24 @@ export function filterOutboundRecipients(to: string | string[] | undefined) {
   return [...new Set(safe.map((a) => a.toLowerCase()))];
 }
 
+/**
+ * People to CC on automated daily emails (SEO / social / campaign / outreach).
+ * DAILY_EMAIL_CC may be comma/semicolon-separated. Defaults to the ops inbox
+ * so the owner is always copied.
+ */
+export function dailyEmailCc(): string[] {
+  const raw =
+    process.env.DAILY_EMAIL_CC?.trim() ||
+    process.env.OUTREACH_CC?.trim() ||
+    site.email;
+  return filterOutboundRecipients(raw);
+}
+
+function resolveCc(mail: SimpleMail, to: string[]) {
+  const toSet = new Set(to.map((a) => a.toLowerCase()));
+  return filterOutboundRecipients(mail.cc).filter((addr) => !toSet.has(addr));
+}
+
 async function sendSimpleWithResend(mail: SimpleMail) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return false;
@@ -292,6 +312,7 @@ async function sendSimpleWithResend(mail: SimpleMail) {
     console.warn("[mail] Resend skipped — no safe recipients", mail.subject);
     return false;
   }
+  const cc = resolveCc(mail, to);
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -302,6 +323,7 @@ async function sendSimpleWithResend(mail: SimpleMail) {
     body: JSON.stringify({
       from: outboundFromAddress(),
       to,
+      ...(cc.length ? { cc } : {}),
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
@@ -326,6 +348,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     console.warn("[mail] SMTP skipped — no safe recipients", mail.subject);
     return false;
   }
+  const cc = resolveCc(mail, to);
 
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
@@ -343,6 +366,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
   await transporter.sendMail({
     from: outboundFromAddress(),
     to,
+    ...(cc.length ? { cc } : {}),
     subject: mail.subject,
     text: mail.text,
     html: mail.html,
