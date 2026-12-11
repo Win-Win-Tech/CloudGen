@@ -19,6 +19,7 @@ import {
   segmentForDay,
   type OutreachSegment,
 } from "@/lib/outreachSegments";
+import { ensureDailyTargetProspects } from "@/lib/outreachDiscover";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
@@ -314,8 +315,8 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     "Suggested find queries (LinkedIn / directories / associations):",
     ...segment.searchHints.map((h) => `• ${h}`),
     "",
-    "Add approved prospects via POST /api/outreach/prospects (Bearer CRON_SECRET)",
-    "or INSERT into outreach_prospects with status='approved'.",
+    "Auto-find loads public B2B catalog contacts for this segment (OUTREACH_AUTO_FIND, default on).",
+    "You can still import more via POST /api/outreach/prospects (Bearer CRON_SECRET).",
     "",
     "Set OUTREACH_SEND_ENABLED=true to auto-send to approved prospects (daily cap).",
     "",
@@ -334,8 +335,9 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     <p><strong>Find queries</strong></p>
     <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     <p style="font-size:13px;color:#5c6b7a">
-      Import approved emails with <code>POST /api/outreach/prospects</code> then set
-      <code>OUTREACH_SEND_ENABLED=true</code>. Daily cap via <code>OUTREACH_DAILY_LIMIT</code> (default 5).
+      Catalog auto-find is on by default. Keep <code>OUTREACH_SEND_ENABLED=true</code>.
+      Daily cap via <code>OUTREACH_DAILY_LIMIT</code> (default 5). Add more with
+      <code>POST /api/outreach/prospects</code>.
     </p>
     ${productPackHtml()}
   </div>`;
@@ -372,6 +374,7 @@ async function logSend(opts: {
 /**
  * Run one daily outreach cycle.
  * - Always seeds templates + emails sales the day's segment + product pack
+ * - Auto-finds public B2B catalog contacts for today's segment (OUTREACH_AUTO_FIND)
  * - If OUTREACH_SEND_ENABLED=true, sends to approved prospects up to the daily cap
  */
 export async function runOutreachDailyAgent(date = new Date()) {
@@ -379,6 +382,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
   const segment = segmentForDay(date);
   const limit = outreachDailyLimit();
   const sendEnabled = outreachSendEnabled();
+  const discover = await ensureDailyTargetProspects(segment, Math.max(limit, 1));
   const results: Array<{
     email: string;
     status: string;
@@ -515,6 +519,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
       role: segment.role,
       searchHints: segment.searchHints,
     },
+    discover,
     sendEnabled,
     limit,
     sent,
