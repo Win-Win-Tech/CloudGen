@@ -5,7 +5,7 @@
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
-import { sendSimpleEmail, mailConfigured } from "@/lib/mail";
+import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import {
   companyContactBlock,
   productPackHtml,
@@ -404,6 +404,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
       try {
         const mail = await sendSimpleEmail({
           to: prospect.email,
+          cc: dailyEmailCc(),
           subject: pack.subject,
           text: pack.text,
           html: pack.html,
@@ -490,6 +491,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
     ].join("\n");
     digest = await sendSimpleEmail({
       to: digestTo,
+      cc: dailyEmailCc(),
       subject: suggestion.subject,
       text: summary,
       html: `${suggestion.html}<pre style="font-size:12px;white-space:pre-wrap">${escapeHtml(

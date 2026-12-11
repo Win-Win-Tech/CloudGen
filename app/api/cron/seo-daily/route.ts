@@ -3,7 +3,7 @@ import { crmSnapshot, processDueFollowups } from "@/lib/crm";
 import { ensureTodaysDailyBlog } from "@/lib/dailyBlog";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
-import { mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
@@ -127,6 +127,7 @@ export async function GET(req: Request) {
     ];
     crmSummaryMail = await sendSimpleEmail({
       to: process.env.CRM_DIGEST_TO?.trim() || site.email,
+      cc: dailyEmailCc(),
       subject: `[CRM] ${crmRun.sent} follow-up(s) sent · ${crmRun.completed} sequence(s) done`,
       text: lines.join("\n"),
       html: `<pre style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45">${lines

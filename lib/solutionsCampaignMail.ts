@@ -1,6 +1,6 @@
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
-import { sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import {
   solutionsCampaignContactBlock,
@@ -117,5 +117,5 @@ export async function sendSolutionsCampaignDigest(
     process.env.ANPR_CAMPAIGN_TO?.trim() ||
     process.env.SOCIAL_DIGEST_TO?.trim() ||
     site.email;
-  return sendSimpleEmail({ to, subject, text, html });
+  return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }
