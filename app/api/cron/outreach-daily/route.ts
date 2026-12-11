@@ -15,8 +15,9 @@ function authorized(req: Request) {
 /**
  * Daily agentic B2B outreach for SmartPatrol.
  * - Rotates MD/CEO/COO/CSO/Captain × security / FM / PMC / corporate segments
+ * - Auto-finds public B2B catalog contacts for today's segment (OUTREACH_AUTO_FIND)
  * - Emails sales a find-list + full product/pricing pack
- * - Optionally sends to approved prospects when OUTREACH_SEND_ENABLED=true
+ * - Sends to approved prospects when OUTREACH_SEND_ENABLED=true (daily cap)
  *
  * Invoked from seo-daily at 07:00 IST (Hobby cron limit) and available standalone.
  */
