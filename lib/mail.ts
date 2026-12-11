@@ -294,7 +294,7 @@ export function dailyEmailCc(): string[] {
   const raw =
     process.env.DAILY_EMAIL_CC?.trim() ||
     process.env.OUTREACH_CC?.trim() ||
-    "info.cloudgen@gmail.com";
+    site.email;
   return filterOutboundRecipients(raw);
 }
 
