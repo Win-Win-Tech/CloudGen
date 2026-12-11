@@ -33,7 +33,7 @@ function authorized(req: Request) {
  * - Outreach agent: rotate buyer segments, digest to sales, optional prospect sends
  * - Email digests
  *
- * Schedule: vercel.json → 15 3 * * * (08:45 IST)
+ * Schedule: vercel.json → 30 3 * * * (09:00 IST)
  * CRM + outreach stay on this job so we do not exceed Hobby cron limits / intervals.
  */
 export async function GET(req: Request) {
