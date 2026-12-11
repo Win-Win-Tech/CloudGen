@@ -3,7 +3,7 @@
  * send product + pricing emails (with caps), and email sales a digest.
  */
 
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 import { sql } from "@/lib/db";
 import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import {
@@ -19,10 +19,22 @@ import {
   segmentForDay,
   type OutreachSegment,
 } from "@/lib/outreachSegments";
+import { sendDailyEmailReport } from "@/lib/dailyEmailReport";
 import { ensureDailyTargetProspects } from "@/lib/outreachDiscover";
+import {
+  enqueueOutreachFollowups,
+  processDueOutreachFollowups,
+} from "@/lib/outreachFollowups";
+import { outreachUnsubscribeUrl } from "@/lib/outreachUnsub";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
+
+export {
+  outreachUnsubscribeToken,
+  outreachUnsubscribeUrl,
+  verifyOutreachUnsubscribeToken,
+} from "@/lib/outreachUnsub";
 
 export type OutreachProspect = {
   id: string;
@@ -45,41 +57,6 @@ export type OutreachProspect = {
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
-}
-
-function unsubscribeSecret() {
-  return (
-    process.env.OUTREACH_UNSUBSCRIBE_SECRET?.trim() ||
-    process.env.CRM_UNSUBSCRIBE_SECRET?.trim() ||
-    process.env.CRON_SECRET?.trim() ||
-    "cloudgen-outreach-dev-secret"
-  );
-}
-
-export function outreachUnsubscribeToken(email: string) {
-  return createHmac("sha256", unsubscribeSecret())
-    .update(`outreach-unsub:${normalizeEmail(email)}`)
-    .digest("hex")
-    .slice(0, 32);
-}
-
-export function verifyOutreachUnsubscribeToken(email: string, token: string) {
-  const expected = outreachUnsubscribeToken(email);
-  try {
-    return timingSafeEqual(
-      Buffer.from(expected),
-      Buffer.from(String(token || "")),
-    );
-  } catch {
-    return false;
-  }
-}
-
-export function outreachUnsubscribeUrl(email: string) {
-  const u = new URL("/api/outreach/unsubscribe", site.url);
-  u.searchParams.set("email", normalizeEmail(email));
-  u.searchParams.set("token", outreachUnsubscribeToken(email));
-  return u.toString();
 }
 
 export function outreachSendEnabled() {
@@ -356,11 +333,16 @@ async function logSend(opts: {
   status: string;
   error?: string;
   provider?: string;
+  kind?: "initial" | "followup";
+  stepKey?: string;
+  organization?: string | null;
+  fullName?: string | null;
 }) {
   await sql(
     `INSERT INTO outreach_sends (
-      id, prospect_id, email, segment_key, subject, status, error, provider
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      id, prospect_id, email, segment_key, subject, status, error, provider,
+      kind, step_key, organization, full_name
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
     [
       crypto.randomUUID(),
       opts.prospectId || null,
@@ -370,6 +352,10 @@ async function logSend(opts: {
       opts.status,
       opts.error || null,
       opts.provider || null,
+      opts.kind || "initial",
+      opts.stepKey || "day0_initial",
+      opts.organization || null,
+      opts.fullName || null,
     ],
   ).catch(() => undefined);
 }
@@ -431,6 +417,16 @@ export async function runOutreachDailyAgent(date = new Date()) {
             subject: pack.subject,
             status: "sent",
             provider: mail.provider,
+            kind: "initial",
+            stepKey: "day0_initial",
+            organization: prospect.organization,
+            fullName: prospect.full_name,
+          });
+          await enqueueOutreachFollowups({
+            prospectId: prospect.id,
+            email: prospect.email,
+            fullName: prospect.full_name,
+            organization: prospect.organization,
           });
           results.push({ email: prospect.email, status: "sent" });
         } else {
@@ -443,6 +439,10 @@ export async function runOutreachDailyAgent(date = new Date()) {
             status: "failed",
             error: "mail not sent",
             provider: mail.provider,
+            kind: "initial",
+            stepKey: "day0_initial",
+            organization: prospect.organization,
+            fullName: prospect.full_name,
           });
           results.push({
             email: prospect.email,
@@ -460,6 +460,10 @@ export async function runOutreachDailyAgent(date = new Date()) {
           subject: pack.subject,
           status: "failed",
           error,
+          kind: "initial",
+          stepKey: "day0_initial",
+          organization: prospect.organization,
+          fullName: prospect.full_name,
         });
         results.push({ email: prospect.email, status: "failed", error });
       }
@@ -473,43 +477,37 @@ export async function runOutreachDailyAgent(date = new Date()) {
     });
   }
 
+  const followups = await processDueOutreachFollowups(
+    Math.max(limit, 5),
+  ).catch((err: unknown) => ({
+    processed: 0,
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+    results: [] as Array<{
+      email: string;
+      step: string;
+      status: string;
+      error?: string;
+      sentAt?: string;
+    }>,
+    error: err instanceof Error ? err.message : "follow-up processing failed",
+  }));
+
   let digest: { sent: boolean; provider: string } = {
     sent: false,
     provider: "none",
   };
   if (mailConfigured()) {
-    const suggestion = buildSegmentSuggestionEmail(segment);
-    const digestTo =
-      process.env.OUTREACH_DIGEST_TO?.trim() ||
-      process.env.CRM_DIGEST_TO?.trim() ||
-      site.email;
-    const summary = [
-      suggestion.text,
-      "",
-      "---",
-      `Send enabled: ${sendEnabled}`,
-      `Daily limit: ${limit}`,
-      `Sent: ${sent} · Failed: ${failed} · Skipped flags: ${skipped}`,
-      ...results.map(
-        (r) => `- ${r.email} · ${r.status}${r.error ? ` (${r.error})` : ""}`,
-      ),
-      "",
-      `Segments in catalog: ${OUTREACH_SEGMENTS.length}`,
-    ].join("\n");
-    digest = await sendSimpleEmail({
-      to: digestTo,
-      cc: dailyEmailCc(),
-      subject: suggestion.subject,
-      text: summary,
-      html: `${suggestion.html}<pre style="font-size:12px;white-space:pre-wrap">${escapeHtml(
-        results
-          .map(
-            (r) =>
-              `${r.email} · ${r.status}${r.error ? ` (${r.error})` : ""}`,
-          )
-          .join("\n"),
-      )}</pre>`,
+    const report = await sendDailyEmailReport({
+      dateKey: date.toISOString().slice(0, 10),
+      segmentLabel: segment.label,
+      outreachSent: sent,
+      outreachFailed: failed,
+      followupsSent: followups.sent,
+      followupsFailed: followups.failed,
     });
+    digest = report.mail;
   }
 
   return {
@@ -529,6 +527,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
     failed,
     skipped,
     results,
+    followups,
     digest,
     segmentCount: OUTREACH_SEGMENTS.length,
   };
