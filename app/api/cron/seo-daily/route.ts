@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { crmSnapshot, processDueFollowups } from "@/lib/crm";
+import { ensureTodaysDailyBlog } from "@/lib/dailyBlog";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
 import { mailConfigured, sendSimpleEmail } from "@/lib/mail";
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [report, ga, gsc, crmRun, tawkGlobal] = await Promise.all([
+  const [report, ga, gsc, crmRun, tawkGlobal, dailyBlog] = await Promise.all([
     runSeoHealthCheck(),
     gaReportConfigured()
       ? fetchGaDailyReport()
@@ -69,6 +70,9 @@ export async function GET(req: Request) {
           propertyId: site.tawkPropertyId,
           widgetId: site.tawkWidgetId,
         }),
+    ensureTodaysDailyBlog().catch((err: unknown) => ({
+      error: err instanceof Error ? err.message : "daily blog upsert failed",
+    })),
   ]);
 
   let mail: { sent: boolean; provider: string } = {
@@ -189,5 +193,9 @@ export async function GET(req: Request) {
     crmSummaryMail,
     mail,
     tawkGlobal,
+    dailyBlog:
+      dailyBlog && "slug" in dailyBlog
+        ? { slug: dailyBlog.slug, title: dailyBlog.title }
+        : dailyBlog,
   });
 }

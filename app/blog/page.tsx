@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BLOG_POSTS, absoluteUrl } from "@/lib/seo";
+import { ensureTodaysDailyBlog, getAllBlogPosts } from "@/lib/dailyBlog";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Guides & SEO resources",
-  description: `Practical guides on guard tour, face attendance, visitors and vehicle ANPR / boom barriers from ${site.company} — for buyers across India, APAC, EMEA and the US.`,
+  description: `Practical guides on guard tour, face attendance, visitors and vehicle ANPR / boom barriers from ${site.company} — for buyers across India, APAC, EMEA and the US. New solution guides publish automatically every day.`,
   alternates: { canonical: absoluteUrl("/blog") },
 };
 
-export default function BlogIndexPage() {
-  const posts = [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date));
+export default async function BlogIndexPage() {
+  await ensureTodaysDailyBlog().catch(() => undefined);
+  const posts = await getAllBlogPosts();
 
   return (
     <div className="pb-16">
@@ -23,7 +27,8 @@ export default function BlogIndexPage() {
           <p className="mt-4 text-lg text-[var(--steel)]">
             Field-focused articles on QR patrol, attendance, visitor/vehicle gates
             and Vision AI — written for security and facility buyers in India,
-            APAC, EMEA and the US.
+            APAC, EMEA and the US. A new auto guide for Face Attendance, QR Patrol,
+            Visitor Pass or ANPR Vehicle publishes daily in regional rotation.
           </p>
         </div>
       </section>
@@ -37,6 +42,7 @@ export default function BlogIndexPage() {
             >
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--steel)]">
                 {post.date} · {post.readingMinutes} min read
+                {post.slug.startsWith("daily-") ? " · Daily" : ""}
               </p>
               <h2 className="display mt-2 text-xl font-extrabold">
                 <Link

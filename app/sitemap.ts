@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
+import { listDailyBlogPosts } from "@/lib/dailyBlog";
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   // Marketing URLs only — keep utility pages (/demo/test, /register, /checkout) out of the sitemap
@@ -15,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/app"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/demo"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: absoluteUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     {
       url: absoluteUrl("/campaigns"),
@@ -56,12 +59,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  const posts = BLOG_POSTS.map((p) => ({
+  const staticPosts = BLOG_POSTS.map((p) => ({
     url: absoluteUrl(`/blog/${p.slug}`),
     lastModified: new Date(p.date),
     changeFrequency: "monthly" as const,
     priority: 0.75,
   }));
+
+  const dailyRows = await listDailyBlogPosts(120).catch(() => []);
+  const dailyPosts = dailyRows.map((p) => ({
+    url: absoluteUrl(`/blog/${p.slug}`),
+    lastModified: new Date(p.date),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  const seen = new Set<string>();
+  const posts: MetadataRoute.Sitemap = [];
+  for (const entry of [...dailyPosts, ...staticPosts]) {
+    if (seen.has(entry.url)) continue;
+    seen.add(entry.url);
+    posts.push(entry);
+  }
 
   return [...core, ...pillars, ...posts];
 }

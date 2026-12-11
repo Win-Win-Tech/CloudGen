@@ -5,6 +5,8 @@ Professional Next.js website for **CloudGen Technologies — SmartPatrol**.
 Includes:
 
 - SEO-ready App Router pages (`metadata`, `sitemap.xml`, `robots.txt`, JSON-LD, `llms.txt`)
+- Regional SEO for **India, APAC, EMEA and US** across Face Attendance, QR Patrol, Visitor Pass and ANPR Vehicle
+- **Daily auto blog** + sequential **Facebook / YouTube** campaign posts (Face → QR Patrol → Visitor → Vehicle)
 - Full **15-solution** CloudGen catalog (workforce, security, CCTV AI, industry apps, custom)
 - **Smart Patrol USD packages**: Attendance, Checkpoint, Visitor, Vehicle, Workforce Duo, Gate Duo, Site Ops Suite
 - Quote-only: **Smart Patrol Vision AI**, **Industry Suite**, **Custom Build**

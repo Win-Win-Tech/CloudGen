@@ -31,13 +31,19 @@ function hashtagsFor(theme: string): string[] {
     "#GuardTour",
     "#SecurityOperations",
     "#India",
+    "#APAC",
+    "#EMEA",
+    "#USA",
   ];
   if (/visitor/i.test(theme)) base.push("#VisitorManagement");
-  if (/vehicle|gate/i.test(theme)) base.push("#VehicleManagement");
+  if (/vehicle|gate|ANPR|boom/i.test(theme)) base.push("#VehicleManagement", "#ANPR");
   if (/attendance|face/i.test(theme)) base.push("#FaceAttendance");
   if (/patrol|checkpoint|QR/i.test(theme)) base.push("#QRCheckpoint");
   if (/pricing|package/i.test(theme)) base.push("#SaaS");
-  return [...new Set(base)].slice(0, 8);
+  if (/Malaysia|Singapore|Australia|APAC/i.test(theme)) base.push("#APAC");
+  if (/UAE|Saudi|UK|Europe|EMEA/i.test(theme)) base.push("#EMEA");
+  if (/USA|United States/i.test(theme)) base.push("#USA");
+  return [...new Set(base)].slice(0, 10);
 }
 
 type Theme = {
@@ -71,6 +77,27 @@ function buildThemes(): Theme[] {
   }));
 
   const alwaysOn: Theme[] = [
+    {
+      theme: "Face biometric attendance campaign",
+      pagePath: "/campaigns/face-biometric-attendance",
+      hook: "CCTV / mobile face biometric attendance",
+      body: "Guards punch with live face capture and geofence checks on the Guards app — built for India, APAC, EMEA and US sites.",
+      cta: `Watch the campaign: ${absoluteUrl("/campaigns/face-biometric-attendance")}`,
+    },
+    {
+      theme: "QR checkpoint patrol campaign",
+      pagePath: "/campaigns/qr-checkpoint-patrol",
+      hook: "Mobile QR checkpoint scan patrolling",
+      body: "Walk the route, scan QR codes — time and location proof for every round across multi-site security operations.",
+      cta: `Watch the campaign: ${absoluteUrl("/campaigns/qr-checkpoint-patrol")}`,
+    },
+    {
+      theme: "QR visitor pass campaign",
+      pagePath: "/campaigns/visitor-management",
+      hook: "Mobile QR visitor pass management",
+      body: "Digital visitor passes, host workflows and searchable gate logs for societies, offices and campuses worldwide.",
+      cta: `Watch the campaign: ${absoluteUrl("/campaigns/visitor-management")}`,
+    },
     {
       theme: "CCTV ANPR boom barrier campaign",
       pagePath: "/campaigns/anpr-boom-barrier",

@@ -7,23 +7,22 @@ import {
   SeoHero,
   SeoSections,
 } from "@/components/SeoPageShell";
-import {
-  absoluteUrl,
-  BLOG_POSTS,
-  getBlogPost,
-  getProductPillar,
-} from "@/lib/seo";
+import { getAllBlogPosts, getBlogPostMerged } from "@/lib/dailyBlog";
+import { absoluteUrl, BLOG_POSTS, getProductPillar } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
   return BLOG_POSTS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await getBlogPostMerged(slug);
   if (!post) return {};
 
   const url = absoluteUrl(`/blog/${post.slug}`);
@@ -45,13 +44,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await getBlogPostMerged(slug);
   if (!post) notFound();
 
   const pageUrl = absoluteUrl(`/blog/${post.slug}`);
   const related = post.relatedSlugs
     .map((s) => getProductPillar(s))
     .filter(Boolean);
+  const moreDaily = post.slug.startsWith("daily-")
+    ? (await getAllBlogPosts())
+        .filter((p) => p.slug.startsWith("daily-") && p.slug !== post.slug)
+        .slice(0, 4)
+    : [];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -99,7 +103,9 @@ export default async function BlogPostPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SeoHero
-        eyebrow={`${post.date} · ${post.readingMinutes} min read`}
+        eyebrow={`${post.date} · ${post.readingMinutes} min read${
+          post.slug.startsWith("daily-") ? " · Daily SEO guide" : ""
+        }`}
         title={post.title}
         description={post.description}
       />
@@ -129,6 +135,26 @@ export default async function BlogPostPage({ params }: Props) {
                   </li>
                 ) : null,
               )}
+            </ul>
+          </aside>
+        ) : null}
+
+        {moreDaily.length ? (
+          <aside className="mt-8 rounded-xl border border-[var(--line)] bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
+              More daily guides
+            </p>
+            <ul className="mt-3 space-y-2">
+              {moreDaily.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/blog/${p.slug}`}
+                    className="font-semibold text-[var(--teal-deep)]"
+                  >
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </aside>
         ) : null}
