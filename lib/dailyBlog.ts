@@ -301,11 +301,48 @@ export async function getDailyBlogPost(
   return row ? rowToBlogPost(row) : undefined;
 }
 
+const DAILY_SLUG_RE =
+  /^daily-(\d{4}-\d{2}-\d{2})-(face-attendance|qr-patrol|visitor|vehicle)-(india|apac|emea|us)$/;
+
+/** Synthesize a daily post from the deterministic campaign pack (no DB required). */
+export function synthesizeDailyBlogFromSlug(slug: string): BlogPost | undefined {
+  const match = DAILY_SLUG_RE.exec(slug);
+  if (!match) return undefined;
+  const dateKey = match[1]!;
+  const [y, m, d] = dateKey.split("-").map(Number);
+  if (!y || !m || !d) return undefined;
+  const date = new Date(Date.UTC(y, m - 1, d, 12));
+  const pack = getSolutionsCampaignPack(date);
+  // Only serve the canonical solution/region for that calendar day.
+  if (pack.blogSlug !== slug) return undefined;
+  return buildDailyBlogContent(pack);
+}
+
+/** Recent deterministic daily guides (works even without DATABASE_URL). */
+export function recentSynthesizedDailyBlogs(days = 28): BlogPost[] {
+  const out: BlogPost[] = [];
+  const start = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(
+      Date.UTC(
+        start.getUTCFullYear(),
+        start.getUTCMonth(),
+        start.getUTCDate() - i,
+        12,
+      ),
+    );
+    out.push(buildDailyBlogContent(getSolutionsCampaignPack(d)));
+  }
+  return out;
+}
+
 /** Static guides + auto daily posts (daily first when dates collide). */
 export async function getAllBlogPosts(): Promise<BlogPost[]> {
   const daily = await listDailyBlogPosts(120).catch(() => [] as BlogPost[]);
+  const synthesized = recentSynthesizedDailyBlogs(28);
   const bySlug = new Map<string, BlogPost>();
   for (const post of BLOG_POSTS) bySlug.set(post.slug, post);
+  for (const post of synthesized) bySlug.set(post.slug, post);
   for (const post of daily) bySlug.set(post.slug, post);
   return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -315,13 +352,20 @@ export async function getBlogPostMerged(
 ): Promise<BlogPost | undefined> {
   const daily = await getDailyBlogPost(slug).catch(() => undefined);
   if (daily) return daily;
+  const synthesized = synthesizeDailyBlogFromSlug(slug);
+  if (synthesized) return synthesized;
   return BLOG_POSTS.find((p) => p.slug === slug);
 }
 
 /** Ensure today's post exists (safe to call from page renders / cron). */
 export async function ensureTodaysDailyBlog(date = new Date()) {
   const pack = getSolutionsCampaignPack(date);
-  return upsertDailyBlog(pack);
+  try {
+    return await upsertDailyBlog(pack);
+  } catch {
+    // Ephemeral / missing DB — still return deterministic content for SEO pages.
+    return buildDailyBlogContent(pack);
+  }
 }
 
 export function upcomingSequencePreview(days = 8) {
