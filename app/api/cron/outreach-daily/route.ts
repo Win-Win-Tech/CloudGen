@@ -19,7 +19,7 @@ function authorized(req: Request) {
  * - Emails sales a find-list + full product/pricing pack
  * - Sends to approved prospects when OUTREACH_SEND_ENABLED=true (daily cap)
  *
- * Invoked from seo-daily at 07:00 IST (Hobby cron limit) and available standalone.
+ * Invoked from seo-daily at 10:00 IST (Hobby cron limit) and available standalone.
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
