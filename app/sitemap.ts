@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
-import { listDailyBlogPosts } from "@/lib/dailyBlog";
+import {
+  listDailyBlogPosts,
+  recentSynthesizedDailyBlogs,
+} from "@/lib/dailyBlog";
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +70,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const dailyRows = await listDailyBlogPosts(120).catch(() => []);
-  const dailyPosts = dailyRows.map((p) => ({
+  const dailyFromDb = dailyRows.map((p) => ({
+    url: absoluteUrl(`/blog/${p.slug}`),
+    lastModified: new Date(p.date),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+  const dailySynthesized = recentSynthesizedDailyBlogs(28).map((p) => ({
     url: absoluteUrl(`/blog/${p.slug}`),
     lastModified: new Date(p.date),
     changeFrequency: "weekly" as const,
@@ -76,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const seen = new Set<string>();
   const posts: MetadataRoute.Sitemap = [];
-  for (const entry of [...dailyPosts, ...staticPosts]) {
+  for (const entry of [...dailyFromDb, ...dailySynthesized, ...staticPosts]) {
     if (seen.has(entry.url)) continue;
     seen.add(entry.url);
     posts.push(entry);
