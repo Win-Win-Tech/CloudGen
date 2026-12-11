@@ -1,8 +1,15 @@
 /**
  * Target keywords for organic ranking + manual SERP checks.
  * Prefer exact-match searches in an incognito window (local locale / English).
- * Clusters cover India plus APAC, EMEA and US buyer queries.
+ * Clusters cover India plus APAC, EMEA and US buyer queries — including
+ * per-country pages under /regions.
  */
+
+import {
+  allCountryKeywords,
+  countriesByRegion,
+  SEO_COUNTRIES,
+} from "@/lib/seoCountries";
 
 export type KeywordCluster = {
   cluster: string;
@@ -10,6 +17,24 @@ export type KeywordCluster = {
   keywords: string[];
   primaryUrl: string;
 };
+
+function countryCluster(
+  region: "apac" | "emea" | "us",
+  label: string,
+): KeywordCluster {
+  const countries = countriesByRegion(region);
+  return {
+    cluster: label,
+    intent: "local",
+    primaryUrl: "/regions",
+    keywords: countries.flatMap((c) => [
+      `guard tour system ${c.shortName}`,
+      `visitor management system ${c.shortName}`,
+      `face biometric attendance ${c.shortName}`,
+      `ANPR boom barrier ${c.shortName}`,
+    ]).slice(0, 40),
+  };
+}
 
 export const SEO_KEYWORD_CLUSTERS: KeywordCluster[] = [
   {
@@ -269,11 +294,30 @@ export const SEO_KEYWORD_CLUSTERS: KeywordCluster[] = [
       "vehicle blacklist whitelist alert USA",
     ],
   },
+  countryCluster("apac", "APAC — all countries"),
+  countryCluster("emea", "EMEA — all countries"),
+  countryCluster("us", "US & North America — all markets"),
+  {
+    cluster: "Country landing pages",
+    intent: "local",
+    primaryUrl: "/regions",
+    keywords: [
+      "SmartPatrol APAC countries",
+      "SmartPatrol EMEA countries",
+      "SmartPatrol USA states",
+      "security operations software international",
+      "guard tour system worldwide",
+      ...SEO_COUNTRIES.slice(0, 12).map((c) => `SmartPatrol ${c.shortName}`),
+    ],
+  },
 ];
 
 /** Flat unique list for meta keywords + checklists. */
 export const ALL_SEO_KEYWORDS: string[] = Array.from(
-  new Set(SEO_KEYWORD_CLUSTERS.flatMap((c) => c.keywords)),
+  new Set([
+    ...SEO_KEYWORD_CLUSTERS.flatMap((c) => c.keywords),
+    ...allCountryKeywords(),
+  ]),
 );
 
 /**
@@ -297,6 +341,15 @@ export const SEO_DIGEST_FOCUS_SEEDS: string[] = [
   "ANPR boom barrier Malaysia",
   "ANPR boom barrier USA",
   "ANPR software Europe",
+  "guard tour system Indonesia",
+  "guard tour system Philippines",
+  "guard tour system Germany",
+  "visitor management system Canada",
+  "ANPR boom barrier Qatar",
+  "face biometric attendance Japan",
+  "visitor management system Netherlands",
+  "guard tour system South Africa",
+  "ANPR boom barrier California",
 ];
 
 /** High-priority terms for <meta name="keywords"> (keep focused). */
@@ -326,4 +379,10 @@ export const PRIMARY_META_KEYWORDS: string[] = [
   "face biometric attendance software UAE",
   "visitor management software UK",
   "ANPR software Australia",
+  "guard tour system Indonesia",
+  "guard tour system Germany",
+  "visitor management system Canada",
+  "ANPR boom barrier Qatar",
+  "SmartPatrol APAC",
+  "SmartPatrol EMEA",
 ];

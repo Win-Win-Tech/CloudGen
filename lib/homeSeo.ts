@@ -31,7 +31,7 @@ export const HOME_FAQS = [
   {
     question: "Is CloudGen Technologies only available in Madurai?",
     answer:
-      "CloudGen Technologies is based in Madurai, Tamil Nadu, and serves security and workforce teams across India. International deployments are supported across APAC, EMEA and the US — with regional SEO guides and SmartPatrol packages for buyers in those markets.",
+      "CloudGen Technologies is based in Madurai, Tamil Nadu, and serves security and workforce teams across India. International deployments are supported across APAC, EMEA and US markets — with dedicated country pages under Regions and SmartPatrol packages for local buyers.",
   },
 ] as const;
 

@@ -3,7 +3,15 @@
  * and sequential Facebook / YouTube campaign posting.
  */
 
-export type CampaignRegion = "india" | "apac" | "emea" | "us";
+import {
+  countryForDayIndex,
+  regionLabel,
+  SEO_COUNTRIES,
+  type SeoCountry,
+  type SeoMacroRegion,
+} from "@/lib/seoCountries";
+
+export type CampaignRegion = SeoMacroRegion;
 
 export type CampaignSolutionId =
   | "face-attendance"
@@ -31,6 +39,7 @@ export type CampaignSolution = {
   relatedSlugs: string[];
 };
 
+/** Macro-region labels kept for digests / legacy blog slugs. */
 export const CAMPAIGN_REGIONS: Array<{
   id: CampaignRegion;
   label: string;
@@ -48,19 +57,21 @@ export const CAMPAIGN_REGIONS: Array<{
     label: "APAC",
     geoLabel: "Asia-Pacific",
     markets:
-      "Malaysia, Singapore, Australia and other APAC security / FM sites",
+      "Australia, New Zealand, Singapore, Malaysia, Indonesia, Philippines, Thailand, Vietnam, Japan, South Korea, Hong Kong, Taiwan and more",
   },
   {
     id: "emea",
     label: "EMEA",
     geoLabel: "Europe, Middle East & Africa",
-    markets: "UAE, Saudi Arabia, the UK and European campuses and industrial gates",
+    markets:
+      "UAE, Saudi Arabia, Qatar, UK, Germany, France, Netherlands, South Africa, Nigeria, Kenya and more",
   },
   {
     id: "us",
     label: "US",
-    geoLabel: "United States",
-    markets: "US security agencies, offices, campuses and multi-state FM contracts",
+    geoLabel: "United States & North America",
+    markets:
+      "United States, Canada, and major US states including California, Texas, New York and Florida",
   },
 ];
 
@@ -212,9 +223,25 @@ export function solutionForDay(date = new Date()) {
   return CAMPAIGN_SOLUTIONS[idx]!;
 }
 
-/** Region rotates every full solution cycle (every 4 days). */
-export function regionForDay(date = new Date()) {
+/** Country rotates every full solution cycle (every 4 days) across the full catalog. */
+export function countryForDay(date = new Date()): SeoCountry {
   const cycle = Math.floor(dayOfYearUtc(date) / CAMPAIGN_SOLUTIONS.length);
-  const idx = cycle % CAMPAIGN_REGIONS.length;
-  return CAMPAIGN_REGIONS[idx]!;
+  return countryForDayIndex(cycle);
+}
+
+/** Macro region for the day's country (kept for digests / grouping). */
+export function regionForDay(date = new Date()) {
+  const country = countryForDay(date);
+  const macro = CAMPAIGN_REGIONS.find((r) => r.id === country.region)!;
+  return {
+    ...macro,
+    country,
+    label: country.shortName,
+    geoLabel: country.name,
+    markets: `${country.hubs.join(", ")} — ${regionLabel(country.region)}`,
+  };
+}
+
+export function campaignCountryCount() {
+  return SEO_COUNTRIES.length;
 }

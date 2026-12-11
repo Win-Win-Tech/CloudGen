@@ -4,7 +4,6 @@ import {
   dayOfYearUtc,
   regionForDay,
   solutionForDay,
-  type CampaignRegion,
   type CampaignSolution,
   type CampaignSolutionId,
 } from "@/lib/campaignSolutions";
@@ -176,25 +175,30 @@ const VARIATIONS: Record<CampaignSolutionId, ThemeVariation[]> = {
   vehicle: VEHICLE_VARIATIONS,
 };
 
-function regionHashtags(region: CampaignRegion): string[] {
-  switch (region) {
-    case "india":
-      return ["#India", "#TamilNadu"];
-    case "apac":
-      return ["#APAC", "#Malaysia", "#Singapore", "#Australia"];
-    case "emea":
-      return ["#EMEA", "#UAE", "#UK", "#Europe"];
-    case "us":
-      return ["#USA", "#UnitedStates"];
-  }
+function countryHashtags(region: ReturnType<typeof regionForDay>): string[] {
+  const country = region.country;
+  const tag = `#${country.shortName.replace(/[^a-zA-Z0-9]+/g, "")}`;
+  const macro =
+    country.region === "india"
+      ? ["#India", "#TamilNadu"]
+      : country.region === "apac"
+        ? ["#APAC"]
+        : country.region === "emea"
+          ? ["#EMEA"]
+          : ["#USA", "#UnitedStates"];
+  return [...macro, tag].filter(Boolean);
 }
 
 function regionBodySuffix(region: ReturnType<typeof regionForDay>) {
-  return `Built for ${region.markets}.`;
+  return `Built for ${region.country.name} — ${region.country.hubs.slice(0, 3).join(", ")}.`;
 }
 
-export function blogSlugForDay(dateKey: string, solutionId: CampaignSolutionId, regionId: CampaignRegion) {
-  return `daily-${dateKey}-${solutionId}-${regionId}`;
+export function blogSlugForDay(
+  dateKey: string,
+  solutionId: CampaignSolutionId,
+  countrySlug: string,
+) {
+  return `daily-${dateKey}-${solutionId}-${countrySlug}`;
 }
 
 export function getSolutionsCampaignPack(date = new Date()): SolutionsCampaignPack {
@@ -216,20 +220,21 @@ export function getSolutionsCampaignPack(date = new Date()): SolutionsCampaignPa
   }
 
   const dateKey = date.toISOString().slice(0, 10);
-  const blogSlug = blogSlugForDay(dateKey, solution.id, region.id);
+  const blogSlug = blogSlugForDay(dateKey, solution.id, region.country.slug);
   const pageUrl = absoluteUrl(solution.campaignPath);
   const solutionUrl = absoluteUrl(`/solutions/${solution.pillarSlug}`);
+  const countryUrl = absoluteUrl(`/regions/${region.country.slug}`);
   const blogUrl = absoluteUrl(`/blog/${blogSlug}`);
   const videoUrl = absoluteUrl(videoPath);
   const posterUrl = absoluteUrl(posterPath);
 
   const hashtags = [
     ...solution.hashtags,
-    ...regionHashtags(region.id),
+    ...countryHashtags(region),
   ].filter((tag, i, arr) => arr.indexOf(tag) === i);
 
   const body = `${variation.body} ${regionBodySuffix(region)}`;
-  const theme = `${variation.theme} · ${region.label}`;
+  const theme = `${variation.theme} · ${region.country.shortName}`;
 
   const facebookMessage = [
     variation.facebookHook,
@@ -238,6 +243,7 @@ export function getSolutionsCampaignPack(date = new Date()): SolutionsCampaignPa
     "",
     `Campaign video: ${pageUrl}`,
     `Product details: ${solutionUrl}`,
+    `${region.country.name} overview: ${countryUrl}`,
     `Today's guide: ${blogUrl}`,
     "",
     "Book a demo with CloudGen Technologies.",
@@ -247,7 +253,7 @@ export function getSolutionsCampaignPack(date = new Date()): SolutionsCampaignPa
     hashtags.join(" "),
   ].join("\n");
 
-  const youtubeTitle = `SmartPatrol · ${solution.label} · ${region.label}`
+  const youtubeTitle = `SmartPatrol · ${solution.label} · ${region.country.shortName}`
     .slice(0, 100);
 
   const youtubeDescription = [
@@ -257,10 +263,11 @@ export function getSolutionsCampaignPack(date = new Date()): SolutionsCampaignPa
     "",
     `Solution: ${solution.productName}`,
     `Platform: ${solution.platform}`,
-    `Region focus: ${region.geoLabel}`,
+    `Country focus: ${region.country.name} (${region.id.toUpperCase()})`,
     "",
     `Campaign: ${pageUrl}`,
     `Product: ${solutionUrl}`,
+    `Country page: ${countryUrl}`,
     `Guide: ${blogUrl}`,
     "",
     `Company: ${site.company}`,

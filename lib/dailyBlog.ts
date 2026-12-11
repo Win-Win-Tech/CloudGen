@@ -1,12 +1,15 @@
 import {
-  CAMPAIGN_REGIONS,
   CAMPAIGN_SOLUTIONS,
-  type CampaignRegion,
   type CampaignSolutionId,
 } from "@/lib/campaignSolutions";
 import { sql } from "@/lib/db";
 import type { BlogPost, SeoSection } from "@/lib/seo";
 import { BLOG_POSTS } from "@/lib/seo";
+import {
+  countryKeywords,
+  SEO_COUNTRIES,
+  type SeoCountry,
+} from "@/lib/seoCountries";
 import {
   blogSlugForDay,
   getSolutionsCampaignPack,
@@ -54,117 +57,34 @@ export function rowToBlogPost(row: DailyBlogRow): BlogPost {
   };
 }
 
-function regionKeywords(
+function solutionPhrase(solutionId: CampaignSolutionId): string {
+  switch (solutionId) {
+    case "face-attendance":
+      return "face biometric attendance";
+    case "qr-patrol":
+      return "QR checkpoint guard tour";
+    case "visitor":
+      return "visitor management system";
+    case "vehicle":
+      return "ANPR boom barrier";
+  }
+}
+
+function countrySolutionKeywords(
   solutionId: CampaignSolutionId,
-  region: CampaignRegion,
+  country: SeoCountry,
 ): string[] {
-  const map: Record<CampaignSolutionId, Record<CampaignRegion, string[]>> = {
-    "face-attendance": {
-      india: [
-        "face biometric attendance software India",
-        "geofence attendance app India",
-        "security guard attendance app",
-        "CCTV face attendance India",
-      ],
-      apac: [
-        "face biometric attendance software Australia",
-        "face recognition attendance app Malaysia",
-        "geofence attendance app Singapore",
-        "workforce attendance software APAC",
-      ],
-      emea: [
-        "face biometric attendance software UAE",
-        "face recognition attendance UK",
-        "geofence attendance app Saudi Arabia",
-        "security guard attendance system Europe",
-      ],
-      us: [
-        "face recognition attendance software USA",
-        "geofence attendance app USA",
-        "security guard attendance system USA",
-        "mobile face attendance USA",
-      ],
-    },
-    "qr-patrol": {
-      india: [
-        "guard tour system India",
-        "QR checkpoint patrol software",
-        "security guard patrolling app",
-        "QR code checkpoint scanning system",
-      ],
-      apac: [
-        "guard tour system Malaysia",
-        "guard tour system Singapore",
-        "QR checkpoint patrol software Malaysia",
-        "patrol management software APAC",
-      ],
-      emea: [
-        "guard tour system UAE",
-        "guard tour software Saudi Arabia",
-        "QR checkpoint patrol Dubai",
-        "guard tour system UK",
-      ],
-      us: [
-        "best guard tour app USA",
-        "QR checkpoint patrol software USA",
-        "security guard patrolling app United States",
-        "patrol management software USA",
-      ],
-    },
-    visitor: {
-      india: [
-        "visitor management system India",
-        "visitor management for society",
-        "digital visitor pass software",
-        "QR visitor pass India",
-      ],
-      apac: [
-        "visitor management system Singapore",
-        "condo visitor management Singapore",
-        "digital visitor pass Malaysia",
-        "visitor entry management software APAC",
-      ],
-      emea: [
-        "visitor management system UAE",
-        "visitor management software UK",
-        "digital visitor pass Dubai",
-        "office visitor management Europe",
-      ],
-      us: [
-        "visitor management system USA",
-        "office visitor management system USA",
-        "digital visitor pass USA",
-        "campus visitor management USA",
-      ],
-    },
-    vehicle: {
-      india: [
-        "ANPR boom barrier India",
-        "vehicle entry exit software",
-        "CCTV ANPR vehicle management",
-        "factory gate vehicle management",
-      ],
-      apac: [
-        "ANPR boom barrier Malaysia",
-        "vehicle entry exit software Singapore",
-        "ANPR software Australia",
-        "gate vehicle management APAC",
-      ],
-      emea: [
-        "ANPR software Europe",
-        "ANPR boom barrier Europe",
-        "vehicle entry exit software UAE",
-        "gate vehicle management UK",
-      ],
-      us: [
-        "ANPR boom barrier USA",
-        "vehicle entry exit software United States",
-        "automatic number plate recognition software USA",
-        "parking vehicle log software USA",
-      ],
-    },
-  };
-  return map[solutionId][region];
+  const place = country.shortName;
+  const phrase = solutionPhrase(solutionId);
+  const base = countryKeywords(country);
+  return Array.from(
+    new Set([
+      `${phrase} ${place}`,
+      `${phrase} ${country.name}`,
+      `${phrase} software ${place}`,
+      ...base.slice(0, 8),
+    ]),
+  );
 }
 
 function buildSections(pack: SolutionsCampaignPack): SeoSection[] {
@@ -206,8 +126,11 @@ function buildSections(pack: SolutionsCampaignPack): SeoSection[] {
 }
 
 export function buildDailyBlogContent(pack: SolutionsCampaignPack): BlogPost {
-  const keywords = regionKeywords(pack.solutionId, pack.region.id);
-  const title = `${pack.solution.label} for ${pack.region.geoLabel} — ${pack.dateKey}`;
+  const keywords = countrySolutionKeywords(
+    pack.solutionId,
+    pack.region.country,
+  );
+  const title = `${pack.solution.label} for ${pack.region.country.name} — ${pack.dateKey}`;
   const description = `${pack.headline} ${pack.body}`.slice(0, 280);
 
   return {
@@ -250,7 +173,7 @@ export async function upsertDailyBlog(
       id,
       post.slug,
       pack.solutionId,
-      pack.region.id,
+      pack.region.country.slug,
       post.title,
       post.description,
       post.date,
@@ -302,18 +225,20 @@ export async function getDailyBlogPost(
 }
 
 const DAILY_SLUG_RE =
-  /^daily-(\d{4}-\d{2}-\d{2})-(face-attendance|qr-patrol|visitor|vehicle)-(india|apac|emea|us)$/;
+  /^daily-(\d{4}-\d{2}-\d{2})-(face-attendance|qr-patrol|visitor|vehicle)-([a-z0-9-]+)$/;
 
 /** Synthesize a daily post from the deterministic campaign pack (no DB required). */
 export function synthesizeDailyBlogFromSlug(slug: string): BlogPost | undefined {
   const match = DAILY_SLUG_RE.exec(slug);
   if (!match) return undefined;
   const dateKey = match[1]!;
+  const countrySlug = match[3]!;
+  if (!SEO_COUNTRIES.some((c) => c.slug === countrySlug)) return undefined;
   const [y, m, d] = dateKey.split("-").map(Number);
   if (!y || !m || !d) return undefined;
   const date = new Date(Date.UTC(y, m - 1, d, 12));
   const pack = getSolutionsCampaignPack(date);
-  // Only serve the canonical solution/region for that calendar day.
+  // Only serve the canonical solution/country for that calendar day.
   if (pack.blogSlug !== slug) return undefined;
   return buildDailyBlogContent(pack);
 }
@@ -373,6 +298,7 @@ export function upcomingSequencePreview(days = 8) {
     dateKey: string;
     solution: string;
     region: string;
+    country: string;
     blogSlug: string;
   }> = [];
   const start = new Date();
@@ -384,8 +310,13 @@ export function upcomingSequencePreview(days = 8) {
     out.push({
       dateKey: pack.dateKey,
       solution: pack.solution.label,
-      region: pack.region.label,
-      blogSlug: blogSlugForDay(pack.dateKey, pack.solutionId, pack.region.id),
+      region: pack.region.id,
+      country: pack.region.country.shortName,
+      blogSlug: blogSlugForDay(
+        pack.dateKey,
+        pack.solutionId,
+        pack.region.country.slug,
+      ),
     });
   }
   return out;
@@ -399,10 +330,10 @@ export function campaignCatalogSummary() {
       productName: s.productName,
       campaignPath: s.campaignPath,
     })),
-    regions: CAMPAIGN_REGIONS.map((r) => ({
-      id: r.id,
-      label: r.label,
-      geoLabel: r.geoLabel,
+    countries: SEO_COUNTRIES.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      region: c.region,
     })),
   };
 }

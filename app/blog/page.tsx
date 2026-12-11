@@ -26,9 +26,13 @@ export default async function BlogIndexPage() {
           </h1>
           <p className="mt-4 text-lg text-[var(--steel)]">
             Field-focused articles on QR patrol, attendance, visitor/vehicle gates
-            and Vision AI — written for security and facility buyers in India,
-            APAC, EMEA and the US. A new auto guide for Face Attendance, QR Patrol,
-            Visitor Pass or ANPR Vehicle publishes daily in regional rotation.
+            and Vision AI — written for security and facility buyers across India,
+            APAC, EMEA and US countries. A new auto guide publishes daily by
+            solution and country. Browse every market on{" "}
+            <Link href="/regions" className="font-semibold text-[var(--teal-deep)]">
+              Regions
+            </Link>
+            .
           </p>
         </div>
       </section>
