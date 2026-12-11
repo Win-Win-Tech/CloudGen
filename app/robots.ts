@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
           "/checkout",
           "/register",
           "/demo/test",
+          "/crm",
           "/api/",
           "/seo-keyword-checklist.txt",
         ],
