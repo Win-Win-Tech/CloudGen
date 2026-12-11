@@ -41,11 +41,20 @@ export function Footer() {
             <Link href="/">Home</Link>
             <Link href="/about">About Us</Link>
             <Link href="/solutions">Product</Link>
+            <Link href="/regions">Regions — APAC, EMEA & US</Link>
             <Link href="/campaigns">Campaigns</Link>
             <Link href="/industries">Industries</Link>
             <Link href="/testimonials">Testimonials</Link>
             <Link href="/pricing">Pricing</Link>
             <Link href="/blog">Guides</Link>
+            <Link href="/regions/malaysia">Malaysia</Link>
+            <Link href="/regions/singapore">Singapore</Link>
+            <Link href="/regions/australia">Australia</Link>
+            <Link href="/regions/united-arab-emirates">UAE</Link>
+            <Link href="/regions/united-kingdom">UK</Link>
+            <Link href="/regions/united-states">USA</Link>
+            <Link href="/regions/germany">Germany</Link>
+            <Link href="/regions/canada">Canada</Link>
             <Link href="/blog/best-guard-tour-app-india">
               Best guard tour app India
             </Link>

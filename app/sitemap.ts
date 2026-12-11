@@ -3,6 +3,7 @@ import {
   listDailyBlogPosts,
   recentSynthesizedDailyBlogs,
 } from "@/lib/dailyBlog";
+import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/solutions"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("/regions"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("/industries"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: absoluteUrl("/testimonials"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/pricing"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
@@ -62,6 +64,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
+  const regions = SEO_COUNTRIES.map((c) => ({
+    url: absoluteUrl(`/regions/${c.slug}`),
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.82,
+  }));
+
   const staticPosts = BLOG_POSTS.map((p) => ({
     url: absoluteUrl(`/blog/${p.slug}`),
     lastModified: new Date(p.date),
@@ -91,5 +100,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     posts.push(entry);
   }
 
-  return [...core, ...pillars, ...posts];
+  return [...core, ...pillars, ...regions, ...posts];
 }

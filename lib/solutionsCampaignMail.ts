@@ -1,6 +1,7 @@
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import {
   solutionsCampaignContactBlock,
@@ -51,7 +52,7 @@ export function formatSolutionsCampaignDigest(
   pack: SolutionsCampaignPack,
   channels: ChannelStatus,
 ) {
-  const subject = `[Solutions campaign daily] ${pack.dateKey} · ${pack.solution.label} · ${pack.region.label}`;
+  const subject = `[Solutions campaign daily] ${pack.dateKey} · ${pack.solution.label} · ${pack.region.country.shortName}`;
   const contact = solutionsCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
   const ytStatus = youtubeStatusLine(channels.youtube);
@@ -61,7 +62,8 @@ export function formatSolutionsCampaignDigest(
     `Date: ${pack.dateKey}`,
     `Sequence: Day ${pack.sequenceIndex + 1}/4`,
     `Solution: ${pack.solution.productName}`,
-    `Region SEO focus: ${pack.region.geoLabel}`,
+    `Country SEO focus: ${pack.region.country.name} (${pack.region.id.toUpperCase()})`,
+    `Country page: ${absoluteUrl(`/regions/${pack.region.country.slug}`)}`,
     `Theme: ${pack.theme}`,
     `Today's video: ${pack.visualId}`,
     `Video URL: ${pack.videoUrl}`,
@@ -94,7 +96,7 @@ export function formatSolutionsCampaignDigest(
       <tr><td style="padding:6px 0;color:#5b6575">Date</td><td style="padding:6px 0"><strong>${escapeHtml(pack.dateKey)}</strong></td></tr>
       <tr><td style="padding:6px 0;color:#5b6575">Sequence</td><td style="padding:6px 0">Day ${pack.sequenceIndex + 1}/4</td></tr>
       <tr><td style="padding:6px 0;color:#5b6575">Solution</td><td style="padding:6px 0">${escapeHtml(pack.solution.label)}</td></tr>
-      <tr><td style="padding:6px 0;color:#5b6575">Region</td><td style="padding:6px 0">${escapeHtml(pack.region.geoLabel)}</td></tr>
+      <tr><td style="padding:6px 0;color:#5b6575">Country</td><td style="padding:6px 0">${escapeHtml(pack.region.country.name)} (${escapeHtml(pack.region.id.toUpperCase())})</td></tr>
       <tr><td style="padding:6px 0;color:#5b6575">Theme</td><td style="padding:6px 0">${escapeHtml(pack.theme)}</td></tr>
       <tr><td style="padding:6px 0;color:#5b6575">Blog</td><td style="padding:6px 0"><a href="${escapeHtml(pack.blogUrl)}">${escapeHtml(pack.blogSlug)}</a></td></tr>
     </table>

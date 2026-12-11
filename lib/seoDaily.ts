@@ -1,5 +1,6 @@
 import { listDailyBlogPosts } from "@/lib/dailyBlog";
 import { absoluteUrl, BLOG_POSTS, PRODUCT_PILLARS } from "@/lib/seo";
+import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { SEO_KEYWORD_CLUSTERS, type KeywordCluster } from "@/lib/seoKeywords";
 import { getSolutionsCampaignPack } from "@/lib/solutionsCampaignDaily";
 
@@ -29,6 +30,7 @@ const CORE_PATHS = [
   "/campaigns/qr-checkpoint-patrol",
   "/campaigns/visitor-management",
   "/campaigns/anpr-boom-barrier",
+  "/regions",
 ] as const;
 
 function dayOfYear(d = new Date()) {
@@ -46,7 +48,22 @@ export function focusClusterForToday(d = new Date()): KeywordCluster {
 export async function pathsToMonitor(): Promise<string[]> {
   const pillars = PRODUCT_PILLARS.map((p) => `/solutions/${p.slug}`);
   const posts = BLOG_POSTS.map((p) => `/blog/${p.slug}`);
-  const todaysBlog = `/blog/${getSolutionsCampaignPack().blogSlug}`;
+  const todayPack = getSolutionsCampaignPack();
+  const todaysBlog = `/blog/${todayPack.blogSlug}`;
+  const todaysCountry = `/regions/${todayPack.region.country.slug}`;
+  // Sample a rotating slice of country pages so the daily check stays bounded.
+  const day = Math.floor(
+    (Date.UTC(
+      new Date().getUTCFullYear(),
+      new Date().getUTCMonth(),
+      new Date().getUTCDate(),
+    ) -
+      Date.UTC(new Date().getUTCFullYear(), 0, 0)) /
+      86_400_000,
+  );
+  const countrySample = SEO_COUNTRIES.filter(
+    (_, i) => i % 7 === day % 7,
+  ).map((c) => `/regions/${c.slug}`);
   const recentDaily = await listDailyBlogPosts(14)
     .then((rows) => rows.map((p) => `/blog/${p.slug}`))
     .catch(() => [] as string[]);
@@ -55,6 +72,8 @@ export async function pathsToMonitor(): Promise<string[]> {
     ...pillars,
     ...posts,
     todaysBlog,
+    todaysCountry,
+    ...countrySample,
     ...recentDaily,
   ].filter((path, i, arr) => arr.indexOf(path) === i);
 }
@@ -109,8 +128,11 @@ export async function runSeoHealthCheck() {
       sequence: `Day ${todayCampaign.sequenceIndex + 1}/4`,
       solutionId: todayCampaign.solutionId,
       region: todayCampaign.region.id,
+      country: todayCampaign.region.country.slug,
+      countryName: todayCampaign.region.country.name,
       blogSlug: todayCampaign.blogSlug,
       campaignPath: todayCampaign.solution.campaignPath,
+      countryPath: `/regions/${todayCampaign.region.country.slug}`,
     },
     gscLinks: {
       performance:
