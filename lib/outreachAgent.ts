@@ -7,13 +7,13 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import {
-  companyContactBlock,
+  outreachEmailSignatureHtml,
+  outreachEmailSignatureText,
   productPackHtml,
   productPackText,
 } from "@/lib/outreachProductPack";
 import {
   COMPANY_TYPE_LABELS,
-  INDUSTRY_LABELS,
   OUTREACH_SEED_PROSPECTS,
   OUTREACH_SEGMENTS,
   segmentForDay,
@@ -260,26 +260,27 @@ export function buildOutreachEmail(opts: {
 }) {
   const name = firstName(opts.prospect.full_name);
   const role = opts.prospect.title || opts.segment.role;
+  const org =
+    opts.prospect.organization ||
+    COMPANY_TYPE_LABELS[opts.segment.companyType];
   const unsub = outreachUnsubscribeUrl(opts.prospect.email);
-  const subject = `${site.product} for ${COMPANY_TYPE_LABELS[opts.segment.companyType]} — free demo & clear pricing`;
+  const subject = `${site.product} — free demo & clear pricing for ${org}`;
 
   const text = [
     `Hi ${name},`,
     "",
-    `I'm reaching out from ${site.company} to ${role}s at ${opts.prospect.organization || COMPANY_TYPE_LABELS[opts.segment.companyType]} teams in ${INDUSTRY_LABELS[opts.segment.industry]}.`,
+    `This is Ravi from ${site.company}. Sharing a short note for ${role} leadership at ${org} on digitizing attendance, patrol proof, visitor passes and ANPR gate control with ${site.product}.`,
     "",
     opts.segment.pain,
     opts.segment.angle,
     "",
-    `${site.product} is a subscription security-operations stack:`,
+    `${site.product} subscription overview:`,
     productPackText(),
     "",
-    "If useful, reply with your site count / preferred demo slot — or book here:",
+    "Reply with your site count or preferred demo slot, or book here:",
     absoluteUrl("/demo"),
     "",
-    "Best regards,",
-    site.company,
-    companyContactBlock(),
+    outreachEmailSignatureText(),
     "",
     `Unsubscribe: ${unsub}`,
   ].join("\n");
@@ -287,16 +288,17 @@ export function buildOutreachEmail(opts: {
   const html = `
   <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
     <p>Hi ${escapeHtml(name)},</p>
-    <p>I'm reaching out from <strong>${escapeHtml(site.company)}</strong> to
-    <strong>${escapeHtml(role)}</strong>s at
-    <strong>${escapeHtml(opts.prospect.organization || COMPANY_TYPE_LABELS[opts.segment.companyType])}</strong>
-    teams in <strong>${escapeHtml(INDUSTRY_LABELS[opts.segment.industry])}</strong>.</p>
+    <p>This is Ravi from <strong>${escapeHtml(site.company)}</strong>. Sharing a short note for
+    <strong>${escapeHtml(role)}</strong> leadership at <strong>${escapeHtml(org)}</strong>
+    on digitizing attendance, patrol proof, visitor passes and ANPR gate control with
+    <strong>${escapeHtml(site.product)}</strong>.</p>
     <p>${escapeHtml(opts.segment.pain)} ${escapeHtml(opts.segment.angle)}</p>
-    <p><strong>${escapeHtml(site.product)}</strong> is a clear subscription model for security &amp; facility ops:</p>
+    <p><strong>${escapeHtml(site.product)}</strong> subscription overview:</p>
     ${productPackHtml()}
-    <p style="margin-top:16px">Reply with your site count or preferred demo slot — or book a free demo online.</p>
-    <p style="margin-top:24px;padding-top:16px;border-top:1px solid #d9e2ec;color:#5c6b7a;font-size:12px">
-      ${escapeHtml(site.company)} · ${escapeHtml(site.product)}<br/>
+    <p style="margin-top:16px">Reply with your site count or preferred demo slot, or
+      <a href="${escapeHtml(absoluteUrl("/demo"))}">book a free demo</a>.</p>
+    ${outreachEmailSignatureHtml()}
+    <p style="margin-top:20px;padding-top:12px;border-top:1px solid #d9e2ec;color:#5c6b7a;font-size:12px">
       <a href="${escapeHtml(unsub)}">Unsubscribe from outreach emails</a>
     </p>
   </div>`;
@@ -323,7 +325,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     "Email pack preview (product + pricing):",
     productPackText(),
     "",
-    companyContactBlock(),
+    outreachEmailSignatureText(),
   ].join("\n");
 
   const html = `
@@ -340,6 +342,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
       <code>POST /api/outreach/prospects</code>.
     </p>
     ${productPackHtml()}
+    ${outreachEmailSignatureHtml()}
   </div>`;
 
   return { subject, text, html };
