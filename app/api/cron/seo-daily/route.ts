@@ -4,6 +4,7 @@ import { ensureTodaysDailyBlog } from "@/lib/dailyBlog";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
 import { mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
 import { site } from "@/lib/site";
@@ -24,15 +25,16 @@ function authorized(req: Request) {
 }
 
 /**
- * Daily SEO + GA4 + Search Console + CRM follow-ups (Vercel Cron).
+ * Daily SEO + GA4 + Search Console + CRM follow-ups + B2B outreach agent (Vercel Cron).
  * - URL health check
  * - Google Search Console keyword / click tables
  * - GA4 Data API traffic snapshot
  * - CRM nurture emails due today (day 2 / 5 / 10; day 0 also fires on form submit)
+ * - Outreach agent: rotate buyer segments, digest to sales, optional prospect sends
  * - Email digests
  *
  * Schedule: vercel.json → 30 1 * * * (07:00 IST)
- * CRM stays on this job so we do not exceed Hobby cron limits / intervals.
+ * CRM + outreach stay on this job so we do not exceed Hobby cron limits / intervals.
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
@@ -197,5 +199,8 @@ export async function GET(req: Request) {
       dailyBlog && "slug" in dailyBlog
         ? { slug: dailyBlog.slug, title: dailyBlog.title }
         : dailyBlog,
+    outreach: await runOutreachDailyAgent().catch((err: unknown) => ({
+      error: err instanceof Error ? err.message : "outreach agent failed",
+    })),
   });
 }

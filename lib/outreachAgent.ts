@@ -1,0 +1,534 @@
+/**
+ * Daily agentic outreach: rotate buyer segments, pick approved prospects,
+ * send product + pricing emails (with caps), and email sales a digest.
+ */
+
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { sql } from "@/lib/db";
+import { sendSimpleEmail, mailConfigured } from "@/lib/mail";
+import {
+  companyContactBlock,
+  productPackHtml,
+  productPackText,
+} from "@/lib/outreachProductPack";
+import {
+  COMPANY_TYPE_LABELS,
+  INDUSTRY_LABELS,
+  OUTREACH_SEED_PROSPECTS,
+  OUTREACH_SEGMENTS,
+  segmentForDay,
+  type OutreachSegment,
+} from "@/lib/outreachSegments";
+import { absoluteUrl } from "@/lib/seo";
+import { site } from "@/lib/site";
+import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
+
+export type OutreachProspect = {
+  id: string;
+  email: string;
+  full_name: string;
+  title: string | null;
+  organization: string;
+  company_type: string;
+  industry: string;
+  region: string | null;
+  country: string | null;
+  phone: string | null;
+  website: string | null;
+  source: string;
+  status: string;
+  notes: string | null;
+  last_contacted_at: string | null;
+  unsubscribed_at: string | null;
+};
+
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+function unsubscribeSecret() {
+  return (
+    process.env.OUTREACH_UNSUBSCRIBE_SECRET?.trim() ||
+    process.env.CRM_UNSUBSCRIBE_SECRET?.trim() ||
+    process.env.CRON_SECRET?.trim() ||
+    "cloudgen-outreach-dev-secret"
+  );
+}
+
+export function outreachUnsubscribeToken(email: string) {
+  return createHmac("sha256", unsubscribeSecret())
+    .update(`outreach-unsub:${normalizeEmail(email)}`)
+    .digest("hex")
+    .slice(0, 32);
+}
+
+export function verifyOutreachUnsubscribeToken(email: string, token: string) {
+  const expected = outreachUnsubscribeToken(email);
+  try {
+    return timingSafeEqual(
+      Buffer.from(expected),
+      Buffer.from(String(token || "")),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function outreachUnsubscribeUrl(email: string) {
+  const u = new URL("/api/outreach/unsubscribe", site.url);
+  u.searchParams.set("email", normalizeEmail(email));
+  u.searchParams.set("token", outreachUnsubscribeToken(email));
+  return u.toString();
+}
+
+export function outreachSendEnabled() {
+  return process.env.OUTREACH_SEND_ENABLED?.trim().toLowerCase() === "true";
+}
+
+export function outreachDailyLimit() {
+  const n = Number(process.env.OUTREACH_DAILY_LIMIT || "5");
+  if (!Number.isFinite(n) || n < 0) return 5;
+  return Math.min(25, Math.floor(n));
+}
+
+function firstName(fullName: string) {
+  return fullName.trim().split(/\s+/)[0] || "there";
+}
+
+function prospectId(email: string) {
+  return createHash("sha256")
+    .update(`outreach:${normalizeEmail(email)}`)
+    .digest("hex")
+    .slice(0, 24);
+}
+
+export async function ensureOutreachSeeds() {
+  for (const seed of OUTREACH_SEED_PROSPECTS) {
+    const id = prospectId(seed.email);
+    await sql(
+      `INSERT INTO outreach_prospects (
+        id, email, full_name, title, organization, company_type, industry,
+        region, country, website, source, status, notes
+      ) VALUES (
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'seed','pending',$11
+      )
+      ON CONFLICT (email) DO NOTHING`,
+      [
+        id,
+        normalizeEmail(seed.email),
+        seed.fullName,
+        seed.title,
+        seed.organization,
+        seed.companyType,
+        seed.industry,
+        seed.region,
+        seed.country,
+        seed.website || null,
+        seed.notes ||
+          "Seed row — set status=approved and a real email before OUTREACH_SEND_ENABLED.",
+      ],
+    ).catch(() => undefined);
+  }
+}
+
+export async function upsertOutreachProspect(input: {
+  email: string;
+  fullName: string;
+  title?: string;
+  organization: string;
+  companyType: string;
+  industry: string;
+  region?: string;
+  country?: string;
+  phone?: string;
+  website?: string;
+  source?: string;
+  status?: "pending" | "approved" | "paused";
+  notes?: string;
+}) {
+  const email = normalizeEmail(input.email);
+  if (isUnsafeOutboundRecipient(email)) {
+    throw new Error(`Unsafe or blocked outreach email: ${email}`);
+  }
+  const id = prospectId(email);
+  await sql(
+    `INSERT INTO outreach_prospects (
+      id, email, full_name, title, organization, company_type, industry,
+      region, country, phone, website, source, status, notes, updated_at
+    ) VALUES (
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,NOW()
+    )
+    ON CONFLICT (email) DO UPDATE SET
+      full_name = EXCLUDED.full_name,
+      title = COALESCE(EXCLUDED.title, outreach_prospects.title),
+      organization = EXCLUDED.organization,
+      company_type = EXCLUDED.company_type,
+      industry = EXCLUDED.industry,
+      region = COALESCE(EXCLUDED.region, outreach_prospects.region),
+      country = COALESCE(EXCLUDED.country, outreach_prospects.country),
+      phone = COALESCE(EXCLUDED.phone, outreach_prospects.phone),
+      website = COALESCE(EXCLUDED.website, outreach_prospects.website),
+      status = COALESCE(EXCLUDED.status, outreach_prospects.status),
+      notes = COALESCE(EXCLUDED.notes, outreach_prospects.notes),
+      updated_at = NOW()`,
+    [
+      id,
+      email,
+      input.fullName,
+      input.title || null,
+      input.organization,
+      input.companyType,
+      input.industry,
+      input.region || null,
+      input.country || null,
+      input.phone || null,
+      input.website || null,
+      input.source || "api",
+      input.status || "approved",
+      input.notes || null,
+    ],
+  );
+  return id;
+}
+
+async function alreadySentToday(email: string) {
+  const rows = await sql<{ c: string }>(
+    `SELECT count(*)::text AS c FROM outreach_sends
+     WHERE lower(email) = $1
+       AND created_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC')`,
+    [normalizeEmail(email)],
+  );
+  return Number(rows[0]?.c || 0) > 0;
+}
+
+async function pickProspectsForSegment(
+  segment: OutreachSegment,
+  limit: number,
+): Promise<OutreachProspect[]> {
+  const matched = await sql<OutreachProspect>(
+    `SELECT * FROM outreach_prospects
+     WHERE status = 'approved'
+       AND unsubscribed_at IS NULL
+       AND company_type = $1
+       AND industry = $2
+       AND (last_contacted_at IS NULL OR last_contacted_at < NOW() - INTERVAL '14 days')
+     ORDER BY last_contacted_at NULLS FIRST, created_at ASC
+     LIMIT $3`,
+    [segment.companyType, segment.industry, limit * 3],
+  );
+
+  const fallback = await sql<OutreachProspect>(
+    `SELECT * FROM outreach_prospects
+     WHERE status = 'approved'
+       AND unsubscribed_at IS NULL
+       AND (last_contacted_at IS NULL OR last_contacted_at < NOW() - INTERVAL '14 days')
+     ORDER BY last_contacted_at NULLS FIRST, created_at ASC
+     LIMIT $1`,
+    [limit * 3],
+  );
+
+  const pool = [...matched, ...fallback];
+  const seen = new Set<string>();
+  const out: OutreachProspect[] = [];
+  for (const p of pool) {
+    const email = normalizeEmail(p.email);
+    if (seen.has(email)) continue;
+    if (isUnsafeOutboundRecipient(email)) continue;
+    if (await alreadySentToday(email)) continue;
+    seen.add(email);
+    out.push(p);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+export function buildOutreachEmail(opts: {
+  prospect: Pick<
+    OutreachProspect,
+    "full_name" | "organization" | "title" | "email"
+  >;
+  segment: OutreachSegment;
+}) {
+  const name = firstName(opts.prospect.full_name);
+  const role = opts.prospect.title || opts.segment.role;
+  const unsub = outreachUnsubscribeUrl(opts.prospect.email);
+  const subject = `${site.product} for ${COMPANY_TYPE_LABELS[opts.segment.companyType]} — free demo & clear pricing`;
+
+  const text = [
+    `Hi ${name},`,
+    "",
+    `I'm reaching out from ${site.company} to ${role}s at ${opts.prospect.organization || COMPANY_TYPE_LABELS[opts.segment.companyType]} teams in ${INDUSTRY_LABELS[opts.segment.industry]}.`,
+    "",
+    opts.segment.pain,
+    opts.segment.angle,
+    "",
+    `${site.product} is a subscription security-operations stack:`,
+    productPackText(),
+    "",
+    "If useful, reply with your site count / preferred demo slot — or book here:",
+    absoluteUrl("/demo"),
+    "",
+    "Best regards,",
+    site.company,
+    companyContactBlock(),
+    "",
+    `Unsubscribe: ${unsub}`,
+  ].join("\n");
+
+  const html = `
+  <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
+    <p>Hi ${escapeHtml(name)},</p>
+    <p>I'm reaching out from <strong>${escapeHtml(site.company)}</strong> to
+    <strong>${escapeHtml(role)}</strong>s at
+    <strong>${escapeHtml(opts.prospect.organization || COMPANY_TYPE_LABELS[opts.segment.companyType])}</strong>
+    teams in <strong>${escapeHtml(INDUSTRY_LABELS[opts.segment.industry])}</strong>.</p>
+    <p>${escapeHtml(opts.segment.pain)} ${escapeHtml(opts.segment.angle)}</p>
+    <p><strong>${escapeHtml(site.product)}</strong> is a clear subscription model for security &amp; facility ops:</p>
+    ${productPackHtml()}
+    <p style="margin-top:16px">Reply with your site count or preferred demo slot — or book a free demo online.</p>
+    <p style="margin-top:24px;padding-top:16px;border-top:1px solid #d9e2ec;color:#5c6b7a;font-size:12px">
+      ${escapeHtml(site.company)} · ${escapeHtml(site.product)}<br/>
+      <a href="${escapeHtml(unsub)}">Unsubscribe from outreach emails</a>
+    </p>
+  </div>`;
+
+  return { subject, text, html };
+}
+
+export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
+  const subject = `[Outreach agent] Today's segment · ${segment.label}`;
+  const text = [
+    "SMART PATROL — daily outreach agent",
+    `Segment: ${segment.label}`,
+    `Pain: ${segment.pain}`,
+    `Angle: ${segment.angle}`,
+    "",
+    "Suggested find queries (LinkedIn / directories / associations):",
+    ...segment.searchHints.map((h) => `• ${h}`),
+    "",
+    "Add approved prospects via POST /api/outreach/prospects (Bearer CRON_SECRET)",
+    "or INSERT into outreach_prospects with status='approved'.",
+    "",
+    "Set OUTREACH_SEND_ENABLED=true to auto-send to approved prospects (daily cap).",
+    "",
+    "Email pack preview (product + pricing):",
+    productPackText(),
+    "",
+    companyContactBlock(),
+  ].join("\n");
+
+  const html = `
+  <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.5;color:#1a1f2c;max-width:640px">
+    <h2 style="margin:0 0 8px">Daily outreach agent</h2>
+    <p style="margin:0 0 12px;color:#5c6b7a">${escapeHtml(segment.label)}</p>
+    <p><strong>Pain:</strong> ${escapeHtml(segment.pain)}<br/>
+    <strong>Angle:</strong> ${escapeHtml(segment.angle)}</p>
+    <p><strong>Find queries</strong></p>
+    <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
+    <p style="font-size:13px;color:#5c6b7a">
+      Import approved emails with <code>POST /api/outreach/prospects</code> then set
+      <code>OUTREACH_SEND_ENABLED=true</code>. Daily cap via <code>OUTREACH_DAILY_LIMIT</code> (default 5).
+    </p>
+    ${productPackHtml()}
+  </div>`;
+
+  return { subject, text, html };
+}
+
+async function logSend(opts: {
+  prospectId?: string | null;
+  email: string;
+  segmentKey: string;
+  subject: string;
+  status: string;
+  error?: string;
+  provider?: string;
+}) {
+  await sql(
+    `INSERT INTO outreach_sends (
+      id, prospect_id, email, segment_key, subject, status, error, provider
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [
+      crypto.randomUUID(),
+      opts.prospectId || null,
+      normalizeEmail(opts.email),
+      opts.segmentKey,
+      opts.subject,
+      opts.status,
+      opts.error || null,
+      opts.provider || null,
+    ],
+  ).catch(() => undefined);
+}
+
+/**
+ * Run one daily outreach cycle.
+ * - Always seeds templates + emails sales the day's segment + product pack
+ * - If OUTREACH_SEND_ENABLED=true, sends to approved prospects up to the daily cap
+ */
+export async function runOutreachDailyAgent(date = new Date()) {
+  await ensureOutreachSeeds();
+  const segment = segmentForDay(date);
+  const limit = outreachDailyLimit();
+  const sendEnabled = outreachSendEnabled();
+  const results: Array<{
+    email: string;
+    status: string;
+    error?: string;
+  }> = [];
+
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
+
+  if (sendEnabled && mailConfigured() && limit > 0) {
+    const prospects = await pickProspectsForSegment(segment, limit);
+    if (!prospects.length) {
+      skipped += 1;
+      results.push({
+        email: "(none)",
+        status: "skipped",
+        error: "No approved prospects eligible for today's segment",
+      });
+    }
+    for (const prospect of prospects) {
+      const pack = buildOutreachEmail({ prospect, segment });
+      try {
+        const mail = await sendSimpleEmail({
+          to: prospect.email,
+          subject: pack.subject,
+          text: pack.text,
+          html: pack.html,
+        });
+        if (mail.sent) {
+          sent += 1;
+          await sql(
+            `UPDATE outreach_prospects
+             SET last_contacted_at = NOW(), updated_at = NOW()
+             WHERE id = $1`,
+            [prospect.id],
+          );
+          await logSend({
+            prospectId: prospect.id,
+            email: prospect.email,
+            segmentKey: segment.key,
+            subject: pack.subject,
+            status: "sent",
+            provider: mail.provider,
+          });
+          results.push({ email: prospect.email, status: "sent" });
+        } else {
+          failed += 1;
+          await logSend({
+            prospectId: prospect.id,
+            email: prospect.email,
+            segmentKey: segment.key,
+            subject: pack.subject,
+            status: "failed",
+            error: "mail not sent",
+            provider: mail.provider,
+          });
+          results.push({
+            email: prospect.email,
+            status: "failed",
+            error: "mail not sent",
+          });
+        }
+      } catch (err) {
+        failed += 1;
+        const error = err instanceof Error ? err.message : "send failed";
+        await logSend({
+          prospectId: prospect.id,
+          email: prospect.email,
+          segmentKey: segment.key,
+          subject: pack.subject,
+          status: "failed",
+          error,
+        });
+        results.push({ email: prospect.email, status: "failed", error });
+      }
+    }
+  } else if (!sendEnabled) {
+    skipped += 1;
+    results.push({
+      email: "(disabled)",
+      status: "skipped",
+      error: "OUTREACH_SEND_ENABLED is not true — digest only",
+    });
+  }
+
+  let digest: { sent: boolean; provider: string } = {
+    sent: false,
+    provider: "none",
+  };
+  if (mailConfigured()) {
+    const suggestion = buildSegmentSuggestionEmail(segment);
+    const digestTo =
+      process.env.OUTREACH_DIGEST_TO?.trim() ||
+      process.env.CRM_DIGEST_TO?.trim() ||
+      site.email;
+    const summary = [
+      suggestion.text,
+      "",
+      "---",
+      `Send enabled: ${sendEnabled}`,
+      `Daily limit: ${limit}`,
+      `Sent: ${sent} · Failed: ${failed} · Skipped flags: ${skipped}`,
+      ...results.map(
+        (r) => `- ${r.email} · ${r.status}${r.error ? ` (${r.error})` : ""}`,
+      ),
+      "",
+      `Segments in catalog: ${OUTREACH_SEGMENTS.length}`,
+    ].join("\n");
+    digest = await sendSimpleEmail({
+      to: digestTo,
+      subject: suggestion.subject,
+      text: summary,
+      html: `${suggestion.html}<pre style="font-size:12px;white-space:pre-wrap">${escapeHtml(
+        results
+          .map(
+            (r) =>
+              `${r.email} · ${r.status}${r.error ? ` (${r.error})` : ""}`,
+          )
+          .join("\n"),
+      )}</pre>`,
+    });
+  }
+
+  return {
+    dateKey: date.toISOString().slice(0, 10),
+    segment: {
+      key: segment.key,
+      label: segment.label,
+      companyType: segment.companyType,
+      industry: segment.industry,
+      role: segment.role,
+      searchHints: segment.searchHints,
+    },
+    sendEnabled,
+    limit,
+    sent,
+    failed,
+    skipped,
+    results,
+    digest,
+    segmentCount: OUTREACH_SEGMENTS.length,
+  };
+}
+
+export async function unsubscribeOutreach(email: string) {
+  await sql(
+    `UPDATE outreach_prospects
+     SET unsubscribed_at = NOW(), status = 'paused', updated_at = NOW()
+     WHERE lower(email) = $1`,
+    [normalizeEmail(email)],
+  );
+}
