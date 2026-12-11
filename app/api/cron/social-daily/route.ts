@@ -17,7 +17,7 @@ function authorized(req: Request) {
 /**
  * Daily social content pack (Vercel Cron).
  * Emails ready-to-post copy for X, Facebook, Instagram, YouTube.
- * Schedule: vercel.json → 30 1 * * * (07:00 IST / 7:00 AM IST)
+ * Schedule: vercel.json → 15 3 * * * (08:45 IST / 8:45 AM IST)
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {

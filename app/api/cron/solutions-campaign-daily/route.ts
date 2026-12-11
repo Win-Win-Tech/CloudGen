@@ -33,7 +33,7 @@ function authorized(req: Request) {
  * generates an SEO blog for the day's region (India / APAC / EMEA / US),
  * and posts the same day's campaign video to Facebook Page + YouTube.
  *
- * Schedule: vercel.json → 10 3 * * * (08:40 IST / 8:40 AM IST)
+ * Schedule: vercel.json → 15 3 * * * (08:45 IST / 8:45 AM IST)
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
