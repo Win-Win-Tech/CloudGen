@@ -7,6 +7,7 @@ import {
   assessLeadSpam,
   silentSpamResponse,
 } from "@/lib/spamGuard";
+import { forwardLeadToN8n } from "@/lib/n8nLead";
 
 const schema = z.object({
   fullName: z.string().min(2).max(120),
@@ -93,6 +94,17 @@ export async function POST(request: Request) {
     } catch (mailError) {
       console.error("[mail]", mailError);
     }
+
+    await forwardLeadToN8n({
+      id,
+      kind: "register",
+      fullName: body.fullName.trim(),
+      email: body.email.trim().toLowerCase(),
+      phone: body.phone.trim(),
+      organization: body.organization.trim(),
+      sites: body.sites?.trim(),
+      interest: "SmartPatrol registration",
+    });
 
     return NextResponse.json({
       ok: true,

@@ -1,0 +1,11 @@
+{
+  "name": "cloudgen-leads",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "imapflow": "^1.0.200",
+    "nodemailer": "^7.0.10",
+    "pg": "^8.16.3"
+  }
+}
