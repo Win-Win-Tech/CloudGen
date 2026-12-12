@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { SolutionPackages } from "@/components/SolutionPackages";
 import { PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 import {
@@ -16,11 +17,13 @@ export const metadata: Metadata = {
     "visitor management system India",
     "vehicle entry exit software",
     "ANPR boom barrier India",
+    "CCTV AI surveillance",
+    "CCTV SOS alerts",
     "SmartPatrol solutions",
   ],
   title: "Security Guard Management Software India | SmartPatrol Solutions",
   description:
-    "SmartPatrol solutions for India — guard tour QR patrol, face biometric attendance, visitor & vehicle ANPR / boom-barrier gates, CCTV Vision AI and custom builds.",
+    "SmartPatrol solutions for India — guard tour QR patrol, face biometric attendance, visitor & vehicle ANPR / boom-barrier gates, CCTV Vision AI, CCTV AI surveillance SOS solutions and custom builds.",
   alternates: { canonical: absoluteUrl("/solutions") },
 };
 
@@ -47,7 +50,8 @@ const CATEGORY_ORDER: {
   {
     id: "cctv",
     title: "Smart Patrol Vision AI",
-    subtitle: "CCTV attendance, people counting, ANPR and ID OCR — quote only.",
+    subtitle:
+      "CCTV attendance, people counting, ANPR, ID OCR and CCTV AI surveillance SOS solutions — quote only.",
   },
   {
     id: "custom",
@@ -66,9 +70,10 @@ export default function SolutionsPage() {
             AI-powered Smart Patrol solutions
           </h1>
           <p className="mt-3 text-[var(--steel)]">
-            Smarter solutions. Safer communities. Fifteen CloudGen offerings across
-            workforce, security, Vision AI, industry and custom delivery — available
-            as competitive Smart Patrol USD packages.
+            Smarter solutions. Safer communities. {SOLUTIONS.length} CloudGen
+            offerings across workforce, security, Vision AI, CCTV AI surveillance,
+            industry and custom delivery — available as competitive Smart Patrol
+            packages.
           </p>
         </div>
 
@@ -97,6 +102,15 @@ export default function SolutionsPage() {
                 {pillar.title}
               </Link>
             ))}
+            {SOLUTIONS.filter((solution) => solution.href).map((solution) => (
+              <Link
+                key={solution.id}
+                href={solution.href!}
+                className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)] hover:border-[var(--teal)] hover:text-[var(--teal-deep)]"
+              >
+                {solution.name}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -121,11 +135,28 @@ export default function SolutionsPage() {
                         {solution.platform}
                       </p>
                       <h3 className="mt-2 text-lg font-bold text-[var(--ink)]">
-                        {solution.name}
+                        {solution.href ? (
+                          <Link
+                            href={solution.href}
+                            className="hover:text-[var(--teal-deep)]"
+                          >
+                            {solution.name}
+                          </Link>
+                        ) : (
+                          solution.name
+                        )}
                       </h3>
                       <p className="mt-2 text-sm text-[var(--navy)]">
                         {solution.summary}
                       </p>
+                      {solution.href ? (
+                        <Link
+                          href={solution.href}
+                          className="mt-3 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
+                        >
+                          View solution →
+                        </Link>
+                      ) : null}
                     </article>
                   ))}
                 </div>
@@ -133,6 +164,10 @@ export default function SolutionsPage() {
             );
           })}
         </div>
+      </section>
+
+      <section className="shell py-14">
+        <CctvAiSolutionsGrid heading="All CCTV AI surveillance solutions" />
       </section>
 
       <section className="shell py-14">

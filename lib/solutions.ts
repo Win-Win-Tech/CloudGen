@@ -24,6 +24,7 @@ export type Solution = {
   platform: SolutionPlatform;
   summary: string;
   category: "workforce" | "security" | "cctv" | "operations" | "custom";
+  href?: string;
 };
 
 export const SOLUTIONS: Solution[] = [
@@ -134,6 +135,69 @@ export const SOLUTIONS: Solution[] = [
     summary:
       "Extract ID number, name, phone number and address from ID cards automatically.",
     category: "cctv",
+  },
+  {
+    id: "cctv-people-incident-sos",
+    name: "CCTV AI: People Shouting, Fighting or Falling — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Detect shouting, fighting or a person falling, then trigger SOS alerts for the security team.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/people-incident-sos",
+  },
+  {
+    id: "cctv-people-demographics-sos",
+    name: "CCTV AI: People Count, Gender Count and Age Segregation — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Count people by gender and age band, then trigger SOS alerts when a site rule is crossed.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/people-demographics-sos",
+  },
+  {
+    id: "cctv-vehicle-overspeed-sos",
+    name: "CCTV AI: Vehicle Count and Overspeed — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Count vehicles, detect overspeed, and trigger SOS alerts when a vehicle exceeds the site limit.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/vehicle-overspeed-sos",
+  },
+  {
+    id: "cctv-anpr-extract-sos",
+    name: "CCTV AI: Vehicle Number Plate Extract (ANPR) — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Extract vehicle number plates and trigger SOS alerts for blacklist, unknown or exception plates.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/anpr-extract-sos",
+  },
+  {
+    id: "cctv-vehicle-count-sos",
+    name: "CCTV AI: Vehicle Count — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Count vehicles at gates, yards and parking, then trigger SOS alerts when volume or timing crosses the site rule.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/vehicle-count-sos",
+  },
+  {
+    id: "cctv-table-cleanliness-sos",
+    name: "CCTV AI: Restaurant Table Not Clean — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Detect a restaurant table that is not clean and trigger SOS alerts so service can recover.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/table-cleanliness-sos",
+  },
+  {
+    id: "cctv-waiter-response-sos",
+    name: "CCTV AI: Guest Waiting and Waiter Not Arrived — SOS Alerts",
+    platform: "CCTV",
+    summary:
+      "Detect a guest waiting a long time without a waiter, then trigger SOS alerts for the floor team.",
+    category: "cctv",
+    href: "/campaigns/cctv-ai/waiter-response-sos",
   },
 ];
 
@@ -351,7 +415,8 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
   {
     id: "vision-ai",
     name: "Smart Patrol Vision AI",
-    blurb: "CCTV attendance, people counting, ANPR and ID OCR — scoped per camera set.",
+    blurb:
+      "CCTV attendance, people counting, ANPR, ID OCR and CCTV AI surveillance SOS solutions — scoped per camera set.",
     quoteOnly: true,
     unitLimit: "Upto camera set · custom quote",
     inrMonthly: null,
@@ -365,12 +430,20 @@ export const SOLUTION_PACKAGES: SolutionPackage[] = [
       "people-counting",
       "anpr",
       "ocr",
+      "cctv-people-incident-sos",
+      "cctv-people-demographics-sos",
+      "cctv-vehicle-overspeed-sos",
+      "cctv-anpr-extract-sos",
+      "cctv-vehicle-count-sos",
+      "cctv-table-cleanliness-sos",
+      "cctv-waiter-response-sos",
       ...COMMON_SOLUTION_IDS,
     ],
     highlights: [
       "CCTV attendance & people counting",
       "ANPR + boom barrier / SOS (with Vehicle)",
       "ID card OCR",
+      "CCTV AI surveillance SOS solutions",
       "Ticket Complaints Tracking System",
     ],
     bestFor: "Sites with camera infrastructure — request a quote",

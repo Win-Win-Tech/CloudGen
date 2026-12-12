@@ -6,6 +6,7 @@ import {
   SEO_COUNTRIES,
   type SeoMacroRegion,
 } from "@/lib/seoCountries";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -72,6 +73,13 @@ export default function RegionsIndexPage() {
             </div>
           );
         })}
+      </section>
+
+      <section className="shell pb-14">
+        <CctvAiSolutionsGrid
+          heading="CCTV AI surveillance solutions by market"
+          intro="Each CCTV AI surveillance solution has country pages across APAC, EMEA and the US."
+        />
       </section>
     </div>
   );

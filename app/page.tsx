@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { HOME_FAQS } from "@/lib/homeSeo";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
     "visitor management system India",
     "vehicle entry exit software",
     "ANPR boom barrier India",
+    "CCTV AI surveillance",
+    "CCTV SOS alerts",
     "security guard management software India",
     "SmartPatrol",
     "CloudGen Technologies",
@@ -105,7 +108,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-5 max-w-xl text-xl font-medium text-white/90 sm:text-2xl">
               Guard tour system and security operations software for attendance,
-              patrols, visitors and ANPR vehicle gates.
+              patrols, visitors, ANPR vehicle gates and CCTV AI surveillance.
             </p>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
               Built in India for security firms and site teams worldwide who need
@@ -136,8 +139,9 @@ export default function HomePage() {
             SmartPatrol is a guard tour and workforce security platform from{" "}
             {site.company}. It digitizes face biometric attendance, QR checkpoint
             patrols, visitor management and vehicle ANPR (CCTV or mobile) with
-            boom-barrier control, overstay and SOS lists — so supervisors get a
-            live picture of the site without spreadsheets or paper registers.
+            boom-barrier control, overstay and SOS lists, and CCTV AI surveillance
+            that raises SOS alerts — so supervisors get a live picture of the site
+            without spreadsheets or paper registers.
           </p>
         </div>
       </section>
@@ -180,6 +184,13 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      <section className="shell py-16 sm:py-20">
+        <CctvAiSolutionsGrid
+          heading="CCTV AI surveillance for every site event"
+          intro="People incidents, occupancy, vehicle speed and count, plate extract, table cleanliness and waiter response — each solution watches the camera feed and triggers SOS alerts."
+        />
       </section>
 
       <section className="shell py-16 sm:py-20">
@@ -262,8 +273,8 @@ export default function HomePage() {
             </h2>
             <p className="mt-3 max-w-xl text-[var(--steel)] leading-relaxed">
               Book a short demo with CloudGen, or check package pricing first. We
-              will match Attendance, Checkpoint, Visitor or Vehicle to how you
-              operate today.
+              will match Attendance, Checkpoint, Visitor, Vehicle or CCTV AI
+              surveillance to how you operate today.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary">

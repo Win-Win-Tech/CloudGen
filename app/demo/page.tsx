@@ -24,12 +24,13 @@ export default async function DemoPage({
         </h1>
         <p className="mt-3 text-[var(--steel)]">
           Schedule a 15-minute walkthrough of attendance, QR patrolling, incidents,
-          Smart Gate and enterprise reporting.
+          Smart Gate, CCTV AI surveillance and enterprise reporting.
         </p>
         <ul className="mt-6 space-y-3 text-sm text-[var(--navy)]">
           <li>• Live product walkthrough with CloudGen specialists</li>
           <li>• Fit assessment for your sites and modules</li>
           <li>• Guidance on Smart Patrol Attendance / Checkpoint / Visitor / Vehicle packages</li>
+          <li>• CCTV AI surveillance SOS solutions for people, vehicles, plates and hospitality floors</li>
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/demo/test" className="btn-outline">

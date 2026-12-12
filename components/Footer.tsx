@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "@/components/SocialLinks";
 import { PRODUCT_PILLARS } from "@/lib/seo";
+import { SOLUTIONS } from "@/lib/solutions";
 import { site } from "@/lib/site";
 
 export function Footer() {
@@ -26,7 +27,7 @@ export function Footer() {
           </div>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--steel)]">
             Smart Patrol packages for attendance, checkpoints, visitors, ANPR vehicle gates,
-            Vision AI, industry apps and custom builds — from Madurai, India.
+            Vision AI, CCTV AI surveillance, industry apps and custom builds — from Madurai, India.
           </p>
           <SocialLinks className="mt-5" />
           <p className="mt-4 text-xs text-[var(--steel)]">
@@ -84,6 +85,11 @@ export function Footer() {
             {PRODUCT_PILLARS.map((pillar) => (
               <Link key={pillar.slug} href={`/solutions/${pillar.slug}`}>
                 {pillar.h1.split(" for ")[0]}
+              </Link>
+            ))}
+            {SOLUTIONS.filter((solution) => solution.href).map((solution) => (
+              <Link key={solution.id} href={solution.href!}>
+                {solution.name.replace(" — SOS Alerts", "")}
               </Link>
             ))}
             <Link href="/pricing" className="text-[var(--teal-deep)]">

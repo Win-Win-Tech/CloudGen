@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import {
   SeoCtaBand,
   SeoFaq,
@@ -268,6 +269,12 @@ export default async function ProductPillarPage({ params }: Props) {
               />
             </video>
           </div>
+        </section>
+      ) : null}
+
+      {pillar.slug === "vision-ai-cctv" ? (
+        <section className="shell pb-10">
+          <CctvAiSolutionsGrid heading="CCTV AI surveillance solutions" />
         </section>
       ) : null}
 

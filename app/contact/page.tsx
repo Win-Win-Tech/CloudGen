@@ -32,8 +32,8 @@ export default async function ContactPage({
         </h1>
         <p className="mt-3 text-[var(--steel)]">
           Reach us for product demos, Smart Patrol packages (Attendance,
-          Checkpoint, Visitor, Vehicle, Site Ops Suite), or Vision AI / Industry /
-          Custom Build quotes.
+          Checkpoint, Visitor, Vehicle, Site Ops Suite), CCTV AI surveillance SOS
+          solutions, or Vision AI / Industry / Custom Build quotes.
         </p>
 
         <div className="mt-8 space-y-4 text-sm">

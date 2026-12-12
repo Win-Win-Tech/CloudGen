@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { PackagePricingCalculator } from "@/components/PackagePricingCalculator";
 import { PlanComparison } from "@/components/PlanComparison";
 import { site } from "@/lib/site";
@@ -34,6 +35,13 @@ export default function PricingPage() {
 
       <section className="shell border-t border-[var(--line)] py-10">
         <PlanComparison />
+      </section>
+
+      <section className="shell border-t border-[var(--line)] py-12">
+        <CctvAiSolutionsGrid
+          heading="CCTV AI surveillance solutions"
+          intro="These camera solutions are quoted with Vision AI. Each detects a site event and triggers SOS alerts."
+        />
       </section>
     </div>
   );

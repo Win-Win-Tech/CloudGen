@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { INDUSTRIES } from "@/lib/industries";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -29,8 +30,8 @@ export default function IndustriesPage() {
           </h1>
           <p className="mt-3 text-[var(--steel)]">
             From security firms to airports and apartments — see how each domain
-            can leverage attendance, QR patrolling, gate control, ticketing and
-            Vision AI.
+            can leverage attendance, QR patrolling, gate control, ticketing,
+            Vision AI and CCTV AI surveillance SOS solutions.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {INDUSTRIES.map((item) => (
@@ -83,6 +84,13 @@ export default function IndustriesPage() {
             </div>
           </article>
         ))}
+      </section>
+
+      <section className="shell pb-12">
+        <CctvAiSolutionsGrid
+          heading="CCTV AI surveillance for these industries"
+          intro="Security, facility, hospitality and site teams can use these camera solutions to detect an event and trigger SOS alerts."
+        />
       </section>
 
       <section className="shell">
