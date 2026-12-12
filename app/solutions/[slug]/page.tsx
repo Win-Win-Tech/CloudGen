@@ -10,6 +10,8 @@ import {
 import {
   CCTV_AI_CAMPAIGNS,
   cctvAiCampaignPath,
+  cctvAiPosterPath,
+  cctvAiVideoPath,
 } from "@/lib/cctvAiCampaigns";
 import {
   absoluteUrl,
@@ -274,15 +276,30 @@ export default async function ProductPillarPage({ params }: Props) {
           <h2 className="display text-2xl font-extrabold">
             CCTV AI surveillance campaigns
           </h2>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          <ul className="mt-4 grid gap-6 md:grid-cols-2">
             {CCTV_AI_CAMPAIGNS.map((campaign) => (
-              <li key={campaign.slug}>
-                <Link
-                  href={cctvAiCampaignPath(campaign.slug)}
-                  className="font-semibold text-[var(--teal-deep)] hover:underline"
+              <li
+                key={campaign.slug}
+                className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--ink)]"
+              >
+                <video
+                  className="aspect-video w-full bg-black"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={cctvAiPosterPath(campaign.slug)}
+                  aria-label={`${campaign.shortTitle} campaign video with voice-over`}
                 >
-                  {campaign.flow}
-                </Link>
+                  <source src={cctvAiVideoPath(campaign.slug)} type="video/mp4" />
+                </video>
+                <div className="px-4 py-3">
+                  <Link
+                    href={cctvAiCampaignPath(campaign.slug)}
+                    className="font-semibold text-[var(--teal)] hover:underline"
+                  >
+                    {campaign.flow}
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

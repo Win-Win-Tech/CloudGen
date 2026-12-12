@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CCTV_AI_CAMPAIGNS, cctvAiCampaignPath } from "@/lib/cctvAiCampaigns";
+import {
+  CCTV_AI_CAMPAIGNS,
+  cctvAiCampaignPath,
+  cctvAiPosterPath,
+} from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -110,13 +114,21 @@ export default function CampaignsIndexPage() {
             All CCTV AI campaigns
           </Link>
         </div>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        <ul className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {CCTV_AI_CAMPAIGNS.map((campaign) => (
-            <li
-              key={campaign.slug}
-              className="rounded-xl border border-[var(--line)] bg-white px-4 py-4"
-            >
-              <h3 className="text-lg font-bold text-[var(--ink)]">
+            <li key={campaign.slug} className="flex flex-col">
+              <Link
+                href={cctvAiCampaignPath(campaign.slug)}
+                className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-black"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cctvAiPosterPath(campaign.slug)}
+                  alt=""
+                  className="aspect-video w-full object-cover opacity-95 transition group-hover:opacity-100"
+                />
+              </Link>
+              <h3 className="mt-3 text-lg font-bold text-[var(--ink)]">
                 <Link
                   href={cctvAiCampaignPath(campaign.slug)}
                   className="hover:text-[var(--teal-deep)]"
@@ -129,7 +141,7 @@ export default function CampaignsIndexPage() {
                 href={cctvAiCampaignPath(campaign.slug)}
                 className="mt-2 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
               >
-                View campaign
+                Watch campaign
               </Link>
             </li>
           ))}

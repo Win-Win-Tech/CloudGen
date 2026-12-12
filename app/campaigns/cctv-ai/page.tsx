@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CCTV_AI_CAMPAIGNS, cctvAiCampaignPath } from "@/lib/cctvAiCampaigns";
+import {
+  CCTV_AI_CAMPAIGNS,
+  cctvAiCampaignPath,
+  cctvAiPosterPath,
+} from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
 import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { site } from "@/lib/site";
@@ -43,8 +47,17 @@ export default function CctvAiCampaignsIndexPage() {
           {CCTV_AI_CAMPAIGNS.map((campaign) => (
             <li
               key={campaign.slug}
-              className="rounded-2xl border border-[var(--line)] bg-white p-5"
+              className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white"
             >
+              <Link href={cctvAiCampaignPath(campaign.slug)} className="block bg-black">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cctvAiPosterPath(campaign.slug)}
+                  alt=""
+                  className="aspect-video w-full object-cover"
+                />
+              </Link>
+              <div className="p-5">
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--teal-deep)]">
                 SOS campaign
               </p>
@@ -66,8 +79,9 @@ export default function CctvAiCampaignsIndexPage() {
                 href={cctvAiCampaignPath(campaign.slug)}
                 className="mt-3 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
               >
-                View campaign
+                Watch campaign
               </Link>
+              </div>
             </li>
           ))}
         </ul>
