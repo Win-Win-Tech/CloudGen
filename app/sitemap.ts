@@ -3,6 +3,11 @@ import {
   listDailyBlogPosts,
   recentSynthesizedDailyBlogs,
 } from "@/lib/dailyBlog";
+import {
+  CCTV_AI_CAMPAIGNS,
+  cctvAiCampaignPath,
+  cctvAiCountryPath,
+} from "@/lib/cctvAiCampaigns";
 import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { BLOG_POSTS, PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 
@@ -55,6 +60,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.75,
     },
+    {
+      url: absoluteUrl("/campaigns/cctv-ai"),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.86,
+    },
   ];
 
   const pillars = PRODUCT_PILLARS.map((p) => ({
@@ -63,6 +74,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));
+
+  const cctvAiCampaigns = CCTV_AI_CAMPAIGNS.map((campaign) => ({
+    url: absoluteUrl(cctvAiCampaignPath(campaign.slug)),
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.84,
+  }));
+
+  const cctvAiCountries = CCTV_AI_CAMPAIGNS.flatMap((campaign) =>
+    SEO_COUNTRIES.map((country) => ({
+      url: absoluteUrl(cctvAiCountryPath(campaign.slug, country.slug)),
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.78,
+    })),
+  );
 
   const regions = SEO_COUNTRIES.map((c) => ({
     url: absoluteUrl(`/regions/${c.slug}`),
@@ -100,5 +127,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     posts.push(entry);
   }
 
-  return [...core, ...pillars, ...regions, ...posts];
+  return [
+    ...core,
+    ...pillars,
+    ...cctvAiCampaigns,
+    ...cctvAiCountries,
+    ...regions,
+    ...posts,
+  ];
 }

@@ -289,6 +289,10 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "automatic number plate recognition India",
       "CCTV AI attendance",
       "vision AI security cameras India",
+      "CCTV AI surveillance",
+      "CCTV SOS alerts",
+      "CCTV fight detection",
+      "CCTV fall detection",
     ],
     packageHref: "/contact",
     highlights: [

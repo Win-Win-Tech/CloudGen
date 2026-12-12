@@ -30,6 +30,14 @@ const CORE_PATHS = [
   "/campaigns/qr-checkpoint-patrol",
   "/campaigns/visitor-management",
   "/campaigns/anpr-boom-barrier",
+  "/campaigns/cctv-ai",
+  "/campaigns/cctv-ai/people-incident-sos",
+  "/campaigns/cctv-ai/people-demographics-sos",
+  "/campaigns/cctv-ai/vehicle-overspeed-sos",
+  "/campaigns/cctv-ai/anpr-extract-sos",
+  "/campaigns/cctv-ai/vehicle-count-sos",
+  "/campaigns/cctv-ai/table-cleanliness-sos",
+  "/campaigns/cctv-ai/waiter-response-sos",
   "/regions",
 ] as const;
 
@@ -64,6 +72,9 @@ export async function pathsToMonitor(): Promise<string[]> {
   const countrySample = SEO_COUNTRIES.filter(
     (_, i) => i % 7 === day % 7,
   ).map((c) => `/regions/${c.slug}`);
+  const cctvCountrySample = SEO_COUNTRIES.filter(
+    (_, i) => i % 7 === day % 7,
+  ).map((c) => `/campaigns/cctv-ai/people-incident-sos/${c.slug}`);
   const recentDaily = await listDailyBlogPosts(14)
     .then((rows) => rows.map((p) => `/blog/${p.slug}`))
     .catch(() => [] as string[]);
@@ -74,6 +85,7 @@ export async function pathsToMonitor(): Promise<string[]> {
     todaysBlog,
     todaysCountry,
     ...countrySample,
+    ...cctvCountrySample,
     ...recentDaily,
   ].filter((path, i, arr) => arr.indexOf(path) === i);
 }
