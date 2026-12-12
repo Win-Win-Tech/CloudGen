@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ensureTodaysDailyBlog, getAllBlogPosts } from "@/lib/dailyBlog";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -17,8 +18,8 @@ export default async function BlogIndexPage() {
   const posts = await getAllBlogPosts();
 
   return (
-    <div className="pb-16">
-      <section className="border-b border-[var(--line)] bg-white py-12">
+    <div className="pb-10">
+      <section className="border-b border-[var(--line)] bg-white py-8">
         <div className="shell max-w-3xl">
           <p className="eyebrow">Resources</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -37,7 +38,11 @@ export default async function BlogIndexPage() {
         </div>
       </section>
 
-      <section className="shell py-12">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
+      <section className="shell py-8">
         <div className="grid gap-5 md:grid-cols-2">
           {posts.map((post) => (
             <article
@@ -67,7 +72,7 @@ export default async function BlogIndexPage() {
           ))}
         </div>
 
-        <div className="mt-12 max-w-2xl rounded-xl border border-[var(--line)] bg-[#f7fafc] p-6">
+        <div className="mt-8 max-w-2xl rounded-xl border border-[var(--line)] bg-[#f7fafc] p-6">
           <h2 className="display text-xl font-extrabold">Product landing pages</h2>
           <p className="mt-2 text-sm text-[var(--steel)]">
             Prefer a direct product overview? Jump to SEO landing pages for Face

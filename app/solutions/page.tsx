@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { SolutionPackages } from "@/components/SolutionPackages";
 import { PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
 import {
@@ -62,8 +63,8 @@ const CATEGORY_ORDER: {
 
 export default function SolutionsPage() {
   return (
-    <div className="pb-16">
-      <section className="shell py-12">
+    <div className="pb-10">
+      <section className="shell py-8">
         <div className="max-w-3xl">
           <p className="eyebrow">Product catalog</p>
           <h1 className="display mt-2 text-4xl font-extrabold">
@@ -77,7 +78,7 @@ export default function SolutionsPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {VALUE_PROPS.map((item) => (
             <div key={item.title} className="card-panel p-5">
               <p className="font-bold text-[var(--ink)]">{item.title}</p>
@@ -86,7 +87,11 @@ export default function SolutionsPage() {
           ))}
         </div>
 
-        <div className="mt-10">
+        <div className="mt-6">
+          <SolutionsSummaryTable heading="Solutions summary" />
+        </div>
+
+        <div className="mt-6">
           <h2 className="display text-2xl font-extrabold">Top solution guides</h2>
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
             Deep-dive landing pages for the searches buyers use most — attendance,
@@ -115,8 +120,8 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <section className="border-y border-[var(--line)] bg-[#f7fafc] py-12">
-        <div className="shell space-y-10">
+      <section className="border-y border-[var(--line)] bg-[#f7fafc] py-8">
+        <div className="shell space-y-6">
           {CATEGORY_ORDER.map((category, index) => {
             const items = SOLUTIONS.filter((s) => s.category === category.id);
             return (
@@ -166,13 +171,20 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <section className="shell py-14">
-        <CctvAiSolutionsGrid heading="All CCTV AI surveillance solutions" />
+      <section className="shell py-8">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Seven camera solutions, each ending in an SOS alert."
+          scope="cctv"
+        />
+        <div className="mt-6">
+          <CctvAiSolutionsGrid heading="All CCTV AI surveillance solutions" />
+        </div>
       </section>
 
-      <section className="shell py-14">
+      <section className="shell py-8">
         <SolutionPackages />
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/pricing" className="btn-primary">
             Compare package pricing
           </Link>

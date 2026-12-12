@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { site } from "@/lib/site";
 import { SOLUTIONS, type Solution } from "@/lib/solutions";
 
@@ -33,8 +34,8 @@ const CATEGORY_ORDER: Solution["category"][] = [
 
 export default function AboutPage() {
   return (
-    <div className="pb-16">
-      <section className="shell py-12">
+    <div className="pb-10">
+      <section className="shell py-8">
         <div className="max-w-3xl">
           <p className="eyebrow">About Us</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -53,7 +54,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
             [
               "Product",
@@ -82,7 +83,18 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-[var(--line)] bg-[#f7fafc] py-12">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+        <div className="mt-6">
+          <SolutionsSummaryTable
+            heading="CCTV AI surveillance solutions"
+            intro="Camera solutions that detect an event and trigger SOS alerts."
+            scope="cctv"
+          />
+        </div>
+      </section>
+
+      <section className="border-y border-[var(--line)] bg-[#f7fafc] py-8">
         <div className="shell">
           <p className="eyebrow">Product catalog · {SOLUTIONS.length} solutions</p>
           <h2 className="display mt-2 text-3xl font-extrabold">
@@ -93,7 +105,7 @@ export default function AboutPage() {
             SmartPatrol solutions — available as modular packages or custom quotes.
           </p>
 
-          <div className="mt-10 space-y-10">
+          <div className="mt-6 space-y-6">
             {CATEGORY_ORDER.map((category) => {
               const items = SOLUTIONS.filter((s) => s.category === category);
               return (
@@ -138,7 +150,7 @@ export default function AboutPage() {
             })}
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/solutions" className="btn-primary">
               View full product details
             </Link>
@@ -149,11 +161,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="shell py-12">
+      <section className="shell py-8">
         <CctvAiSolutionsGrid heading="CCTV AI surveillance solutions" />
       </section>
 
-      <section className="shell py-12">
+      <section className="shell py-8">
         <div className="card-panel grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <h2 className="display text-3xl font-extrabold">Based in Madurai</h2>

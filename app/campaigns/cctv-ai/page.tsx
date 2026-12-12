@@ -5,6 +5,7 @@ import {
   cctvAiCampaignPath,
   cctvAiPosterPath,
 } from "@/lib/cctvAiCampaigns";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { site } from "@/lib/site";
@@ -25,9 +26,9 @@ export const metadata: Metadata = {
 
 export default function CctvAiCampaignsIndexPage() {
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <section className="border-b border-[var(--line)] bg-[linear-gradient(160deg,#0b1f36_0%,#123552_48%,#0d2a40_100%)] text-white">
-        <div className="shell py-14">
+        <div className="shell py-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
             Campaign library · CCTV AI
           </p>
@@ -42,7 +43,15 @@ export default function CctvAiCampaignsIndexPage() {
         </div>
       </section>
 
-      <section className="shell py-14">
+      <section className="shell py-8">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Seven camera solutions. Each detects an event and triggers an SOS alert."
+          scope="cctv"
+        />
+      </section>
+
+      <section className="shell py-8">
         <ul className="grid gap-6 md:grid-cols-2">
           {CCTV_AI_CAMPAIGNS.map((campaign) => (
             <li

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable, solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
   SeoFaq,
@@ -20,6 +21,7 @@ import {
   PRODUCT_PILLARS,
 } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { SEO_COUNTRIES } from "@/lib/seoCountries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -115,7 +117,7 @@ export default async function ProductPillarPage({ params }: Props) {
         }
       />
 
-      <section className="shell py-10">
+      <section className="shell py-8">
         <ul className="grid gap-3 sm:grid-cols-3">
           {pillar.highlights.map((item) => (
             <li
@@ -313,10 +315,35 @@ export default async function ProductPillarPage({ params }: Props) {
         </section>
       ) : null}
 
+      <section className="shell py-8">
+        <SolutionsSummaryTable
+          heading="Solutions summary"
+          intro="Compare this solution with the rest of the SmartPatrol list."
+        />
+        <h2 className="display mt-6 text-xl font-extrabold">
+          {pillar.title} across APAC, EMEA and the US
+        </h2>
+        <p className="mt-1 text-sm text-[var(--steel)]">
+          Country pages cover local search for this solution.
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm font-semibold">
+          {SEO_COUNTRIES.map((country) => (
+            <li key={country.slug}>
+              <Link
+                href={solutionCountryPath(pillar.slug, country.slug)}
+                className="text-[var(--teal-deep)] hover:underline"
+              >
+                {country.shortName}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="shell max-w-3xl pb-4">
         <SeoSections sections={pillar.sections} />
         <SeoFaq faqs={pillar.faqs} />
-        <p className="mt-10 text-sm text-[var(--steel)]">
+        <p className="mt-6 text-sm text-[var(--steel)]">
           Explore the full catalog on{" "}
           <Link href="/solutions" className="font-semibold text-[var(--teal-deep)]">
             Product

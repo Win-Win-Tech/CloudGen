@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="shell grid gap-10 py-12 lg:grid-cols-[1fr_1fr]">
+    <div className="shell grid gap-8 py-8 lg:grid-cols-[1fr_1fr]">
       <div>
         <p className="eyebrow">User registration</p>
         <h1 className="display mt-2 text-4xl font-extrabold">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 
 export const metadata: Metadata = {
   title: "Book a Demo",
@@ -16,7 +17,8 @@ export default async function DemoPage({
   const interest = params.interest || "SmartPatrol Enterprise";
 
   return (
-    <div className="shell grid gap-10 py-12 lg:grid-cols-[1fr_1fr]">
+    <div className="pb-10">
+    <div className="shell grid gap-8 py-8 lg:grid-cols-[1fr_1fr]">
       <div>
         <p className="eyebrow">Book a demo</p>
         <h1 className="display mt-2 text-4xl font-extrabold">
@@ -42,6 +44,10 @@ export default async function DemoPage({
         </div>
       </div>
       <LeadForm kind="demo" defaultInterest={interest} />
+    </div>
+    <section className="shell py-8">
+      <SolutionsSummaryTable heading="Solutions summary" />
+    </section>
     </div>
   );
 }

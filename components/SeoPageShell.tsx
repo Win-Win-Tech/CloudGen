@@ -14,14 +14,14 @@ export function SeoHero({
   actions?: ReactNode;
 }) {
   return (
-    <section className="border-b border-[var(--line)] bg-white py-12">
+    <section className="border-b border-[var(--line)] bg-white py-8">
       <div className="shell max-w-3xl">
         <p className="eyebrow">{eyebrow}</p>
         <h1 className="display mt-2 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
           {title}
         </h1>
-        <p className="mt-4 text-lg text-[var(--steel)]">{description}</p>
-        {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
+        <p className="mt-3 text-base leading-relaxed text-[var(--steel)]">{description}</p>
+        {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
       </div>
     </section>
   );
@@ -29,7 +29,7 @@ export function SeoHero({
 
 export function SeoSections({ sections }: { sections: SeoSection[] }) {
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {sections.map((section) => (
         <section key={section.heading}>
           <h2 className="display text-2xl font-extrabold text-[var(--ink)]">
@@ -53,7 +53,7 @@ export function SeoFaq({
 }) {
   if (!faqs.length) return null;
   return (
-    <section className="mt-12 border-t border-[var(--line)] pt-10">
+    <section className="mt-8 border-t border-[var(--line)] pt-6">
       <h2 className="display text-2xl font-extrabold">Frequently asked questions</h2>
       <div className="mt-6 space-y-5">
         {faqs.map((faq) => (
@@ -75,11 +75,11 @@ export function SeoCtaBand({
   body: string;
 }) {
   return (
-    <section className="border-t border-[var(--line)] bg-[#f7fafc] py-12">
+    <section className="border-t border-[var(--line)] bg-[#f7fafc] py-8">
       <div className="shell max-w-3xl">
         <h2 className="display text-2xl font-extrabold">{title}</h2>
         <p className="mt-2 text-[var(--steel)]">{body}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/pricing" className="btn-primary">
             View pricing
           </Link>

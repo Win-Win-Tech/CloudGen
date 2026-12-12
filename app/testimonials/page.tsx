@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { TESTIMONIALS, testimonialInitials } from "@/lib/testimonials";
 
@@ -48,13 +49,13 @@ export default function TestimonialsPage() {
   };
 
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="border-b border-[var(--line)] bg-white py-12">
+      <section className="border-b border-[var(--line)] bg-white py-8">
         <div className="shell max-w-3xl">
           <p className="eyebrow">Testimonials</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -67,7 +68,11 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      <section className="shell grid gap-6 py-12 lg:grid-cols-2">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
+      <section className="shell grid gap-6 py-8 lg:grid-cols-2">
         {TESTIMONIALS.map((item, index) => (
           <article key={item.id} className="card-panel flex flex-col overflow-hidden p-6 sm:p-8">
             <div className="flex items-start gap-4">

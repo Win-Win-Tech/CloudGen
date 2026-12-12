@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   CCTV_AI_CAMPAIGNS,
   CCTV_AI_VIDEO_DURATION,
@@ -122,14 +123,14 @@ export function CctvAiCampaignView({
   };
 
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <section className="border-b border-[var(--line)] bg-[linear-gradient(160deg,#0b1f36_0%,#123552_48%,#0d2a40_100%)] text-white">
-        <div className="shell grid gap-8 py-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="shell grid gap-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
               Campaign · CCTV AI Surveillance
@@ -185,7 +186,16 @@ export function CctvAiCampaignView({
         </div>
       </section>
 
-      <section className="shell py-14">
+      <section className="shell py-8">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Compare the camera solutions. Each one triggers SOS alerts."
+          scope="cctv"
+          countrySlug={country?.slug}
+        />
+      </section>
+
+      <section className="shell py-8">
         <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
           How the SOS flow works
         </h2>
@@ -207,7 +217,7 @@ export function CctvAiCampaignView({
         </ol>
       </section>
 
-      <section className="shell pb-14">
+      <section className="shell pb-8">
         <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
           What this campaign covers
         </h2>
@@ -226,7 +236,7 @@ export function CctvAiCampaignView({
         </ul>
       </section>
 
-      <section className="shell pb-14">
+      <section className="shell pb-8">
         <h2 className="display text-2xl font-extrabold">Questions</h2>
         <div className="mt-5 space-y-4">
           {campaign.faqs.map((faq) => (
@@ -241,7 +251,7 @@ export function CctvAiCampaignView({
       </section>
 
       <section className="border-t border-[var(--line)] bg-[#f7fafc]">
-        <div className="shell py-12">
+        <div className="shell py-8">
           <h2 className="display text-2xl font-extrabold">
             {country
               ? `${campaign.shortTitle} across ${regionLabel(country.region)}`
@@ -274,7 +284,7 @@ export function CctvAiCampaignView({
         </div>
       </section>
 
-      <section className="shell py-12">
+      <section className="shell py-8">
         <h2 className="display text-2xl font-extrabold">
           Other CCTV AI surveillance campaigns
         </h2>
@@ -297,7 +307,7 @@ export function CctvAiCampaignView({
       </section>
 
       <section className="border-t border-[var(--line)] bg-[#eef2f6]">
-        <div className="shell grid gap-6 py-12 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="shell grid gap-6 py-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <h2 className="display text-2xl font-extrabold">{site.company}</h2>
             <p className="mt-2 text-sm text-[var(--steel)]">

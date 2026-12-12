@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { INDUSTRIES } from "@/lib/industries";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function IndustriesPage() {
   return (
-    <div className="pb-16">
-      <section className="border-b border-[var(--line)] bg-white py-12">
+    <div className="pb-10">
+      <section className="border-b border-[var(--line)] bg-white py-8">
         <div className="shell max-w-3xl">
           <p className="eyebrow">Domains</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -47,7 +48,11 @@ export default function IndustriesPage() {
         </div>
       </section>
 
-      <section className="shell space-y-8 py-12">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
+      <section className="shell space-y-6 py-8">
         {INDUSTRIES.map((item, index) => (
           <article
             key={item.slug}
@@ -86,7 +91,7 @@ export default function IndustriesPage() {
         ))}
       </section>
 
-      <section className="shell pb-12">
+      <section className="shell pb-8">
         <CctvAiSolutionsGrid
           heading="CCTV AI surveillance for these industries"
           intro="Security, facility, hospitality and site teams can use these camera solutions to detect an event and trigger SOS alerts."

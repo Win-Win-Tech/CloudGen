@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ const screenshots = [
 
 export default function AppPage() {
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <section className="border-b border-[var(--line)] bg-white">
         <div className="shell grid gap-8 py-10 lg:grid-cols-[auto_1fr] lg:items-start">
           <Image
@@ -80,7 +81,11 @@ export default function AppPage() {
         </div>
       </section>
 
-      <section className="shell py-10">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
+      <section className="shell py-8">
         <h2 className="display text-2xl font-bold">Screenshots</h2>
         <div className="mt-5 flex gap-4 overflow-x-auto pb-2">
           {screenshots.map((label, index) => (

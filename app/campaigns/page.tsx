@@ -5,6 +5,7 @@ import {
   cctvAiCampaignPath,
   cctvAiPosterPath,
 } from "@/lib/cctvAiCampaigns";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -46,9 +47,9 @@ const CAMPAIGNS = [
 
 export default function CampaignsIndexPage() {
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <section className="border-b border-[var(--line)] bg-[linear-gradient(160deg,#0b1f36_0%,#123552_48%,#0d2a40_100%)] text-white">
-        <div className="shell py-14">
+        <div className="shell py-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
             Campaign library
           </p>
@@ -62,7 +63,11 @@ export default function CampaignsIndexPage() {
         </div>
       </section>
 
-      <section className="shell py-14">
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
+      <section className="shell py-8">
         <ul className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
           {CAMPAIGNS.map((c) => (
             <li key={c.href} className="flex flex-col">
@@ -96,7 +101,15 @@ export default function CampaignsIndexPage() {
         </ul>
       </section>
 
-      <section className="shell pb-14">
+      <section className="shell pb-8">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Camera solutions that detect an event and trigger SOS alerts."
+          scope="cctv"
+        />
+      </section>
+
+      <section className="shell pb-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="display text-3xl font-extrabold text-[var(--ink)]">

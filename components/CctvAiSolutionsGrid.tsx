@@ -8,7 +8,7 @@ import {
 export function CctvAiSolutionsGrid({
   heading = "CCTV AI surveillance solutions",
   intro = "Seven camera solutions detect an event and trigger SOS alerts. Each one is available as a quote for sites in India, APAC, EMEA and the US.",
-  compact = false,
+  compact = true,
 }: {
   heading?: string;
   intro?: string;
