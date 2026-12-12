@@ -10,7 +10,7 @@ const PRIMARY_POSTER =
 export const metadata: Metadata = {
   title: "Face Biometric Attendance Campaign Video",
   description:
-    "CloudGen SmartPatrol campaign video — a presenter explains the Guards mobile app face biometric attendance system with geofence and liveness checks for Indian sites.",
+    "CloudGen SmartPatrol campaign video — scene images with voice-over explain the Guards mobile app face biometric attendance system with geofence and liveness checks for Indian sites.",
   alternates: {
     canonical: absoluteUrl("/campaigns/face-biometric-attendance"),
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         url: absoluteUrl(PRIMARY_POSTER),
         width: 1920,
         height: 1080,
-        alt: "SmartPatrol Face Biometric Attendance campaign presenter",
+        alt: "SmartPatrol Face Biometric Attendance campaign",
       },
     ],
   },
@@ -72,7 +72,7 @@ export default function FaceBiometricAttendanceCampaignPage() {
     "@type": "VideoObject",
     name: "SmartPatrol Face Biometric Attendance — Campaign",
     description:
-      "Presenter-led campaign video for CloudGen SmartPatrol mobile face biometric attendance.",
+      "Campaign video with voice-over for CloudGen SmartPatrol mobile face biometric attendance.",
     thumbnailUrl: absoluteUrl(PRIMARY_POSTER),
     contentUrl: absoluteUrl(PRIMARY_VIDEO),
     embedUrl: absoluteUrl("/campaigns/face-biometric-attendance"),
@@ -96,7 +96,7 @@ export default function FaceBiometricAttendanceCampaignPage() {
         <div className="shell grid gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
-              Campaign · Presenter + Voice
+              Campaign · Images + Voice
             </p>
             <h1 className="display mt-3 text-4xl font-extrabold leading-tight md:text-5xl">
               Face Biometric Attendance
@@ -133,7 +133,7 @@ export default function FaceBiometricAttendanceCampaignPage() {
               playsInline
               preload="metadata"
               poster={PRIMARY_POSTER}
-              aria-label="Face biometric attendance campaign video with presenter voice-over"
+              aria-label="Face biometric attendance campaign video with voice-over"
             >
               <source src={PRIMARY_VIDEO} type="video/mp4" />
             </video>
