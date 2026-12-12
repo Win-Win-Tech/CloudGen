@@ -8,16 +8,28 @@ import {
 export function CctvAiSolutionsGrid({
   heading = "CCTV AI surveillance solutions",
   intro = "Seven camera solutions detect an event and trigger SOS alerts. Each one is available as a quote for sites in India, APAC, EMEA and the US.",
+  compact = false,
 }: {
   heading?: string;
   intro?: string;
+  compact?: boolean;
 }) {
   return (
     <div>
       <p className="eyebrow">CCTV AI surveillance</p>
-      <h2 className="display mt-2 text-3xl font-extrabold">{heading}</h2>
-      <p className="mt-3 max-w-3xl text-[var(--steel)]">{intro}</p>
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <h2 className={`display mt-1 font-extrabold ${compact ? "text-2xl" : "text-3xl"}`}>
+        {heading}
+      </h2>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--steel)] sm:text-base">
+        {intro}
+      </p>
+      <ul
+        className={
+          compact
+            ? "mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            : "mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+        }
+      >
         {CCTV_AI_CAMPAIGNS.map((campaign) => (
           <li key={campaign.slug} className="card-panel overflow-hidden">
             <Link href={cctvAiCampaignPath(campaign.slug)} className="block bg-black">
@@ -25,14 +37,18 @@ export function CctvAiSolutionsGrid({
               <img
                 src={cctvAiPosterPath(campaign.slug)}
                 alt={`${campaign.shortTitle} campaign`}
-                className="aspect-video w-full object-cover"
+                className={
+                  compact
+                    ? "aspect-[2/1] w-full object-cover"
+                    : "aspect-video w-full object-cover"
+                }
               />
             </Link>
-            <div className="p-5">
+            <div className={compact ? "p-3.5" : "p-5"}>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--teal-deep)]">
                 CCTV
               </p>
-              <h3 className="mt-2 text-lg font-bold text-[var(--ink)]">
+              <h3 className={`mt-1 font-bold text-[var(--ink)] ${compact ? "text-base" : "mt-2 text-lg"}`}>
                 <Link
                   href={cctvAiCampaignPath(campaign.slug)}
                   className="hover:text-[var(--teal-deep)]"
@@ -40,15 +56,17 @@ export function CctvAiSolutionsGrid({
                   {campaign.shortTitle}
                 </Link>
               </h3>
-              <p className="mt-2 text-sm font-semibold text-[var(--navy)]">
+              <p className="mt-1.5 text-sm font-semibold leading-snug text-[var(--navy)]">
                 {campaign.flow}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
-                {campaign.summary}
-              </p>
+              {compact ? null : (
+                <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
+                  {campaign.summary}
+                </p>
+              )}
               <Link
                 href={cctvAiCampaignPath(campaign.slug)}
-                className="mt-3 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
+                className="mt-2 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
               >
                 View solution →
               </Link>
@@ -56,7 +74,7 @@ export function CctvAiSolutionsGrid({
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className={`${compact ? "mt-4" : "mt-6"} flex flex-wrap gap-3`}>
         <Link href="/campaigns/cctv-ai" className="btn-outline">
           All CCTV AI solutions
         </Link>
