@@ -449,6 +449,24 @@ export function cctvAiCampaignPath(slug: string) {
   return `/campaigns/cctv-ai/${slug}`;
 }
 
+export function cctvAiVideoPath(slug: string) {
+  return `/campaigns/${slug}-campaign.mp4`;
+}
+
+export function cctvAiPosterPath(slug: string) {
+  return `/campaigns/${slug}-campaign-poster.jpg`;
+}
+
+export const CCTV_AI_VIDEO_DURATION: Record<string, string> = {
+  "people-incident-sos": "PT48S",
+  "people-demographics-sos": "PT43S",
+  "vehicle-overspeed-sos": "PT40S",
+  "anpr-extract-sos": "PT39S",
+  "vehicle-count-sos": "PT39S",
+  "table-cleanliness-sos": "PT41S",
+  "waiter-response-sos": "PT40S",
+};
+
 export function cctvAiCountryPath(slug: string, countrySlug: string) {
   return `/campaigns/cctv-ai/${slug}/${countrySlug}`;
 }

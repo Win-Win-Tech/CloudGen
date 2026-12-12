@@ -1,10 +1,13 @@
 import Link from "next/link";
 import {
   CCTV_AI_CAMPAIGNS,
+  CCTV_AI_VIDEO_DURATION,
   cctvAiCampaignDescription,
   cctvAiCampaignPath,
   cctvAiCampaignTitle,
   cctvAiCountryPath,
+  cctvAiPosterPath,
+  cctvAiVideoPath,
   type CctvAiCampaign,
 } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
@@ -34,9 +37,27 @@ export function CctvAiCampaignView({
       ).slice(0, 8)
     : [];
 
+  const videoPath = cctvAiVideoPath(campaign.slug);
+  const posterPath = cctvAiPosterPath(campaign.slug);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "VideoObject",
+        name: `${campaign.shortTitle} — Campaign`,
+        description: campaign.summary,
+        thumbnailUrl: absoluteUrl(posterPath),
+        contentUrl: absoluteUrl(videoPath),
+        embedUrl: pageUrl,
+        uploadDate: "2026-12-12",
+        duration: CCTV_AI_VIDEO_DURATION[campaign.slug] ?? "PT40S",
+        publisher: {
+          "@type": "Organization",
+          name: site.company,
+          logo: absoluteUrl(site.logo),
+        },
+      },
       {
         "@type": "WebPage",
         name: title,
@@ -136,24 +157,31 @@ export function CctvAiCampaignView({
               >
                 Vision AI details
               </Link>
-              <Link
-                href="/contact"
+              <a
+                href={videoPath}
+                download
                 className="btn-outline border-white/30 text-white hover:bg-white/10"
               >
-                Talk to sales
-              </Link>
+                Download MP4
+              </a>
             </div>
           </div>
 
-          <ol className="rounded-2xl border border-white/15 bg-white/5 p-5">
-            <li className="text-xs font-bold uppercase tracking-[0.14em] text-[#d4af55]">
-              Detection flow
-            </li>
-            <li className="mt-3 text-lg font-bold leading-snug">{campaign.flow}</li>
-            <li className="mt-3 text-sm leading-relaxed text-white/75">
-              {campaign.trigger}
-            </li>
-          </ol>
+          <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="metadata"
+              poster={posterPath}
+              aria-label={`${campaign.shortTitle} campaign video with voice-over`}
+            >
+              <source src={videoPath} type="video/mp4" />
+            </video>
+            <p className="bg-white/5 px-4 py-3 text-sm text-white/80">
+              {campaign.flow}
+            </p>
+          </div>
         </div>
       </section>
 
