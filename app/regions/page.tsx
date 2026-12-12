@@ -11,7 +11,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol by country — APAC, EMEA & US",
-  description: `Explore ${site.product} security operations software for ${SEO_COUNTRIES.length}+ countries and markets across India, APAC, EMEA and the US — face attendance, QR patrol, visitor passes and ANPR vehicle gates.`,
+  description: `Explore ${site.product} security operations software for ${SEO_COUNTRIES.length}+ countries and markets across India, APAC, EMEA and the US — face attendance, QR patrol, visitor passes, ANPR vehicle gates and CCTV AI surveillance SOS campaigns.`,
   alternates: { canonical: absoluteUrl("/regions") },
   keywords: [
     "SmartPatrol APAC",
@@ -36,8 +36,9 @@ export default function RegionsIndexPage() {
           </h1>
           <p className="mt-4 text-lg text-[var(--steel)]">
             Country and market landing pages for face biometric attendance, QR
-            checkpoint patrol, visitor pass management and ANPR boom-barrier
-            vehicle control — built for buyers searching in their local market.
+            checkpoint patrol, visitor pass management, ANPR boom-barrier
+            vehicle control and CCTV AI surveillance SOS campaigns — built for
+            buyers searching in their local market.
           </p>
         </div>
       </section>

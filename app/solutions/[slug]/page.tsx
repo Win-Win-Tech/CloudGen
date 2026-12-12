@@ -8,6 +8,10 @@ import {
   SeoSections,
 } from "@/components/SeoPageShell";
 import {
+  CCTV_AI_CAMPAIGNS,
+  cctvAiCampaignPath,
+} from "@/lib/cctvAiCampaigns";
+import {
   absoluteUrl,
   getProductPillar,
   PRODUCT_PILLARS,
@@ -262,6 +266,26 @@ export default async function ProductPillarPage({ params }: Props) {
               />
             </video>
           </div>
+        </section>
+      ) : null}
+
+      {pillar.slug === "vision-ai-cctv" ? (
+        <section className="shell pb-10">
+          <h2 className="display text-2xl font-extrabold">
+            CCTV AI surveillance campaigns
+          </h2>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {CCTV_AI_CAMPAIGNS.map((campaign) => (
+              <li key={campaign.slug}>
+                <Link
+                  href={cctvAiCampaignPath(campaign.slug)}
+                  className="font-semibold text-[var(--teal-deep)] hover:underline"
+                >
+                  {campaign.flow}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

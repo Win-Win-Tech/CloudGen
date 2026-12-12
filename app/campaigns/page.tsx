@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CCTV_AI_CAMPAIGNS, cctvAiCampaignPath } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Campaign Videos",
   description:
-    "Watch CloudGen SmartPatrol campaign videos — face biometric attendance, QR checkpoint patrol, visitor management, and CCTV ANPR boom barrier control.",
+    "CloudGen SmartPatrol campaigns — face biometric attendance, QR checkpoint patrol, visitor management, CCTV ANPR boom barrier control, and CCTV AI surveillance SOS campaigns for APAC, EMEA and the US.",
   alternates: {
     canonical: absoluteUrl("/campaigns"),
   },
@@ -52,7 +53,7 @@ export default function CampaignsIndexPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-base text-white/80">
             Product explainers for {site.company} — attendance, patrol, visitor
-            control, and CCTV ANPR boom barriers.
+            control, CCTV ANPR boom barriers, and CCTV AI surveillance.
           </p>
         </div>
       </section>
@@ -85,6 +86,50 @@ export default function CampaignsIndexPage() {
                 className="mt-3 text-sm font-semibold text-[var(--teal-deep)] hover:underline"
               >
                 Watch campaign
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="shell pb-14">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
+              CCTV AI Surveillance
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
+              Camera campaigns that detect an event and trigger SOS alerts, with
+              country pages across APAC, EMEA and the US.
+            </p>
+          </div>
+          <Link
+            href="/campaigns/cctv-ai"
+            className="text-sm font-semibold text-[var(--teal-deep)] hover:underline"
+          >
+            All CCTV AI campaigns
+          </Link>
+        </div>
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+          {CCTV_AI_CAMPAIGNS.map((campaign) => (
+            <li
+              key={campaign.slug}
+              className="rounded-xl border border-[var(--line)] bg-white px-4 py-4"
+            >
+              <h3 className="text-lg font-bold text-[var(--ink)]">
+                <Link
+                  href={cctvAiCampaignPath(campaign.slug)}
+                  className="hover:text-[var(--teal-deep)]"
+                >
+                  {campaign.shortTitle}
+                </Link>
+              </h3>
+              <p className="mt-1 text-sm text-[var(--steel)]">{campaign.flow}</p>
+              <Link
+                href={cctvAiCampaignPath(campaign.slug)}
+                className="mt-2 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
+              >
+                View campaign
               </Link>
             </li>
           ))}

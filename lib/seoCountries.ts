@@ -742,6 +742,15 @@ export function countryKeywords(country: SeoCountry): string[] {
     `ANPR boom barrier ${place}`,
     `vehicle entry exit software ${place}`,
     `security operations software ${place}`,
+    `CCTV AI surveillance ${place}`,
+    `CCTV SOS alerts ${place}`,
+    `CCTV people counting ${place}`,
+    `CCTV fight detection ${place}`,
+    `CCTV fall detection ${place}`,
+    `CCTV vehicle counting ${place}`,
+    `CCTV vehicle overspeed ${place}`,
+    `CCTV ANPR plate extract ${place}`,
+    `restaurant table monitoring AI ${place}`,
     `SmartPatrol ${place}`,
   ]);
   if (full !== place) {
@@ -768,7 +777,7 @@ export function countryPageTitle(country: SeoCountry) {
 
 export function countryPageDescription(country: SeoCountry) {
   const hubs = country.hubs.slice(0, 3).join(", ");
-  return `${site.product} for ${country.name}: face biometric attendance, QR checkpoint patrol, visitor passes and ANPR boom-barrier vehicle control for sites in ${hubs} and nationwide.`;
+  return `${site.product} for ${country.name}: face biometric attendance, QR checkpoint patrol, visitor passes, ANPR boom-barrier vehicle control and CCTV AI surveillance SOS campaigns for sites in ${hubs} and nationwide.`;
 }
 
 export function countrySections(country: SeoCountry) {
@@ -791,6 +800,15 @@ export function countrySections(country: SeoCountry) {
       ],
     },
     {
+      heading: `CCTV AI surveillance and SOS alerts in ${country.shortName}`,
+      body: [
+        `People shouting, fighting or falling detection with SOS alerts for ${country.name}.`,
+        `People count, gender count and age segregation with occupancy SOS alerts.`,
+        `Vehicle count, overspeed detection and ANPR plate extract with gate SOS alerts.`,
+        `Restaurant table cleanliness and waiter-response monitoring with service SOS alerts.`,
+      ],
+    },
+    {
       heading: `Why ${country.shortName} teams evaluate SmartPatrol`,
       body: [
         `Clear USD packaging with ${country.currencyHint} planning hints on Pricing, Android Guards workflows for field connectivity, and regional demos mapped to your SOPs.`,
@@ -804,7 +822,7 @@ export function countryFaqs(country: SeoCountry) {
   return [
     {
       q: `Does SmartPatrol support deployments in ${country.name}?`,
-      a: `Yes. ${site.company} deploys ${site.product} internationally, including ${country.name}. Book a demo to map geofences, checkpoints, visitor flows or ANPR lanes for your sites.`,
+      a: `Yes. ${site.company} deploys ${site.product} internationally, including ${country.name}. Book a demo to map geofences, checkpoints, visitor flows, ANPR lanes or CCTV AI surveillance for your sites.`,
     },
     {
       q: `Which modules do ${country.shortName} buyers start with?`,

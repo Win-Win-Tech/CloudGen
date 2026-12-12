@@ -8,6 +8,10 @@ import {
   SeoSections,
 } from "@/components/SeoPageShell";
 import {
+  CCTV_AI_CAMPAIGNS,
+  cctvAiCountryPath,
+} from "@/lib/cctvAiCampaigns";
+import {
   COUNTRY_SOLUTION_PHRASES,
   countryFaqs,
   countryKeywords,
@@ -155,6 +159,28 @@ export default async function CountryRegionPage({ params }: Props) {
                     Packages
                   </Link>
                 </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-12">
+          <h2 className="display text-2xl font-extrabold">
+            CCTV AI surveillance campaigns in {country.shortName}
+          </h2>
+          <ul className="mt-5 space-y-3">
+            {CCTV_AI_CAMPAIGNS.map((campaign) => (
+              <li
+                key={campaign.slug}
+                className="rounded-xl border border-[var(--line)] bg-white px-4 py-3"
+              >
+                <Link
+                  href={cctvAiCountryPath(campaign.slug, country.slug)}
+                  className="font-semibold text-[var(--teal-deep)]"
+                >
+                  {campaign.shortTitle} in {country.shortName}
+                </Link>
+                <p className="mt-1 text-sm text-[var(--steel)]">{campaign.flow}</p>
               </li>
             ))}
           </ul>
