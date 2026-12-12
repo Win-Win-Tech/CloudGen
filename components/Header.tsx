@@ -10,30 +10,30 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white/90 backdrop-blur">
-      <div className="shell flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`${site.company} home`}>
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${site.company} home`}>
           <Image
             src={site.logo}
             alt="Smart Patrol logo"
-            width={44}
-            height={44}
-            className="h-11 w-11 shrink-0 object-contain"
+            width={40}
+            height={40}
+            className="h-10 w-10 shrink-0 object-contain"
             priority
           />
           <span className="min-w-0">
-            <span className="display block text-lg font-extrabold uppercase tracking-wide text-[var(--ink)]">
+            <span className="display block whitespace-nowrap text-sm font-extrabold uppercase tracking-wide text-[var(--ink)] sm:text-base">
               {site.company}
             </span>
-            <span className="block truncate text-[11px] font-medium text-[var(--steel)]">
+            <span className="block whitespace-nowrap text-[11px] font-medium text-[var(--steel)]">
               {site.product} · {site.appName} app
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 md:flex">
+        <nav className="hidden items-center gap-3 xl:flex">
           <Link
             href="/"
-            className="text-sm font-semibold text-[var(--navy)] hover:text-[var(--teal-deep)]"
+            className="whitespace-nowrap text-[13px] font-semibold text-[var(--navy)] hover:text-[var(--teal-deep)]"
           >
             Home
           </Link>
@@ -41,19 +41,19 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-semibold text-[var(--navy)] hover:text-[var(--teal-deep)]"
+              className="whitespace-nowrap text-[13px] font-semibold text-[var(--navy)] hover:text-[var(--teal-deep)]"
             >
               {item.label}
             </Link>
           ))}
-          <Link href="/contact" className="btn-primary">
+          <Link href="/contact" className="btn-primary whitespace-nowrap">
             Get in touch
           </Link>
         </nav>
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[var(--line)] md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[var(--line)] xl:hidden"
           aria-expanded={open}
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
@@ -67,7 +67,7 @@ export function Header() {
       </div>
 
       {open ? (
-        <div className="border-t border-[var(--line)] bg-white md:hidden">
+        <div className="border-t border-[var(--line)] bg-white xl:hidden">
           <div className="shell flex flex-col gap-1 py-3">
             <Link
               href="/"
