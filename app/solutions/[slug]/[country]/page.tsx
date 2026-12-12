@@ -12,6 +12,43 @@ import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string; country: string }> };
 
+function countrySolutionName(title: string) {
+  return title
+    .replace(/\s+India\b/gi, "")
+    .replace(/\s*\|\s*Vision AI$/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function countryDisplayName(name: string) {
+  return name === "United Kingdom" || name === "United States" ? `the ${name}` : name;
+}
+
+function countryHeading(h1: string, countryName: string) {
+  const place = countryDisplayName(countryName);
+  const localized = h1.replace(/for Indian sites$/i, `for sites in ${place}`);
+  return localized.includes(countryName) ? localized : `${localized} in ${place}`;
+}
+
+function localizeCountryCopy(text: string, countryName: string, countrySlug: string) {
+  if (countrySlug === "india") return text;
+  const place = countryDisplayName(countryName);
+  return text
+    .replace(/for Indian sites/gi, `for sites in ${place}`)
+    .replace(/Built for Indian security and facility operations/gi, `Built for security and facility operations in ${place}`)
+    .replace(/built for Indian workforce and guard operations/gi, `built for workforce and guard operations in ${place}`)
+    .replace(/Indian residential and commercial gates/gi, `residential and commercial gates in ${place}`)
+    .replace(/Indian factories, campuses and societies/gi, `factories, campuses and societies in ${place}`)
+    .replace(/vision AI security cameras India/gi, `vision AI security cameras in ${place}`)
+    .replace(/ANPR software India/gi, `ANPR software for ${place}`)
+    .replace(/pan-India sites/gi, `sites across ${place}`)
+    .replace(/for Madurai and/gi, "from Madurai for")
+    .replace(/across India/gi, `across ${place}`)
+    .replace(/for India/gi, `for ${place}`)
+    .replace(/\bIndian\b/g, place)
+    .replace(/\bIndia\b/g, countryName);
+}
+
 export function generateStaticParams() {
   return PRODUCT_PILLARS.flatMap((pillar) =>
     SEO_COUNTRIES.map((country) => ({
@@ -28,17 +65,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pillar || !country) return {};
 
   const url = absoluteUrl(solutionCountryPath(pillar.slug, country.slug));
-  const title = `${pillar.title} in ${country.name}`;
-  const description = `${pillar.description} Available for sites in ${country.hubs.slice(0, 3).join(", ")} and across ${country.name}, ${regionLabel(country.region)}.`;
+  const solutionName = countrySolutionName(pillar.title);
+  const place = countryDisplayName(country.name);
+  const title = `${solutionName} in ${place}`;
+  const description = `${solutionName} for sites in ${country.hubs.slice(0, 3).join(", ")} and across ${place}, ${regionLabel(country.region)}. ${localizeCountryCopy(pillar.description, country.name, country.slug)}`;
   return {
     title,
     description,
     keywords: [
       ...pillar.keywords,
-      `${pillar.title} ${country.shortName}`,
-      `${pillar.h1} ${country.name}`,
+      `${solutionName} ${country.shortName}`,
+      `${solutionName} ${country.name}`,
+      countryHeading(pillar.h1, country.name),
       `SmartPatrol ${country.shortName}`,
-      ...country.hubs.slice(0, 3).map((hub) => `${pillar.title} ${hub}`),
+      ...country.hubs.slice(0, 3).map((hub) => `${solutionName} ${hub}`),
     ],
     alternates: { canonical: url },
     openGraph: {
@@ -68,19 +108,19 @@ export default async function SolutionCountryPage({ params }: Props) {
     "@graph": [
       {
         "@type": "WebPage",
-        name: `${pillar.title} in ${country.name}`,
-        description: pillar.description,
+        name: `${countrySolutionName(pillar.title)} in ${countryDisplayName(country.name)}`,
+        description: localizeCountryCopy(pillar.description, country.name, country.slug),
         url: pageUrl,
         about: { "@type": "Country", name: country.name },
         isPartOf: { "@type": "WebSite", name: site.company, url: site.url },
       },
       {
         "@type": "Service",
-        name: `${pillar.title} in ${country.name}`,
-        description: pillar.description,
+        name: `${countrySolutionName(pillar.title)} in ${countryDisplayName(country.name)}`,
+        description: localizeCountryCopy(pillar.description, country.name, country.slug),
         provider: { "@type": "Organization", name: site.company, url: site.url },
         areaServed: country.name,
-        serviceType: pillar.title,
+        serviceType: countrySolutionName(pillar.title),
       },
       {
         "@type": "BreadcrumbList",
@@ -95,7 +135,7 @@ export default async function SolutionCountryPage({ params }: Props) {
           {
             "@type": "ListItem",
             position: 3,
-            name: pillar.title,
+            name: countrySolutionName(pillar.title),
             item: absoluteUrl(`/solutions/${pillar.slug}`),
           },
           {
@@ -121,11 +161,12 @@ export default async function SolutionCountryPage({ params }: Props) {
             {regionLabel(country.region)} · {country.shortName}
           </p>
           <h1 className="display mt-2 text-3xl font-extrabold sm:text-4xl">
-            {pillar.h1} in {country.name}
+            {countryHeading(pillar.h1, country.name)}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[var(--steel)]">
-            {pillar.description} Scoped for {country.hubs.slice(0, 3).join(", ")}{" "}
-            and sites across {country.name}.
+            {localizeCountryCopy(pillar.description, country.name, country.slug)}{" "}
+            Scoped for {country.hubs.slice(0, 3).join(", ")} and sites across{" "}
+            {countryDisplayName(country.name)}.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/demo" className="btn-primary">
@@ -148,17 +189,21 @@ export default async function SolutionCountryPage({ params }: Props) {
               key={item}
               className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)]"
             >
-              {item}
+              {localizeCountryCopy(item, country.name, country.slug)}
             </li>
           ))}
         </ul>
         <div className="mt-6 space-y-5">
           {pillar.sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="display text-xl font-extrabold">{section.heading}</h2>
+              <h2 className="display text-xl font-extrabold">
+                {localizeCountryCopy(section.heading, country.name, country.slug)}
+              </h2>
               <div className="mt-2 space-y-2 text-sm leading-relaxed text-[var(--steel)]">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+                  <p key={paragraph.slice(0, 48)}>
+                    {localizeCountryCopy(paragraph, country.name, country.slug)}
+                  </p>
                 ))}
               </div>
             </section>
@@ -169,7 +214,7 @@ export default async function SolutionCountryPage({ params }: Props) {
       <section className="shell py-8">
         <SolutionsSummaryTable
           heading={`Solutions for ${country.shortName}`}
-          intro={`Compare SmartPatrol solutions available for sites in ${country.name}.`}
+          intro={`Compare SmartPatrol solutions available for sites in ${countryDisplayName(country.name)}.`}
           countrySlug={country.slug}
         />
       </section>
@@ -177,7 +222,7 @@ export default async function SolutionCountryPage({ params }: Props) {
       <section className="border-t border-[var(--line)] bg-[#f7fafc] py-8">
         <div className="shell">
           <h2 className="display text-xl font-extrabold">
-            {pillar.title} in nearby markets
+            {countrySolutionName(pillar.title)} in nearby markets
           </h2>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
             {SEO_COUNTRIES.map((item) => (
