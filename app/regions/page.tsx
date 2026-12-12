@@ -7,6 +7,7 @@ import {
   type SeoMacroRegion,
 } from "@/lib/seoCountries";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -28,8 +29,8 @@ const ORDER: SeoMacroRegion[] = ["apac", "emea", "us", "india"];
 
 export default function RegionsIndexPage() {
   return (
-    <div className="pb-16">
-      <section className="border-b border-[var(--line)] bg-white py-12">
+    <div className="pb-10">
+      <section className="border-b border-[var(--line)] bg-white py-8">
         <div className="shell max-w-3xl">
           <p className="eyebrow">International SEO</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -44,7 +45,14 @@ export default function RegionsIndexPage() {
         </div>
       </section>
 
-      <section className="shell space-y-12 py-12">
+      <section className="shell py-8">
+        <SolutionsSummaryTable
+          heading="Solutions across APAC, EMEA and the US"
+          intro="Open a solution, then use the country pages for local search across each region."
+        />
+      </section>
+
+      <section className="shell space-y-8 py-8">
         {ORDER.map((region) => {
           const countries = countriesByRegion(region);
           return (
@@ -75,7 +83,7 @@ export default function RegionsIndexPage() {
         })}
       </section>
 
-      <section className="shell pb-14">
+      <section className="shell pb-8">
         <CctvAiSolutionsGrid
           heading="CCTV AI surveillance solutions by market"
           intro="Each CCTV AI surveillance solution has country pages across APAC, EMEA and the US."

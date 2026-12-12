@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CampaignVideoTabs } from "@/components/CampaignVideoTabs";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -90,14 +91,14 @@ export default function VisitorManagementCampaignPage() {
   };
 
   return (
-    <div className="pb-16">
+    <div className="pb-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <section className="border-b border-[var(--line)] bg-[linear-gradient(160deg,#0b1f36_0%,#123552_48%,#0d2a40_100%)] text-white">
-        <div className="shell grid gap-8 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div className="shell grid gap-6 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
               Campaign · Animated + Voice
@@ -127,7 +128,7 @@ export default function VisitorManagementCampaignPage() {
         </div>
       </section>
 
-      <section className="shell py-14">
+      <section className="shell py-8">
         <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
           What this campaign covers
         </h2>
@@ -147,8 +148,12 @@ export default function VisitorManagementCampaignPage() {
         </ol>
       </section>
 
+      <section className="shell py-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
+      </section>
+
       <section className="border-t border-[var(--line)] bg-[#eef2f6]">
-        <div className="shell grid gap-6 py-12 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="shell grid gap-6 py-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <h2 className="display text-2xl font-extrabold">{site.company}</h2>
             <p className="mt-2 text-sm text-[var(--steel)]">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { HOME_FAQS } from "@/lib/homeSeo";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -139,6 +140,23 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section className="shell py-8 sm:py-10">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Each camera solution detects a site event and triggers an SOS alert. Open a row for the full solution."
+          scope="cctv"
+        />
+      </section>
+
+      <section className="border-y border-[var(--line)] bg-white/70 py-8 sm:py-10">
+        <div className="shell">
+          <SolutionsSummaryTable
+            heading="All SmartPatrol solutions"
+            intro="Attendance, patrol, visitors, vehicle gates, Vision AI and CCTV AI surveillance, listed for a quick comparison."
+          />
         </div>
       </section>
 

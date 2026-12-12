@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShareButtons } from "@/components/ShareButtons";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
   SeoHero,
@@ -110,15 +111,19 @@ export default async function BlogPostPage({ params }: Props) {
         description={post.description}
       />
 
-      <section className="shell max-w-3xl py-12">
+      <section className="shell max-w-3xl py-8">
         <SeoSections sections={post.sections} />
 
-        <div className="mt-10">
+        <div className="mt-8">
+          <SolutionsSummaryTable heading="Solutions summary" />
+        </div>
+
+        <div className="mt-6">
           <ShareButtons url={pageUrl} title={post.title} />
         </div>
 
         {related.length ? (
-          <aside className="mt-12 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
+          <aside className="mt-8 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
               Related products
             </p>

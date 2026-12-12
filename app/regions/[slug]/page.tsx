@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
   SeoFaq,
@@ -131,10 +132,18 @@ export default async function CountryRegionPage({ params }: Props) {
         }
       />
 
-      <section className="shell max-w-3xl py-12">
+      <section className="shell max-w-3xl py-8">
         <SeoSections sections={countrySections(country)} />
 
-        <div className="mt-12">
+        <div className="mt-8">
+          <SolutionsSummaryTable
+            heading={`Solutions for ${country.shortName}`}
+            intro={`SmartPatrol solutions for sites in ${country.name}, with country pages for local search.`}
+            countrySlug={country.slug}
+          />
+        </div>
+
+        <div className="mt-8">
           <h2 className="display text-2xl font-extrabold">
             Solutions for {country.shortName}
           </h2>
@@ -145,7 +154,7 @@ export default async function CountryRegionPage({ params }: Props) {
                 className="rounded-xl border border-[var(--line)] bg-white px-4 py-3"
               >
                 <Link
-                  href={`/solutions/${sol.pillarSlug}`}
+                  href={`/solutions/${sol.pillarSlug}/${country.slug}`}
                   className="font-semibold text-[var(--teal-deep)]"
                 >
                   {sol.phrase} in {country.shortName}
@@ -164,7 +173,16 @@ export default async function CountryRegionPage({ params }: Props) {
           </ul>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-8">
+          <SolutionsSummaryTable
+            heading={`CCTV AI surveillance solutions in ${country.shortName}`}
+            intro={`Camera solutions for ${country.name}. Each one triggers SOS alerts.`}
+            scope="cctv"
+            countrySlug={country.slug}
+          />
+        </div>
+
+        <div className="mt-8">
           <h2 className="display text-2xl font-extrabold">
             CCTV AI surveillance campaigns in {country.shortName}
           </h2>
@@ -189,7 +207,7 @@ export default async function CountryRegionPage({ params }: Props) {
         <SeoFaq faqs={countryFaqs(country)} />
 
         {siblings.length ? (
-          <aside className="mt-12 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
+          <aside className="mt-8 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
               More {regionLabel(country.region)} markets
             </p>

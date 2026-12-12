@@ -171,8 +171,8 @@ const sections: {
 
 export default function PrivacyPage() {
   return (
-    <div className="pb-16">
-      <section className="border-b border-[var(--line)] bg-white py-12">
+    <div className="pb-10">
+      <section className="border-b border-[var(--line)] bg-white py-8">
         <div className="shell max-w-3xl">
           <p className="eyebrow">Legal</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section className="shell max-w-3xl py-12">
+      <section className="shell max-w-3xl py-8">
         <nav className="mb-10 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
             On this page
@@ -220,7 +220,7 @@ export default function PrivacyPage() {
           </ol>
         </nav>
 
-        <div className="space-y-10">
+        <div className="space-y-6">
           {sections.map((section, index) => (
             <article key={section.id} id={section.id}>
               <h2 className="display text-2xl font-extrabold">

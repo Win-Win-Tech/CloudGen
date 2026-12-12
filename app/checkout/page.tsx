@@ -55,7 +55,7 @@ export default async function CheckoutPage({
   );
 
   return (
-    <div className="shell py-12 pb-16">
+    <div className="shell py-8 pb-10">
       <CheckoutClient
         mode={packageId ? "package" : "plan"}
         initialPlan={plan}

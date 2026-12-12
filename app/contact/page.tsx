@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
+import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { OpenTawkButton } from "@/components/OpenTawkButton";
 import { SocialLinks } from "@/components/SocialLinks";
 import { site } from "@/lib/site";
@@ -24,7 +25,8 @@ export default async function ContactPage({
   const interest = params.interest || "General enquiry";
 
   return (
-    <div className="shell grid gap-10 py-12 lg:grid-cols-[1fr_1fr]">
+    <div className="pb-10">
+    <div className="shell grid gap-8 py-8 lg:grid-cols-[1fr_1fr]">
       <div>
         <p className="eyebrow">Contact</p>
         <h1 className="display mt-2 text-4xl font-extrabold">
@@ -100,6 +102,10 @@ export default async function ContactPage({
       </div>
 
       <LeadForm kind="contact" defaultInterest={interest} />
+    </div>
+    <section className="shell py-8">
+      <SolutionsSummaryTable heading="Solutions summary" />
+    </section>
     </div>
   );
 }

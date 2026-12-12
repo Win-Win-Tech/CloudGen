@@ -75,6 +75,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
+  const solutionCountries = PRODUCT_PILLARS.flatMap((pillar) =>
+    SEO_COUNTRIES.map((country) => ({
+      url: absoluteUrl(`/solutions/${pillar.slug}/${country.slug}`),
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  );
+
   const cctvAiCampaigns = CCTV_AI_CAMPAIGNS.map((campaign) => ({
     url: absoluteUrl(cctvAiCampaignPath(campaign.slug)),
     lastModified: now,
@@ -130,6 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...core,
     ...pillars,
+    ...solutionCountries,
     ...cctvAiCampaigns,
     ...cctvAiCountries,
     ...regions,

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function DemoTestPage() {
   return (
-    <div className="shell grid gap-10 py-12 lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="shell grid gap-8 py-8 lg:grid-cols-[1.05fr_0.95fr]">
       <div>
         <p className="eyebrow">Free testing · {DEMO_DURATION_DAYS} days</p>
         <h1 className="display mt-2 text-4xl font-extrabold">
