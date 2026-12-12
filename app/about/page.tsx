@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { site } from "@/lib/site";
 import { SOLUTIONS, type Solution } from "@/lib/solutions";
 
@@ -18,7 +19,7 @@ const CATEGORY_LABELS: Record<Solution["category"], string> = {
   workforce: "Smart Patrol Attendance",
   security: "Smart Patrol Checkpoint · Visitor · Vehicle",
   operations: "Smart Patrol Industry Suite & Ticketing",
-  cctv: "Smart Patrol Vision AI",
+  cctv: "Smart Patrol Vision AI & CCTV AI surveillance",
   custom: "Smart Patrol Custom Build",
 };
 
@@ -46,8 +47,9 @@ export default function AboutPage() {
             We build AI-powered workforce and security products — starting with
             the Guards / {site.product} mobile platform for QR checkpoint
             scanning, guard tour patrolling, and geofence face biometric
-            attendance — plus the full catalog of fifteen CloudGen solutions for
-            organizations across Madurai and India.
+            attendance — plus the full catalog of {SOLUTIONS.length} CloudGen
+            solutions, including CCTV AI surveillance, for organizations across
+            Madurai and India.
           </p>
         </div>
 
@@ -61,7 +63,7 @@ export default function AboutPage() {
             [
               "Catalog",
               `${SOLUTIONS.length} solutions`,
-              "Modular USD packages plus Vision AI, Industry Suite and Custom Build quotes.",
+              "Modular packages plus Vision AI, CCTV AI surveillance, Industry Suite and Custom Build quotes.",
             ],
             [
               "Support",
@@ -87,8 +89,8 @@ export default function AboutPage() {
             What CloudGen delivers
           </h2>
           <p className="mt-2 max-w-2xl text-[var(--steel)]">
-            Every CloudGen offering maps to one of the fifteen SmartPatrol
-            solutions — available as modular USD packages or custom quotes.
+            Every CloudGen offering maps to one of the {SOLUTIONS.length}{" "}
+            SmartPatrol solutions — available as modular packages or custom quotes.
           </p>
 
           <div className="mt-10 space-y-10">
@@ -106,11 +108,28 @@ export default function AboutPage() {
                           {solution.platform}
                         </p>
                         <h4 className="mt-2 font-bold text-[var(--ink)]">
-                          {solution.name}
+                          {solution.href ? (
+                            <Link
+                              href={solution.href}
+                              className="hover:text-[var(--teal-deep)]"
+                            >
+                              {solution.name}
+                            </Link>
+                          ) : (
+                            solution.name
+                          )}
                         </h4>
                         <p className="mt-2 text-sm text-[var(--steel)]">
                           {solution.summary}
                         </p>
+                        {solution.href ? (
+                          <Link
+                            href={solution.href}
+                            className="mt-3 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
+                          >
+                            View solution →
+                          </Link>
+                        ) : null}
                       </article>
                     ))}
                   </div>
@@ -128,6 +147,10 @@ export default function AboutPage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      <section className="shell py-12">
+        <CctvAiSolutionsGrid heading="CCTV AI surveillance solutions" />
       </section>
 
       <section className="shell py-12">

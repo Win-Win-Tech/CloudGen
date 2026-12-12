@@ -71,7 +71,8 @@ export default async function BlogIndexPage() {
           <h2 className="display text-xl font-extrabold">Product landing pages</h2>
           <p className="mt-2 text-sm text-[var(--steel)]">
             Prefer a direct product overview? Jump to SEO landing pages for Face
-            Attendance, QR Guard Tour, Visitor, Vehicle and Vision AI.
+            Attendance, QR Guard Tour, Visitor, Vehicle, Vision AI and CCTV AI
+            surveillance.
           </p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
             <Link href="/solutions/face-biometric-attendance" className="text-[var(--teal-deep)]">
@@ -88,6 +89,27 @@ export default async function BlogIndexPage() {
             </Link>
             <Link href="/solutions/vision-ai-cctv" className="text-[var(--teal-deep)]">
               Vision AI
+            </Link>
+            <Link href="/campaigns/cctv-ai/people-incident-sos" className="text-[var(--teal-deep)]">
+              People incident SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/people-demographics-sos" className="text-[var(--teal-deep)]">
+              People count SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/vehicle-overspeed-sos" className="text-[var(--teal-deep)]">
+              Vehicle overspeed SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/anpr-extract-sos" className="text-[var(--teal-deep)]">
+              ANPR extract SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/vehicle-count-sos" className="text-[var(--teal-deep)]">
+              Vehicle count SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/table-cleanliness-sos" className="text-[var(--teal-deep)]">
+              Table cleanliness SOS
+            </Link>
+            <Link href="/campaigns/cctv-ai/waiter-response-sos" className="text-[var(--teal-deep)]">
+              Waiter response SOS
             </Link>
           </div>
         </div>

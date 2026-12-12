@@ -6,7 +6,7 @@ export const HOME_FAQS = [
   {
     question: "What is SmartPatrol?",
     answer:
-      "SmartPatrol by CloudGen Technologies is security operations software for India and beyond. It combines face biometric attendance, QR checkpoint guard tour patrols, visitor management, vehicle ANPR with boom-barrier control and blacklist/whitelist SOS, and ticket tracking — with the Guards mobile app for field teams.",
+      "SmartPatrol by CloudGen Technologies is security operations software for India and beyond. It combines face biometric attendance, QR checkpoint guard tour patrols, visitor management, vehicle ANPR with boom-barrier control and blacklist/whitelist SOS, CCTV AI surveillance that triggers SOS alerts, and ticket tracking — with the Guards mobile app for field teams.",
   },
   {
     question: "What is a guard tour system?",
@@ -22,6 +22,11 @@ export const HOME_FAQS = [
     question: "How much does SmartPatrol cost?",
     answer:
       "Published Smart Patrol packages start from ₹2,500 per month for Attendance or Checkpoint modules (upto 25). QR Visitor Pass (Mobile App) is ₹3,000 per site upto 25 users; ANPR Vehicle (CCTV/Mobile App) is ₹3,000 per site per CCTV camera. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
+  },
+  {
+    question: "Which CCTV AI surveillance solutions does SmartPatrol offer?",
+    answer:
+      "SmartPatrol CCTV AI surveillance covers people shouting, fighting or falling; people count, gender count and age segregation; vehicle count and overspeed; vehicle number plate extract; vehicle count; restaurant table not clean; and a guest waiting while the waiter has not arrived. Each solution triggers SOS alerts.",
   },
   {
     question: "Who is SmartPatrol for?",
@@ -85,6 +90,48 @@ export function homeServiceListJsonLd() {
         position: 5,
         name: "CCTV Vision AI",
         url: absoluteUrl("/solutions/vision-ai-cctv"),
+      },
+      {
+        "@type": "ListItem",
+        position: 6,
+        name: "CCTV AI people incident SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/people-incident-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 7,
+        name: "CCTV AI people count and demographics SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/people-demographics-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 8,
+        name: "CCTV AI vehicle overspeed SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/vehicle-overspeed-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 9,
+        name: "CCTV AI ANPR plate extract SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/anpr-extract-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 10,
+        name: "CCTV AI vehicle count SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/vehicle-count-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 11,
+        name: "CCTV AI table cleanliness SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/table-cleanliness-sos"),
+      },
+      {
+        "@type": "ListItem",
+        position: 12,
+        name: "CCTV AI waiter response SOS",
+        url: absoluteUrl("/campaigns/cctv-ai/waiter-response-sos"),
       },
     ],
   };

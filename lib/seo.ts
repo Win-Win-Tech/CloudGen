@@ -300,6 +300,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
       "CCTV people counting for footfall",
       "ANPR software India — plate reads at entry",
       "ID card OCR for faster gate documents",
+      "CCTV AI surveillance SOS for people, vehicles and hospitality floors",
     ],
     sections: [
       {
