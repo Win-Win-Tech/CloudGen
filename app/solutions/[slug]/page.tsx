@@ -188,7 +188,7 @@ export default async function ProductPillarPage({ params }: Props) {
               playsInline
               preload="metadata"
               poster="/campaigns/face-biometric-attendance-campaign-poster.jpg"
-              aria-label="Face biometric attendance campaign video with presenter voice-over"
+              aria-label="Face biometric attendance campaign video with voice-over"
             >
               <source
                 src="/campaigns/face-biometric-attendance-campaign.mp4"
