@@ -472,8 +472,7 @@ async function intake(payload) {
   };
 }
 
-async function notifySales(lead, repeat) {
-  const to = process.env.LEAD_INBOX || "sales@cloudgentechnologies.com";
+function salesAlertContent(lead, repeat) {
   const subject = `SmartPatrol — free demo & clear pricing for ${lead.organization || lead.full_name || "your team"}`;
   const rows = [
     ["Score", `${lead.score} (${lead.band})`],
@@ -492,7 +491,6 @@ async function notifySales(lead, repeat) {
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
-    signatureHtml() ? "" : "",
     "Regards,",
     "CloudGen lead desk",
   ].join("\n");
@@ -502,7 +500,66 @@ async function notifySales(lead, repeat) {
         `<tr><td style="padding:4px 12px 4px 0;color:#5c6b7a">${escapeHtml(label)}</td><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`,
     )
     .join("")}</table></div>`;
-  return deliver({ to, subject, text, html, kind: "sales-alert" });
+  return { subject, text, html };
+}
+
+async function notifySales(lead, repeat) {
+  const to = process.env.LEAD_INBOX || "sales@cloudgentechnologies.com";
+  const content = salesAlertContent(lead, repeat);
+  return deliver({ to, ...content, kind: "sales-alert" });
+}
+
+async function retryFailedSalesAlerts() {
+  const client = await db();
+  if (!client || !mailReady()) return { retried: 0 };
+  const failed = await client.query(
+    `SELECT id, subject, created_at FROM cg_sends
+     WHERE kind = 'sales-alert' AND status = 'failed'
+       AND created_at > NOW() - INTERVAL '2 days'
+     ORDER BY created_at ASC
+     LIMIT 10`,
+  );
+  let retried = 0;
+  for (const row of failed.rows) {
+    const already = await client.query(
+      `SELECT id FROM cg_sends
+       WHERE kind = 'sales-alert' AND status = 'sent' AND subject = $1 AND created_at >= $2
+       LIMIT 1`,
+      [row.subject, row.created_at],
+    );
+    if (already.rowCount) {
+      await client.query(`UPDATE cg_sends SET status = 'sent', error = NULL WHERE id = $1`, [row.id]);
+      continue;
+    }
+    const leadResult = await client.query(
+      `SELECT * FROM cg_leads
+       WHERE created_at <= $1::timestamptz + INTERVAL '5 seconds'
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [row.created_at],
+    );
+    const lead = leadResult.rows[0];
+    if (!lead) continue;
+    const content = salesAlertContent(lead, false);
+    const to = process.env.LEAD_INBOX || "sales@cloudgentechnologies.com";
+    try {
+      await transporter().sendMail({
+        from: process.env.MAIL_FROM || `CloudGen Technologies <${process.env.SMTP_USER}>`,
+        to,
+        cc: ccList(to),
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
+      });
+      await client.query(`UPDATE cg_sends SET status = 'sent', error = NULL WHERE id = $1`, [row.id]);
+      retried += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "send failed";
+      await client.query(`UPDATE cg_sends SET error = $2 WHERE id = $1`, [row.id, message]);
+      if (/ratelimit|rate limit|451/i.test(message)) break;
+    }
+  }
+  return { retried };
 }
 
 async function upsertProspect(input) {
@@ -794,6 +851,7 @@ async function cancelFollowups(email, status) {
 }
 
 async function runFollowups() {
+  await retryFailedSalesAlerts();
   const replies = await markReplies();
   const due = await dueFollowups();
   const results = [];
@@ -1003,4 +1061,7 @@ const server = createServer(async (req, res) => {
 await migrate();
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`cloudgen-leads listening on ${PORT}`);
+  retryFailedSalesAlerts().catch((error) => {
+    console.error("[leads] sales alert retry failed", error);
+  });
 });
