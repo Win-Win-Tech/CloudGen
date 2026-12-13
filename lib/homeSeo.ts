@@ -21,7 +21,7 @@ export const HOME_FAQS = [
   {
     question: "How much does SmartPatrol cost?",
     answer:
-      "Published Smart Patrol packages start from ₹2,500 per month for Attendance or Checkpoint modules (upto 25). QR Visitor Pass (Mobile App) is ₹3,000 per site upto 25 users; ANPR Vehicle (CCTV/Mobile App) is ₹3,000 per site per CCTV camera. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
+      "Published Smart Patrol packages start from ₹1,500 per month for Attendance (upto 25 users). Checkpoint is ₹1,810 per month for up to 25 codes. QR Visitor Pass (Mobile App) is ₹2,420 per site upto 25 users; ANPR Vehicle (CCTV/Mobile App) is ₹2,730 per site per CCTV camera. Annual billing is priced at 10× monthly (about two months free). Vision AI and custom builds are quote-only. See Pricing for the full list.",
   },
   {
     question: "Which CCTV AI surveillance solutions does SmartPatrol offer?",
