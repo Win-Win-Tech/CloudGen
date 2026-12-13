@@ -375,6 +375,35 @@ async function sendSimpleWithResend(mail: SimpleMail) {
   return true;
 }
 
+let cachedSmtp: {
+  key: string;
+  transporter: ReturnType<typeof nodemailer.createTransport>;
+} | null = null;
+
+function smtpTransport(
+  host: string,
+  user: string,
+  pass: string,
+  port: number,
+  secure: boolean,
+) {
+  const key = `${host}:${port}:${user}`;
+  if (cachedSmtp?.key === key) return cachedSmtp.transporter;
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+    pool: true,
+    maxConnections: 1,
+    connectionTimeout: 12_000,
+    greetingTimeout: 12_000,
+    socketTimeout: 20_000,
+  });
+  cachedSmtp = { key, transporter };
+  return transporter;
+}
+
 async function sendSimpleWithSmtp(mail: SimpleMail) {
   const host = process.env.SMTP_HOST?.trim();
   const user = smtpAuthUser();
@@ -392,15 +421,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
 
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: { user, pass },
-    connectionTimeout: 12_000,
-    greetingTimeout: 12_000,
-    socketTimeout: 20_000,
-  });
+  const transporter = smtpTransport(host, user, pass, port, secure);
 
   const payload = {
     from: outboundFromAddress(),
@@ -412,7 +433,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     html: mail.html,
   };
   let lastError: unknown;
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       await transporter.sendMail(payload);
       return true;
@@ -420,8 +441,8 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
       lastError = err;
       const message = err instanceof Error ? err.message : String(err);
       const limited = /ratelimit|rate limit|451|421|too many/i.test(message);
-      if (!limited || attempt === 4) throw err;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 8000));
+      if (!limited || attempt === 2) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 2500));
     }
   }
   throw lastError instanceof Error ? lastError : new Error("SMTP send failed");
