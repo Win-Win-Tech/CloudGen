@@ -242,9 +242,15 @@ export type MailboxTodayDebug = {
   boxes: Array<{ box: string; blocks: number; outreach: number; today: number }>;
   sampleDates: string[];
   sampleSubjects: string[];
+  samples?: Array<Record<string, string | number | boolean>>;
 };
 
-const todayDebug: MailboxTodayDebug = { boxes: [], sampleDates: [], sampleSubjects: [] };
+const todayDebug: MailboxTodayDebug = {
+  boxes: [],
+  sampleDates: [],
+  sampleSubjects: [],
+  samples: [],
+};
 
 function collectTodayOutreach(
   today: Set<string>,
@@ -339,11 +345,28 @@ async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
     todayDebug.boxes = [];
     todayDebug.sampleDates = [];
     todayDebug.sampleSubjects = [];
+    todayDebug.samples = [];
     for (const box of boxes) {
       try {
         const payload = await fetchMailboxText(client, box);
         collectFromMailbox(sent, payload);
         collectTodayOutreach(today, payload, todayKey, box);
+        if ((todayDebug.samples?.length || 0) < 6) {
+          const subjects = [...payload.matchAll(/^Subject:\s*(.+)$/gim)]
+            .slice(-3)
+            .map((match) => match[1].trim().slice(0, 90));
+          todayDebug.samples?.push({
+            box,
+            length: payload.length,
+            smartPatrol: /smartpatrol/i.test(payload),
+            freeDemo: /free demo/i.test(payload),
+            unsubscribe: /unsubscribe/i.test(payload),
+            ledger: payload.includes(LEDGER_MARK),
+            base64: /base64/i.test(payload),
+            quotedPrintable: /quoted-printable/i.test(payload),
+            subjects: subjects.join(" || "),
+          });
+        }
         readAny = true;
       } catch {
         // Folder may not exist on this mailbox.
