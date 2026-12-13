@@ -4,6 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { sql } from "@/lib/db";
 import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import {
@@ -258,7 +259,7 @@ export function buildOutreachEmail(opts: {
     opts.prospect.organization ||
     COMPANY_TYPE_LABELS[opts.segment.companyType];
   const unsub = outreachUnsubscribeUrl(opts.prospect.email);
-  const subject = `${site.product} — free demo & clear pricing for ${org}`;
+  const subject = smartPatrolPricingSubject(org);
 
   const text = [
     greeting,
@@ -301,7 +302,7 @@ export function buildOutreachEmail(opts: {
 }
 
 export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
-  const subject = `[Outreach agent] Today's segment · ${segment.label}`;
+  const subject = smartPatrolPricingSubject(segment.label);
   const text = [
     "SMART PATROL — daily outreach agent",
     `Segment: ${segment.label}`,

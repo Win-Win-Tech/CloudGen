@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
 
@@ -118,18 +119,8 @@ export function mailConfigStatus() {
   };
 }
 
-function subjectFor(kind: string, fullName?: string) {
-  const who = fullName?.trim() || site.product;
-  switch (kind) {
-    case "contact":
-      return `New contact message — ${who}`;
-    case "demo-test":
-      return `New demo test request — ${who}`;
-    case "register":
-      return `New registration — ${who}`;
-    default:
-      return `New demo request — ${who}`;
-  }
+function subjectFor(_kind: string, fullName?: string) {
+  return smartPatrolPricingSubject(fullName?.trim() || "your team");
 }
 
 function textBody(payload: LeadMailPayload) {

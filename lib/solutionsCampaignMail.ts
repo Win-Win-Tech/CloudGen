@@ -1,3 +1,4 @@
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
@@ -52,7 +53,9 @@ export function formatSolutionsCampaignDigest(
   pack: SolutionsCampaignPack,
   channels: ChannelStatus,
 ) {
-  const subject = `[Solutions campaign daily] ${pack.dateKey} · ${pack.solution.label} · ${pack.region.country.shortName}`;
+  const subject = smartPatrolPricingSubject(
+    `${pack.solution.label} ${pack.region.country.shortName}`,
+  );
   const contact = solutionsCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
   const ytStatus = youtubeStatusLine(channels.youtube);

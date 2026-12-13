@@ -3,6 +3,7 @@
  */
 
 import { sql } from "@/lib/db";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import type { OutreachProspect } from "@/lib/outreachAgent";
 import { outreachUnsubscribeUrl } from "@/lib/outreachUnsub";
 import {
@@ -70,7 +71,7 @@ export function buildOutreachFollowupEmail(opts: {
   const unsub = outreachUnsubscribeUrl(opts.prospect.email);
 
   if (opts.stepKey === "day3_checkin") {
-    const subject = `${site.product} follow-up — quick check-in for ${org}`;
+    const subject = smartPatrolPricingSubject(org);
     const text = [
       greeting,
       "",
@@ -99,7 +100,7 @@ export function buildOutreachFollowupEmail(opts: {
     return { subject, text, html };
   }
 
-  const subject = `${site.product} — pricing & demo reminder for ${org}`;
+  const subject = smartPatrolPricingSubject(org);
   const text = [
     greeting,
     "",

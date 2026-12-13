@@ -3,6 +3,7 @@
  */
 
 import { sql } from "@/lib/db";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 
 export type CrmEmailRow = {
   source: "outreach" | "lead-nurture";
@@ -95,7 +96,7 @@ export async function listCrmEmails(opts?: {
       email: r.email,
       fullName: r.full_name,
       organization: r.organization,
-      subject: `Lead nurture · ${r.step_key}`,
+      subject: smartPatrolPricingSubject(r.organization || r.full_name),
       status: r.status,
       stepKey: r.step_key,
       segmentKey: null,
