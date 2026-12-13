@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
+import { loadOutreachSentLedger, outreachTodayDebug } from "@/lib/outreachSentLedger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,19 @@ export async function GET(req: Request) {
   }
 
   try {
+    const inspect = new URL(req.url).searchParams.get("inspect") === "1";
+    if (inspect) {
+      const history = await loadOutreachSentLedger();
+      return NextResponse.json({
+        ok: true,
+        mailboxRead: history.mailboxRead,
+        todayCountKnown: history.todayCountKnown,
+        alreadyToday: history.today.size,
+        sentKnown: history.sent.size,
+        error: history.error || null,
+        todayDebug: outreachTodayDebug(),
+      });
+    }
     const result = await runOutreachDailyAgent();
     return NextResponse.json({
       ok:
