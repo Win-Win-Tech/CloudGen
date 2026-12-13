@@ -20,6 +20,8 @@ import {
   silentSpamResponse,
 } from "@/lib/spamGuard";
 import { forwardLeadToN8n } from "@/lib/n8nLead";
+import { parsePreferredDemoAt, formatIst } from "@/lib/whatsappBusiness";
+import { scheduleDemoBookingReminders } from "@/lib/whatsappDemoReminders";
 
 const schema = z.object({
   fullName: z.string().min(2).max(120),
@@ -32,6 +34,7 @@ const schema = z.object({
   companyUrl: z.string().optional(),
   formStartedAt: z.union([z.number(), z.string()]).optional(),
   kind: z.enum(["demo", "demo-test", "register", "contact"]).default("demo"),
+  preferredDemoAt: z.string().max(40).optional(),
 });
 
 export async function POST(request: Request) {
@@ -67,10 +70,18 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
     const storedKind =
       body.kind === "register" || body.kind === "contact" ? "demo" : body.kind;
+    const preferredAt =
+      body.kind === "demo" ? parsePreferredDemoAt(body.preferredDemoAt) : null;
+    const storedMessage = [
+      body.message?.trim() || "",
+      preferredAt ? `Preferred demo time: ${formatIst(preferredAt)} IST` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     await sql(
-      `INSERT INTO demo_requests (id, full_name, email, phone, organization, interest, message, kind)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      `INSERT INTO demo_requests (id, full_name, email, phone, organization, interest, message, kind, preferred_demo_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         id,
         body.fullName,
@@ -78,8 +89,9 @@ export async function POST(request: Request) {
         body.phone || null,
         body.organization,
         body.interest,
-        body.message || null,
+        storedMessage || null,
         storedKind,
+        preferredAt ? preferredAt.toISOString() : null,
       ],
     );
 
@@ -127,8 +139,23 @@ export async function POST(request: Request) {
         phone: body.phone,
         organization: body.organization,
         interest: body.interest,
-        message: body.message,
+        message: storedMessage || body.message,
       });
+
+      if (body.kind === "demo") {
+        try {
+          await scheduleDemoBookingReminders({
+            requestId: id,
+            fullName: body.fullName,
+            phone: body.phone,
+            organization: body.organization,
+            interest: body.interest,
+            preferredAt,
+          });
+        } catch (reminderError) {
+          console.error("[whatsapp-demo-reminder]", reminderError);
+        }
+      }
 
       return NextResponse.json({
         ok: true,

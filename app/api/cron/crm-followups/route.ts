@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { crmSnapshot, processDueFollowups } from "@/lib/crm";
+import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
@@ -30,6 +31,13 @@ export async function GET(req: Request) {
   }
 
   const run = await processDueFollowups(50);
+  const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
+    processed: 0,
+    sent: 0,
+    held: 0,
+    failed: 0,
+    error: err instanceof Error ? err.message : "WhatsApp demo reminders failed",
+  }));
   const snapshot = await crmSnapshot();
 
   let summaryMail: { sent: boolean; provider: string } = {
@@ -81,5 +89,6 @@ export async function GET(req: Request) {
     run,
     snapshot,
     summaryMail,
+    whatsappReminders,
   });
 }
