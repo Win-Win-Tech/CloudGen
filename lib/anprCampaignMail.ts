@@ -4,7 +4,7 @@ import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
 import type { XPostResult } from "@/lib/xVideoPost";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 function escapeHtml(value: string) {
@@ -157,10 +157,10 @@ export async function sendAnprCampaignDigest(
   channels: ChannelStatus,
 ) {
   const { subject, text, html } = formatAnprCampaignDigest(pack, channels);
-  const to =
+  const to = dailyDigestRecipients(
     process.env.ANPR_CAMPAIGN_TO?.trim() ||
-    process.env.SOCIAL_DIGEST_TO?.trim() ||
-    process.env.SEO_DIGEST_TO?.trim() ||
-    site.email;
+      process.env.SOCIAL_DIGEST_TO?.trim() ||
+      process.env.SEO_DIGEST_TO,
+  );
   return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }

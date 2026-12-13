@@ -4,7 +4,7 @@ import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { ensureTodaysDailyBlog } from "@/lib/dailyBlog";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
-import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
@@ -131,7 +131,7 @@ export async function GET(req: Request) {
       site.url,
     ];
     crmSummaryMail = await sendSimpleEmail({
-      to: process.env.CRM_DIGEST_TO?.trim() || site.email,
+      to: dailyDigestRecipients(process.env.CRM_DIGEST_TO),
       cc: dailyEmailCc(),
       subject: smartPatrolPricingSubject("CRM follow-ups"),
       text: lines.join("\n"),

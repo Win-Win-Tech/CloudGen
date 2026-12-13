@@ -1,5 +1,5 @@
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import { getSocialLinks, shareUrls } from "@/lib/social";
 import type { DailySocialPack } from "@/lib/socialPosts";
@@ -94,9 +94,8 @@ export function formatSocialDigest(pack: DailySocialPack) {
 
 export async function sendSocialDailyDigest(pack: DailySocialPack) {
   const { subject, text, html } = formatSocialDigest(pack);
-  const to =
-    process.env.SOCIAL_DIGEST_TO?.trim() ||
-    process.env.SEO_DIGEST_TO?.trim() ||
-    site.email;
+  const to = dailyDigestRecipients(
+    process.env.SOCIAL_DIGEST_TO?.trim() || process.env.SEO_DIGEST_TO,
+  );
   return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }

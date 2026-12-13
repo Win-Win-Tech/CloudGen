@@ -10,7 +10,7 @@ import {
 } from "@/lib/outreachProductPack";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 
 function escapeHtml(value: string) {
   return value
@@ -306,12 +306,11 @@ export async function sendDailyEmailReport(opts?: {
   copiedTo?: string[];
 }) {
   const report = await buildDailyEmailReport(opts);
-  const to =
-    process.env.OUTREACH_DIGEST_TO?.trim() ||
-    process.env.CRM_DIGEST_TO?.trim() ||
-    site.email;
+  const to = dailyDigestRecipients(
+    process.env.OUTREACH_DIGEST_TO?.trim() || process.env.CRM_DIGEST_TO,
+  );
   const mail = await sendSimpleEmail({
-    to: [to, site.email].join(", "),
+    to,
     cc: dailyEmailCc(),
     subject: report.subject,
     text: report.text,
