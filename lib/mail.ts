@@ -335,7 +335,8 @@ function resolveBcc(mail: SimpleMail, to: string[]) {
   const toSet = new Set(to.map((a) => a.toLowerCase()));
   const sales = site.email.trim().toLowerCase();
   const requested = filterOutboundRecipients(mail.bcc);
-  const dailyCopy = mail.cc ? [sales] : [];
+  const ccAlreadyCopiesSales = filterOutboundRecipients(mail.cc).includes(sales);
+  const dailyCopy = mail.cc && !ccAlreadyCopiesSales ? [sales] : [];
   return [...new Set([...requested, ...dailyCopy])].filter((addr) => !toSet.has(addr));
 }
 
