@@ -536,6 +536,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
           fullName: prospect.full_name,
         });
           results.push({ email: prospect.email, status: "failed", error });
+          if (/ratelimit|rate limit|451/i.test(error)) break;
         }
       }
       await new Promise((resolve) => setTimeout(resolve, 150));
