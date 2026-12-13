@@ -13,6 +13,9 @@ import { site } from "@/lib/site";
 
 const LEDGER_MARK = "OUTREACH_SENT_LEDGER";
 
+const DIGEST_SUBJECT =
+  /daily report|outreach ledger|SEO daily|social daily|CRM follow-ups|campaign|ANPR campaign/i;
+
 /** Addresses confirmed as already emailed by the daily outreach agent. */
 export const OUTREACH_ALREADY_SENT = [
   "bdindia.in.apac@sodexo.com",
@@ -169,11 +172,41 @@ async function fetchMailboxText(client: ImapClient, mailbox: string) {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .slice(-60);
+    .slice(-220);
   if (!ids.length) return "";
   return client.command(
-    `FETCH ${ids.join(",")} (BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT)] BODY.PEEK[TEXT]<0.3000>)`,
+    `FETCH ${ids.join(",")} (BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)] BODY.PEEK[TEXT]<0.3000>)`,
   );
+}
+
+function istDateKey(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+}
+
+function unfoldHeader(header: string) {
+  return header.replace(/\r?\n[ \t]+/g, " ");
+}
+
+function collectTodayOutreach(today: Set<string>, payload: string, todayKey: string) {
+  const headerBlocks = payload.split(/BODY\[HEADER\.FIELDS/i).slice(1);
+  for (const block of headerBlocks) {
+    const header = unfoldHeader(block.slice(0, 2_500));
+    const subject = header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "";
+    if (!/free demo & clear pricing for/i.test(subject)) continue;
+    if (DIGEST_SUBJECT.test(subject)) continue;
+    const dateRaw = header.match(/^Date:\s*(.+)$/im)?.[1]?.trim() || "";
+    const parsed = dateRaw ? new Date(dateRaw) : null;
+    if (!parsed || Number.isNaN(parsed.getTime())) continue;
+    if (istDateKey(parsed) !== todayKey) continue;
+    const toLine = header.match(/^To:\s*(.+)$/im)?.[1] || "";
+    for (const email of extractEmails(toLine)) {
+      const addr = normalizeOutreachEmail(email);
+      if (!addr.includes("@") || ownAddress(addr)) continue;
+      today.add(addr);
+    }
+  }
 }
 
 function collectFromMailbox(sent: Set<string>, payload: string) {
@@ -200,7 +233,7 @@ function collectFromMailbox(sent: Set<string>, payload: string) {
   }
 }
 
-async function readMailboxHistory(sent: Set<string>) {
+async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
   const { user, pass } = smtpLogin();
   let client: ImapClient | undefined;
   try {
@@ -210,10 +243,12 @@ async function readMailboxHistory(sent: Set<string>) {
     await client.command(`LOGIN ${quoteImap(user)} ${quoteImap(pass)}`);
     const boxes = ["INBOX", "INBOX.Sent", "Sent", "INBOX.Sent Messages"];
     let readAny = false;
+    const todayKey = istDateKey(new Date());
     for (const box of boxes) {
       try {
         const payload = await fetchMailboxText(client, box);
         collectFromMailbox(sent, payload);
+        collectTodayOutreach(today, payload, todayKey);
         readAny = true;
       } catch {
         // Folder may not exist on this mailbox.
@@ -224,18 +259,29 @@ async function readMailboxHistory(sent: Set<string>) {
     if (!readAny) {
       return {
         sent,
+        today,
         mailboxRead: false,
         mailboxRequired: true,
+        todayCountKnown: false,
         error: "Sales mailbox history could not be read",
       };
     }
-    return { sent, mailboxRead: true, mailboxRequired: true, error: undefined };
+    return {
+      sent,
+      today,
+      mailboxRead: true,
+      mailboxRequired: true,
+      todayCountKnown: true,
+      error: undefined,
+    };
   } catch (error) {
     client?.end();
     return {
       sent,
+      today,
       mailboxRead: false,
       mailboxRequired: true,
+      todayCountKnown: false,
       error: error instanceof Error ? error.message : "Sales mailbox history could not be read",
     };
   }
@@ -243,41 +289,65 @@ async function readMailboxHistory(sent: Set<string>) {
 
 export async function loadOutreachSentLedger() {
   const sent = new Set<string>();
+  const today = new Set<string>();
   for (const email of OUTREACH_ALREADY_SENT) addEmail(sent, email);
   await loadDatabaseHistory(sent);
+
+  const todayRows = await sql<{ email: string }>(
+    `SELECT DISTINCT lower(email) AS email
+     FROM outreach_sends
+     WHERE status = 'sent'
+       AND created_at >= date_trunc('day', NOW() AT TIME ZONE 'Asia/Kolkata')`,
+  ).catch(() => [] as Array<{ email: string }>);
+  for (const row of todayRows) {
+    const addr = normalizeOutreachEmail(row.email);
+    if (addr.includes("@") && !ownAddress(addr)) today.add(addr);
+  }
 
   const { user, pass } = smtpLogin();
   const canReadMailbox = Boolean(user && pass && process.env.SMTP_HOST?.trim());
   if (!canReadMailbox) {
     return {
       sent,
+      today,
       mailboxRead: false,
       mailboxRequired: false,
+      todayCountKnown: true,
       error: undefined as string | undefined,
     };
   }
 
   return Promise.race([
-    readMailboxHistory(sent),
+    readMailboxHistory(sent, today),
     new Promise<{
       sent: Set<string>;
+      today: Set<string>;
       mailboxRead: boolean;
       mailboxRequired: boolean;
+      todayCountKnown: boolean;
       error: string | undefined;
     }>((resolve) => {
       setTimeout(() => {
         resolve({
           sent,
+          today,
           mailboxRead: false,
           mailboxRequired: true,
+          todayCountKnown: false,
           error: "Sales mailbox history read timed out",
         });
-      }, 15_000);
+      }, 20_000);
     }),
-  ]);
+  ]).then((result) => ({
+    ...result,
+    todayCountKnown: result.mailboxRead,
+  }));
 }
 
-export async function saveOutreachSentLedger(sent: Set<string>) {
+export async function saveOutreachSentLedger(
+  sent: Set<string>,
+  opts?: { notify?: boolean },
+) {
   const emails = [...sent].sort();
   const text = [
     LEDGER_MARK,
@@ -291,13 +361,15 @@ export async function saveOutreachSentLedger(sent: Set<string>) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")}</pre>`;
-  await sendSimpleEmail({
-    to: dailyDigestRecipients(),
-    cc: dailyEmailCc(),
-    subject: smartPatrolPricingSubject("outreach ledger"),
-    text,
-    html,
-  }).catch(() => undefined);
+  if (opts?.notify !== false) {
+    await sendSimpleEmail({
+      to: dailyDigestRecipients(),
+      cc: dailyEmailCc(),
+      subject: smartPatrolPricingSubject("outreach ledger"),
+      text,
+      html,
+    }).catch(() => undefined);
+  }
 
   for (const email of emails) {
     await sql(

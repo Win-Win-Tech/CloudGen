@@ -19,7 +19,8 @@ function authorized(req: Request) {
  * - Emails sales a find-list and the complete solution summary
  * - Sends to approved prospects when OUTREACH_SEND_ENABLED=true (daily cap)
  *
- * Invoked from seo-daily at 8:00 AM IST (Hobby cron limit) and available standalone.
+ * Invoked from seo-daily at 8:00 AM IST, then continued later the same day
+ * until 50 new addresses have been accepted. Also available standalone.
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
@@ -29,7 +30,12 @@ export async function GET(req: Request) {
   try {
     const result = await runOutreachDailyAgent();
     return NextResponse.json({
-      ok: result.digest.sent || result.sent > 0 || result.sendEnabled === false,
+      ok:
+        result.digest.sent ||
+        result.sent > 0 ||
+        result.sendEnabled === false ||
+        result.remainingToday === 0 ||
+        result.rateLimited,
       ...result,
     });
   } catch (err) {

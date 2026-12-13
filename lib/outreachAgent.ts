@@ -397,10 +397,23 @@ export async function runOutreachDailyAgent(date = new Date()) {
   const limit = outreachDailyLimit();
   const sendEnabled = outreachSendEnabled();
   const history = await loadOutreachSentLedger();
+  const alreadyToday = history.today?.size || 0;
+  const istHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(date),
+  );
+  const countUnknownLater =
+    history.mailboxRequired && !history.todayCountKnown && istHour >= 9;
+  const remainingToday = countUnknownLater
+    ? 0
+    : Math.max(0, limit - alreadyToday);
   const discover = await findNewOutreachTargets({
     segment,
     sent: history.sent,
-    need: Math.max(limit, 1),
+    need: Math.max(remainingToday, 1),
     date,
   });
   for (const target of discover.found) {
@@ -428,6 +441,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  let rateLimited = false;
   const historyBlocked = false;
   const mailboxNote =
     history.mailboxRequired && !history.mailboxRead
@@ -443,10 +457,10 @@ export async function runOutreachDailyAgent(date = new Date()) {
         history.error ||
         "Previous outreach history could not be confirmed, so no repeat-risk sends were made",
     });
-  } else if (sendEnabled && mailConfigured() && limit > 0) {
+  } else if (sendEnabled && mailConfigured() && remainingToday > 0) {
     const prospects = await pickProspectsForSegment(
       segment,
-      limit,
+      remainingToday,
       history.sent,
       discover.found.map((target) => target.email),
     );
@@ -536,11 +550,23 @@ export async function runOutreachDailyAgent(date = new Date()) {
           fullName: prospect.full_name,
         });
           results.push({ email: prospect.email, status: "failed", error });
-          if (/ratelimit|rate limit|451/i.test(error)) break;
+          if (/ratelimit|rate limit|451/i.test(error)) {
+            rateLimited = true;
+            break;
+          }
         }
       }
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    } else if (!sendEnabled) {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    } else if (sendEnabled && mailConfigured() && remainingToday === 0) {
+    skipped += 1;
+    results.push({
+      email: "(none)",
+      status: "skipped",
+      error: countUnknownLater
+        ? "Today's outreach count could not be confirmed, so this later run did not send another batch"
+        : "Today's 50 new outreach addresses have already been emailed",
+    });
+  } else if (!sendEnabled) {
     skipped += 1;
     results.push({
       email: "(disabled)",
@@ -549,7 +575,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
     });
   }
 
-  await saveOutreachSentLedger(history.sent);
+  await saveOutreachSentLedger(history.sent, { notify: sent > 0 && !rateLimited });
 
   const followups = await processDueOutreachFollowups(
     Math.max(limit, 5),
@@ -572,7 +598,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
     sent: false,
     provider: "none",
   };
-  if (mailConfigured()) {
+  if (mailConfigured() && sent > 0 && !rateLimited) {
     const report = await sendDailyEmailReport({
       dateKey: new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
@@ -610,6 +636,9 @@ export async function runOutreachDailyAgent(date = new Date()) {
     discover,
     sendEnabled,
     limit,
+    alreadyToday,
+    remainingToday,
+    rateLimited,
     sent,
     failed,
     skipped,
