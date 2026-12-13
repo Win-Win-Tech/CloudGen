@@ -9,6 +9,7 @@ import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
 import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
+import { runDailyWhatsAppOutreach } from "@/lib/whatsappOutreach";
 import { site } from "@/lib/site";
 import {
   ensureGlobalVisitorAccess,
@@ -45,6 +46,13 @@ export async function GET(req: Request) {
 
   const outreach = await runOutreachDailyAgent().catch((err: unknown) => ({
     error: err instanceof Error ? err.message : "outreach agent failed",
+  }));
+  const whatsappOutreach = await runDailyWhatsAppOutreach().catch((err: unknown) => ({
+    extracted: 0,
+    sent: 0,
+    held: 0,
+    failed: 0,
+    error: err instanceof Error ? err.message : "WhatsApp outreach failed",
   }));
   const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
     processed: 0,
@@ -215,5 +223,6 @@ export async function GET(req: Request) {
         : dailyBlog,
     outreach,
     whatsappReminders,
+    whatsappOutreach,
   });
 }
