@@ -58,6 +58,7 @@ export async function sendWhatsAppBusinessMessage(input: {
   to: string;
   text: string;
   templateParams?: string[];
+  templateName?: string;
 }): Promise<SendResult> {
   if (!whatsappBusinessConfigured()) {
     return { ok: false, error: "WhatsApp Business API is not configured" };
@@ -66,7 +67,10 @@ export async function sendWhatsAppBusinessMessage(input: {
     return { ok: false, error: "WhatsApp sending is turned off" };
   }
 
-  const template = process.env.WHATSAPP_DEMO_TEMPLATE?.trim();
+  const template =
+    input.templateName !== undefined
+      ? input.templateName.trim()
+      : process.env.WHATSAPP_DEMO_TEMPLATE?.trim();
   const language = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en";
   const payload = template
     ? {
