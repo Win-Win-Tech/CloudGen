@@ -24,9 +24,20 @@
       ]
     },
     {
+      "parameters": {},
+      "id": "n0",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
       "parameters": {
         "method": "POST",
-        "url": "__LEADS_BASE_URL__/outreach/run",
+        "url": "__LEADS_BASE_URL__/leads/generate",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -49,12 +60,80 @@
         "jsonBody": "={{ JSON.stringify({ source: 'schedule' }) }}"
       },
       "id": "n2",
-      "name": "Find and queue prospects",
+      "name": "Generate new leads",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         280,
-        0
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__LEADS_BASE_URL__/reports/generated",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __LEADS_INTERNAL_TOKEN__"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ batchId: $json.batchId }) }}"
+      },
+      "id": "n3",
+      "name": "Email sales the generated leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__LEADS_BASE_URL__/outreach/queue",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __LEADS_INTERNAL_TOKEN__"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'schedule' }) }}"
+      },
+      "id": "n4",
+      "name": "Queue generated leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        80
       ]
     }
   ],
@@ -63,7 +142,40 @@
       "main": [
         [
           {
-            "node": "Find and queue prospects",
+            "node": "Generate new leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Generate new leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate new leads": {
+      "main": [
+        [
+          {
+            "node": "Email sales the generated leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email sales the generated leads": {
+      "main": [
+        [
+          {
+            "node": "Queue generated leads",
             "type": "main",
             "index": 0
           }
