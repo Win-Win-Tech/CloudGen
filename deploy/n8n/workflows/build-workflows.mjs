@@ -150,9 +150,36 @@ const workflows = [
     "CloudGen daily lead generation",
     [
       schedule("n1", "Every day at 7:00 IST", "0 7 * * *"),
-      http("n2", "Find and queue prospects", "POST", "__LEADS_BASE_URL__/outreach/run", "={{ JSON.stringify({ source: 'schedule' }) }}"),
+      {
+        parameters: {},
+        id: "n0",
+        name: "When clicking Execute workflow",
+        type: "n8n-nodes-base.manualTrigger",
+        typeVersion: 1,
+        position: [0, 180],
+      },
+      http("n2", "Generate new leads", "POST", "__LEADS_BASE_URL__/leads/generate", "={{ JSON.stringify({ source: 'schedule' }) }}"),
+      http(
+        "n3",
+        "Email sales the generated leads",
+        "POST",
+        "__LEADS_BASE_URL__/reports/generated",
+        "={{ JSON.stringify({ batchId: $json.batchId }) }}",
+      ),
+      http(
+        "n4",
+        "Queue generated leads",
+        "POST",
+        "__LEADS_BASE_URL__/outreach/queue",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
     ],
-    link("Every day at 7:00 IST", "Find and queue prospects"),
+    {
+      "Every day at 7:00 IST": { main: [[{ node: "Generate new leads", type: "main", index: 0 }]] },
+      "When clicking Execute workflow": { main: [[{ node: "Generate new leads", type: "main", index: 0 }]] },
+      "Generate new leads": { main: [[{ node: "Email sales the generated leads", type: "main", index: 0 }]] },
+      "Email sales the generated leads": { main: [[{ node: "Queue generated leads", type: "main", index: 0 }]] },
+    },
   ),
   workflow(
     "cgFollowups",

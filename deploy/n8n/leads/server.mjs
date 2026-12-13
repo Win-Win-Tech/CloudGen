@@ -113,6 +113,11 @@ async function migrate() {
       error TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS cg_generation_batches (
+      id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS cg_followups (
       id TEXT PRIMARY KEY,
       email TEXT NOT NULL,
@@ -631,7 +636,361 @@ async function handoffProspect(prospect) {
   }
 }
 
+async function emailAlreadyKnown(email) {
+  if (await isUnsubscribed(email)) return true;
+  const client = await db();
+  if (!client) {
+    return (
+      memory.prospects.some((item) => item.email === email) ||
+      memory.leads.some((item) => item.email === email)
+    );
+  }
+  const prospect = await client.query(`SELECT email FROM cg_prospects WHERE email = $1`, [email]);
+  if (prospect.rowCount) return true;
+  const lead = await client.query(`SELECT email FROM cg_leads WHERE lower(email) = $1 LIMIT 1`, [email]);
+  return lead.rowCount > 0;
+}
+
+async function fetchText(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        accept: "text/html,application/xhtml+xml",
+      },
+    });
+    if (!response.ok && response.status !== 202) return "";
+    return (await response.text()).slice(0, 400_000);
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function emailsIn(html) {
+  const text = String(html || "")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&#64;", "@")
+    .replaceAll("[at]", "@")
+    .replaceAll("(at)", "@")
+    .replace(/\\u003e/gi, ">")
+    .replace(/u003e/gi, ">")
+    .replace(/\\u003c/gi, "<")
+    .replace(/u003c/gi, "<");
+  const found = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  return [...new Set(found.map((email) => normalizeEmail(email.replace(/\.$/, ""))))];
+}
+
+function resultUrls(html) {
+  const urls = [];
+  for (const match of String(html || "").matchAll(/uddg=([^&"]+)/g)) {
+    try {
+      const url = new URL(decodeURIComponent(match[1] || ""));
+      if (!/^https?:$/.test(url.protocol)) continue;
+      if (/duckduckgo\.|bing\.com|google\.|youtube\.|facebook\.|linkedin\.|instagram\./i.test(url.hostname)) continue;
+      urls.push(url.toString());
+    } catch {
+      // Ignore malformed result links.
+    }
+  }
+  return [...new Set(urls)].slice(0, 6);
+}
+
+function usableBusinessEmail(email, pageHost) {
+  if (!validEmail(email) || isDisposable(email)) return false;
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return false;
+  if (/^(gmail\.com|yahoo\.com|yahoo\.co\.in|hotmail\.com|outlook\.com|live\.com|icloud\.com|rediffmail\.com)$/i.test(domain)) {
+    return false;
+  }
+  if (/^(noreply|no-reply|donotreply|do-not-reply|privacy|abuse|postmaster|webmaster|hr|jobs|careers|billing|invoice|press|media|mediarelations|investor|investorrelations|ir)$/i.test(local)) {
+    return false;
+  }
+  if (/(cloudgentechnologies\.com|example\.|sentry\.io|schema\.org)$/i.test(domain)) return false;
+  if (/\.(png|jpg|jpeg|gif|webp|svg|css|js)$/i.test(domain)) return false;
+  if (/u003[ce]/i.test(email)) return false;
+  const host = String(pageHost || "").replace(/^www\./, "").toLowerCase();
+  const label = domain.split(".")[0] || "";
+  const hostLabel = host.split(".")[0] || "";
+  const role = /^(info|sales|contact|hello|enquiry|enquiries|marketing|office|admin|business)$/i.test(local);
+  if (!host) return role;
+  return role || domain === host || host.endsWith(`.${domain}`) || domain.endsWith(`.${host}`) || host.includes(label) || domain.includes(hostLabel);
+}
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&ndash;", "-")
+    .replaceAll("&#8211;", "-")
+    .replaceAll("&mdash;", "-")
+    .replaceAll("&#8212;", "-")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&#39;", "'")
+    .replaceAll("&quot;", '"')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+}
+
+function organizationFrom(html, host) {
+  const fallback = String(host || "")
+    .replace(/^www\./, "")
+    .split(".")[0]
+    .replaceAll("-", " ");
+  const title = decodeHtml(String(html || "").match(/<title[^>]*>([^<]{3,120})<\/title>/i)?.[1] || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cleaned = title
+    .replace(/^(contact us|contact|get in touch)\s*[-|:]\s*/i, "")
+    .replace(/^(contact us|contact|get in touch)\s+/i, "")
+    .replace(/\s*[-|:]\s*(contact us|contact|home)$/i, "")
+    .replace(/^[-|:]\s*/, "")
+    .trim();
+  if (!cleaned || cleaned.length < 4 || /^(contact|contact us|home|get in touch|us)$/i.test(cleaned)) {
+    return fallback ? fallback.replace(/\b\w/g, (letter) => letter.toUpperCase()) : String(host || "").replace(/^www\./, "");
+  }
+  return cleaned.slice(0, 80);
+}
+
+function contactRank(email) {
+  const local = String(email || "").split("@")[0] || "";
+  if (/^(sales|business|bd)$/i.test(local)) return 0;
+  if (/^(info|contact|hello|enquiry|enquiries|office)$/i.test(local)) return 1;
+  if (/sales|enquir|contact/i.test(local)) return 2;
+  return 3;
+}
+
+async function searchPublicLeads(segment, limit, market) {
+  const queries = [
+    `${segment.companyType.replaceAll("-", " ")} company contact email ${market}`,
+    `facility management company contact email ${market}`,
+    `security services company sales email ${market}`,
+    `property management company contact email ${market}`,
+  ];
+  const found = [];
+  const seen = new Set();
+  for (const query of queries) {
+    if (found.length >= limit) break;
+    const html = await fetchText(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`);
+    const candidates = [];
+    for (const email of emailsIn(html)) candidates.push({ email, html, host: "", website: "" });
+    for (const url of resultUrls(html)) {
+      if (candidates.length > 40) break;
+      let host = "";
+      try {
+        host = new URL(url).hostname;
+      } catch {
+        continue;
+      }
+      const page = await fetchText(url, 4000);
+      for (const email of emailsIn(page)) candidates.push({ email, html: page, host, website: url });
+    }
+    candidates.sort((a, b) => contactRank(a.email) - contactRank(b.email));
+    const perCompany = new Map();
+    for (const item of found) {
+      const domain = item.email.split("@")[1] || "";
+      perCompany.set(domain, (perCompany.get(domain) || 0) + 1);
+    }
+    for (const candidate of candidates) {
+      if (found.length >= limit) break;
+      if (seen.has(candidate.email) || !usableBusinessEmail(candidate.email, candidate.host)) continue;
+      if (await emailAlreadyKnown(candidate.email)) continue;
+      const domain = candidate.email.split("@")[1] || "";
+      if ((perCompany.get(domain) || 0) >= 2) continue;
+      seen.add(candidate.email);
+      perCompany.set(domain, (perCompany.get(domain) || 0) + 1);
+      found.push({
+        email: candidate.email,
+        organization: candidate.host
+          ? organizationFrom(candidate.html, candidate.host)
+          : organizationFrom("", candidate.email.split("@")[1]),
+        companyType: segment.companyType,
+        industry: segment.industry,
+        region: /india/i.test(market) ? "india" : "global",
+        country: market,
+        website: candidate.website,
+        contactName: "Team",
+        title: segment.role,
+        pain: segment.pain,
+        angle: segment.angle,
+        source: "search",
+        status: "approved",
+      });
+    }
+  }
+  return found;
+}
+
+async function saveGenerationBatch(batch) {
+  const client = await db();
+  if (!client) {
+    memory.reports.push({ id: batch.id, subject: "generation", body: JSON.stringify(batch), created_at: new Date().toISOString() });
+    return;
+  }
+  await client.query(`INSERT INTO cg_generation_batches (id, payload) VALUES ($1, $2)`, [batch.id, JSON.stringify(batch)]);
+}
+
+async function latestGenerationBatch() {
+  const client = await db();
+  if (!client) {
+    const row = [...memory.reports].reverse().find((item) => item.subject === "generation");
+    return row ? JSON.parse(row.body) : null;
+  }
+  const result = await client.query(`SELECT payload FROM cg_generation_batches ORDER BY created_at DESC LIMIT 1`);
+  return result.rows[0] ? JSON.parse(result.rows[0].payload) : null;
+}
+
+async function generateLeads() {
+  const segment = segmentForDay();
+  const limit = Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 10);
+  const markets = [
+    "India",
+    "Singapore",
+    "Malaysia",
+    "United Arab Emirates",
+    "United Kingdom",
+    "United States",
+    "Australia",
+    "Qatar",
+    "Saudi Arabia",
+    "South Africa",
+  ];
+  const day = Math.floor(Date.now() / 86_400_000);
+  const market = markets[day % markets.length];
+  const selected = await searchPublicLeads(segment, limit, market);
+
+  if (selected.length < limit) {
+    const matching = catalog.filter(
+      (item) =>
+        item.companyType === segment.companyType &&
+        (item.industries || []).includes(segment.industry),
+    );
+    const pool = matching.length ? matching : catalog;
+    for (const item of pool) {
+      if (selected.length >= limit) break;
+      const email = normalizeEmail(item.email);
+      if (!validEmail(email) || (await emailAlreadyKnown(email))) continue;
+      if (selected.some((row) => row.email === email)) continue;
+      selected.push({
+        ...item,
+        email,
+        contactName: item.contactName || "Team",
+        title: segment.role,
+        industry: segment.industry,
+        pain: segment.pain,
+        angle: segment.angle,
+        source: "catalog",
+        status: "approved",
+      });
+    }
+  }
+
+  const stored = [];
+  for (const item of selected) {
+    stored.push(await upsertProspect(item));
+  }
+
+  const batch = {
+    id: randomUUID(),
+    date: istDateKey(),
+    market,
+    segment,
+    leads: stored.map((item, index) => ({
+      email: item.email,
+      organization: item.organization,
+      country: selected[index]?.country || "",
+      website: item.website,
+      source: selected[index]?.source || item.source,
+      companyType: item.company_type,
+      industry: item.industry,
+    })),
+  };
+  await saveGenerationBatch(batch);
+  return { ok: true, batchId: batch.id, date: batch.date, market, segment, stored: batch.leads.length, leads: batch.leads };
+}
+
+async function emailGeneratedLeads() {
+  const batch = await latestGenerationBatch();
+  if (!batch) return { ok: true, emailed: false, count: 0 };
+  const subject = `CloudGen n8n generated leads for ${batch.date}`;
+  const lines = [
+    "New leads generated by n8n",
+    `Date: ${batch.date} IST`,
+    `Market: ${batch.market}`,
+    `Segment: ${batch.segment.companyType} / ${batch.segment.industry} / ${batch.segment.role}`,
+    `New leads: ${batch.leads.length}`,
+    "",
+    ...batch.leads.map(
+      (lead) =>
+        `${lead.organization} · ${lead.email} · ${lead.country || "—"} · ${lead.source} · ${lead.website || "—"}`,
+    ),
+  ];
+  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c"><h2>New leads generated by n8n</h2><p>${escapeHtml(batch.date)} IST · ${escapeHtml(batch.market)}</p><p>${escapeHtml(batch.segment.companyType)} / ${escapeHtml(batch.segment.industry)} / ${escapeHtml(batch.segment.role)}</p><p>New leads: ${batch.leads.length}</p><ul>${batch.leads
+    .map(
+      (lead) =>
+        `<li>${escapeHtml(lead.organization)} · ${escapeHtml(lead.email)} · ${escapeHtml(lead.country || "—")} · ${escapeHtml(lead.source)} · ${escapeHtml(lead.website || "—")}</li>`,
+    )
+    .join("")}</ul></div>`;
+  const to = process.env.LEAD_INBOX || "sales@cloudgentechnologies.com";
+  const result = await deliver({ to, subject, text: lines.join("\n"), html, kind: "generated-leads" });
+  return { ok: true, emailed: Boolean(result.sent), count: batch.leads.length, subject, mail: result };
+}
+
+async function queueGeneratedLeads() {
+  const batch = await latestGenerationBatch();
+  const leads = batch?.leads || [];
+  const prospects = await listProspects();
+  const handoffs = [];
+  for (const lead of leads) {
+    const prospect = prospects.find((item) => item.email === lead.email);
+    if (!prospect || (await isUnsubscribed(prospect.email))) continue;
+    handoffs.push({ email: prospect.email, ...(await handoffProspect(prospect)) });
+  }
+
+  const sends = [];
+  if (process.env.OUTREACH_SEND_ENABLED === "true") {
+    const limit = dailyLimit(process.env.OUTREACH_DAILY_LIMIT);
+    let sentCount = 0;
+    for (const lead of leads) {
+      if (sentCount >= limit) break;
+      const prospect = prospects.find((item) => item.email === lead.email);
+      if (!prospect || (await isUnsubscribed(prospect.email)) || (await sentToday(prospect.email))) continue;
+      const copy = outreachCopy(prospect, unsubUrl(prospect.email));
+      const result = await deliver({
+        to: prospect.email,
+        subject: copy.subject,
+        text: copy.text,
+        html: copy.html,
+        kind: "outreach",
+      });
+      sends.push({ email: prospect.email, ...result });
+      if (result.sent || result.queued) {
+        await markContacted(prospect.email);
+        await scheduleFollowup(prospect.email, "outreach", "day3", 3);
+        await scheduleFollowup(prospect.email, "outreach", "day7", 7);
+        sentCount += 1;
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    queued: leads.length,
+    emails: leads.map((lead) => lead.email),
+    handoffs,
+    sends,
+    sendEnabled: process.env.OUTREACH_SEND_ENABLED === "true",
+  };
+}
+
 async function runOutreach() {
+  const generated = await generateLeads();
+  const generatedMail = await emailGeneratedLeads();
+  const queued = await queueGeneratedLeads();
   const segment = segmentForDay();
   const limit = dailyLimit(process.env.OUTREACH_DAILY_LIMIT);
   const matching = catalog.filter(
@@ -699,6 +1058,9 @@ async function runOutreach() {
 
   return {
     ok: true,
+    generated,
+    generatedMail,
+    queued,
     segment,
     selected: saved.map((item) => item.email),
     handoffs,
@@ -983,6 +1345,15 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/outreach/run") {
       return send(res, 200, await runOutreach());
+    }
+    if (req.method === "POST" && url.pathname === "/leads/generate") {
+      return send(res, 200, await generateLeads());
+    }
+    if (req.method === "POST" && url.pathname === "/reports/generated") {
+      return send(res, 200, await emailGeneratedLeads());
+    }
+    if (req.method === "POST" && url.pathname === "/outreach/queue") {
+      return send(res, 200, await queueGeneratedLeads());
     }
     if (req.method === "POST" && url.pathname === "/followups/run") {
       return send(res, 200, await runFollowups());
