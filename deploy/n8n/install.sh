@@ -85,6 +85,11 @@ OUTREACH_SEND_ENABLED=${OUTREACH_SEND_ENABLED:-false}
 OUTREACH_DAILY_LIMIT=${OUTREACH_DAILY_LIMIT:-5}
 CLOUDGEN_SITE_URL=${CLOUDGEN_SITE_URL:-https://www.cloudgentechnologies.com}
 CLOUDGEN_CRON_SECRET=${CLOUDGEN_CRON_SECRET:-}
+WHATSAPP_TOKEN=${WHATSAPP_TOKEN:-}
+WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID:-}
+WHATSAPP_SEND_ENABLED=${WHATSAPP_SEND_ENABLED:-false}
+WHATSAPP_OUTREACH_DAILY_LIMIT=${WHATSAPP_OUTREACH_DAILY_LIMIT:-20}
+WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN:-}
 COMPOSE_PROFILES=${PROFILE}
 EOF
   chmod 600 .env
@@ -150,7 +155,7 @@ for file in /tmp/cloudgen-workflows/*.json; do
 done
 docker compose --profile "$PROFILE" exec -T n8n n8n import:workflow --separate --input=/tmp/cloudgen-workflows
 
-for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe; do
+for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe cgWhatsAppDaily cgWhatsAppReminders cgWhatsAppInbound cgWhatsAppVerify cgWhatsAppStatus; do
   docker compose --profile "$PROFILE" exec -T n8n n8n publish:workflow --id="$id"
 done
 

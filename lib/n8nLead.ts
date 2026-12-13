@@ -8,6 +8,7 @@ export type N8nLead = {
   interest?: string;
   message?: string;
   sites?: string;
+  preferredDemoAt?: string;
 };
 
 /** Forward a saved website lead to the n8n intake webhook when it is configured. */

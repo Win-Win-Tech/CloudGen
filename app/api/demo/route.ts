@@ -140,6 +140,7 @@ export async function POST(request: Request) {
         organization: body.organization,
         interest: body.interest,
         message: storedMessage || body.message,
+        preferredDemoAt: body.preferredDemoAt,
       });
 
       if (body.kind === "demo") {

@@ -1,0 +1,101 @@
+{
+  "id": "cgWhatsAppVerify",
+  "name": "CloudGen WhatsApp webhook verification",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "cloudgen-whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "n1",
+      "name": "WhatsApp verification webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cloudgen-whatsapp-verify"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ '__LEADS_BASE_URL__/whatsapp/verify?hub.mode=' + encodeURIComponent($json.query['hub.mode'] || '') + '&hub.verify_token=' + encodeURIComponent($json.query['hub.verify_token'] || '') + '&hub.challenge=' + encodeURIComponent($json.query['hub.challenge'] || '') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __LEADS_INTERNAL_TOKEN__"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "n2",
+      "name": "Check WhatsApp verify token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.ok ? $json.challenge : 'Unauthorized' }}",
+        "options": {
+          "responseCode": "={{ $json.ok ? 200 : 403 }}"
+        }
+      },
+      "id": "n3",
+      "name": "Return verification challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp verification webhook": {
+      "main": [
+        [
+          {
+            "node": "Check WhatsApp verify token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check WhatsApp verify token": {
+      "main": [
+        [
+          {
+            "node": "Return verification challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true
+  }
+}

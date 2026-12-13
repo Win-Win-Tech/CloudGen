@@ -22,6 +22,18 @@ import {
   validEmail,
   verifyUnsubscribeToken,
 } from "./logic.mjs";
+import {
+  emailWhatsAppDigest,
+  extractAudience,
+  handleInbound,
+  migrateWhatsApp,
+  processDueFollowups as processDueWhatsAppFollowups,
+  processDueReminders,
+  scheduleDemoReminders,
+  sendAudienceIntroductions,
+  verifyWhatsAppWebhook,
+  whatsappStatus,
+} from "./whatsapp.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(here, "data/prospects.json"), "utf8"));
@@ -464,6 +476,18 @@ async function intake(payload) {
     await scheduleFollowup(stored.email, "inbound", "day7", 7);
   }
 
+  let whatsappReminders = { scheduled: 0 };
+  if (stored.kind === "demo" || stored.kind === "demo-test") {
+    whatsappReminders = await scheduleDemoReminders(await db(), {
+      kind: stored.kind,
+      phone: stored.phone,
+      fullName: stored.full_name,
+      organization: stored.organization,
+      interest: stored.interest,
+      preferredDemoAt: body.preferredDemoAt || body.preferred_demo_at,
+    }).catch(() => ({ scheduled: 0 }));
+  }
+
   return {
     status: 200,
     body: {
@@ -473,6 +497,7 @@ async function intake(payload) {
       band: stored.band,
       tags: tags ? tags.split(",") : [],
       notified,
+      whatsappReminders,
     },
   };
 }
@@ -1364,6 +1389,32 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/status") {
       return send(res, 200, await status());
     }
+    if (req.method === "POST" && url.pathname === "/whatsapp/audience/extract") {
+      return send(res, 200, await extractAudience(await db(), catalog));
+    }
+    if (req.method === "POST" && url.pathname === "/whatsapp/audience/send") {
+      return send(res, 200, await sendAudienceIntroductions(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/whatsapp/audience/digest") {
+      return send(res, 200, await emailWhatsAppDigest(await db(), deliver));
+    }
+    if (req.method === "POST" && url.pathname === "/whatsapp/reminders/run") {
+      return send(res, 200, await processDueReminders(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/whatsapp/followups/run") {
+      return send(res, 200, await processDueWhatsAppFollowups(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/whatsapp/inbound") {
+      return send(res, 200, await handleInbound(await db(), await readBody(req)));
+    }
+    if (req.method === "GET" && url.pathname === "/whatsapp/verify") {
+      const query = Object.fromEntries(url.searchParams.entries());
+      const verified = verifyWhatsAppWebhook(query);
+      return send(res, verified.ok ? 200 : 403, verified);
+    }
+    if (req.method === "GET" && url.pathname === "/whatsapp/status") {
+      return send(res, 200, await whatsappStatus(await db()));
+    }
     return send(res, 404, { ok: false, error: "Not found" });
   } catch (error) {
     console.error(error);
@@ -1372,6 +1423,7 @@ const server = createServer(async (req, res) => {
 });
 
 await migrate();
+await migrateWhatsApp(await db());
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`cloudgen-leads listening on ${PORT}`);
 });
