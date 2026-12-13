@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "@/components/SocialLinks";
+import { WhatsAppLink } from "@/components/WhatsAppChat";
 import { PRODUCT_PILLARS } from "@/lib/seo";
 import { SOLUTIONS } from "@/lib/solutions";
 import { site } from "@/lib/site";
@@ -106,6 +107,11 @@ export function Footer() {
               <a className="font-semibold text-[var(--teal-deep)]" href={site.phoneHref}>
                 {site.phone}
               </a>
+            </p>
+            <p>
+              <WhatsAppLink className="font-semibold text-[var(--teal-deep)]">
+                Chat on WhatsApp
+              </WhatsAppLink>
             </p>
             <p>
               <a

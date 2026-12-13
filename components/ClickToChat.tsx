@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { openTawkChat } from "@/components/TawkTo";
+import { WhatsAppIcon, WhatsAppLink } from "@/components/WhatsAppChat";
 import { site } from "@/lib/site";
 
 export function ClickToChat() {
@@ -50,6 +51,14 @@ export function ClickToChat() {
                 we reply worldwide.
               </p>
             ) : null}
+            <WhatsAppLink
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[#eafff2]"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white">
+                <WhatsAppIcon />
+              </span>
+              WhatsApp {site.phone}
+            </WhatsAppLink>
             <a
               href={`mailto:${site.email}`}
               className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[#f4f7fb]"
