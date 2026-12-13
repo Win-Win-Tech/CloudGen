@@ -189,7 +189,6 @@ export async function processDueOutreachFollowups(limit = 10) {
     [limit],
   );
 
-  const segment = segmentForDay(new Date());
   const results: Array<{
     email: string;
     step: string;
@@ -197,129 +196,23 @@ export async function processDueOutreachFollowups(limit = 10) {
     error?: string;
     sentAt?: string;
   }> = [];
-  let sent = 0;
-  let failed = 0;
+  const sent = 0;
+  const failed = 0;
   let skipped = 0;
 
   for (const row of due) {
     const email = normalizeEmail(row.email);
-    const prospectRows = row.prospect_id
-      ? await sql<OutreachProspect>(
-          `SELECT * FROM outreach_prospects WHERE id = $1 LIMIT 1`,
-          [row.prospect_id],
-        )
-      : await sql<OutreachProspect>(
-          `SELECT * FROM outreach_prospects WHERE lower(email) = $1 LIMIT 1`,
-          [email],
-        );
-    const prospect = prospectRows[0];
-    if (!prospect || prospect.unsubscribed_at || prospect.status === "paused") {
-      skipped += 1;
-      await sql(
-        `UPDATE outreach_followups SET status = 'skipped', error = $2 WHERE id = $1`,
-        [row.id, "prospect unavailable or unsubscribed"],
-      );
-      results.push({
-        email,
-        step: row.step_key,
-        status: "skipped",
-        error: "prospect unavailable",
-      });
-      continue;
-    }
-
-    const stepKey = row.step_key as OutreachFollowupStepKey;
-    if (!OUTREACH_FOLLOWUP_STEPS.some((s) => s.key === stepKey)) {
-      skipped += 1;
-      await sql(
-        `UPDATE outreach_followups SET status = 'skipped', error = $2 WHERE id = $1`,
-        [row.id, "unknown step"],
-      );
-      results.push({ email, step: row.step_key, status: "skipped", error: "unknown step" });
-      continue;
-    }
-
-    const pack = buildOutreachFollowupEmail({
-      prospect: {
-        full_name: prospect.full_name || row.full_name || "there",
-        organization: prospect.organization || row.organization || "",
-        title: prospect.title,
-        email: prospect.email,
-      },
-      stepKey,
-      segment,
+    skipped += 1;
+    await sql(
+      `UPDATE outreach_followups SET status = 'skipped', error = $2 WHERE id = $1`,
+      [row.id, "Repeat outreach to the same email is disabled"],
+    );
+    results.push({
+      email,
+      step: row.step_key,
+      status: "skipped",
+      error: "already emailed",
     });
-
-    try {
-      const mail = await sendSimpleEmail({
-        to: prospect.email,
-        cc: dailyEmailCc(),
-        subject: pack.subject,
-        text: pack.text,
-        html: pack.html,
-      });
-      const sendId = crypto.randomUUID();
-      const sentAt = new Date().toISOString();
-      if (mail.sent) {
-        sent += 1;
-        await sql(
-          `INSERT INTO outreach_sends (
-            id, prospect_id, email, segment_key, subject, status, error, provider,
-            kind, step_key, organization, full_name
-          ) VALUES ($1,$2,$3,$4,$5,'sent',NULL,$6,'followup',$7,$8,$9)`,
-          [
-            sendId,
-            prospect.id,
-            normalizeEmail(prospect.email),
-            segment.key,
-            pack.subject,
-            mail.provider,
-            stepKey,
-            prospect.organization,
-            prospect.full_name,
-          ],
-        ).catch(() => undefined);
-        await sql(
-          `UPDATE outreach_followups
-           SET status = 'sent', send_id = $2, sent_at = $3, error = NULL
-           WHERE id = $1`,
-          [row.id, sendId, sentAt],
-        );
-        await sql(
-          `UPDATE outreach_prospects
-           SET last_contacted_at = NOW(), updated_at = NOW()
-           WHERE id = $1`,
-          [prospect.id],
-        );
-        results.push({
-          email: prospect.email,
-          step: stepKey,
-          status: "sent",
-          sentAt,
-        });
-      } else {
-        failed += 1;
-        await sql(
-          `UPDATE outreach_followups
-           SET status = 'failed', error = $2 WHERE id = $1`,
-          [row.id, "mail not sent"],
-        );
-        results.push({
-          email: prospect.email,
-          step: stepKey,
-          status: "failed",
-          error: "mail not sent",
-        });
-      }
-    } catch (err) {
-      failed += 1;
-      const error = err instanceof Error ? err.message : "send failed";
-      await sql(
-        `UPDATE outreach_followups SET status = 'failed', error = $2 WHERE id = $1`,
-        [row.id, error],
-      );
-      results.push({ email: prospect.email, step: stepKey, status: "failed", error });
-    }
   }
 
   return {

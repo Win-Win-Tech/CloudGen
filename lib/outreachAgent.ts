@@ -21,11 +21,13 @@ import {
   type OutreachSegment,
 } from "@/lib/outreachSegments";
 import { sendDailyEmailReport } from "@/lib/dailyEmailReport";
-import { ensureDailyTargetProspects } from "@/lib/outreachDiscover";
+import { findNewOutreachTargets } from "@/lib/outreachFind";
 import {
-  enqueueOutreachFollowups,
-  processDueOutreachFollowups,
-} from "@/lib/outreachFollowups";
+  loadOutreachSentLedger,
+  normalizeOutreachEmail,
+  saveOutreachSentLedger,
+} from "@/lib/outreachSentLedger";
+import { processDueOutreachFollowups } from "@/lib/outreachFollowups";
 import { outreachUnsubscribeUrl } from "@/lib/outreachUnsub";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -197,44 +199,51 @@ async function alreadySentToday(email: string) {
   return Number(rows[0]?.c || 0) > 0;
 }
 
+async function alreadySentEver(email: string, sent: Set<string>) {
+  if (sent.has(normalizeOutreachEmail(email))) return true;
+  const rows = await sql<{ c: string }>(
+    `SELECT count(*)::text AS c FROM outreach_sends
+     WHERE lower(email) = $1 AND status = 'sent'`,
+    [normalizeEmail(email)],
+  ).catch(() => [{ c: "0" }]);
+  return Number(rows[0]?.c || 0) > 0;
+}
+
 async function pickProspectsForSegment(
   segment: OutreachSegment,
   limit: number,
+  sent: Set<string>,
+  preferred: string[],
 ): Promise<OutreachProspect[]> {
   const matched = await sql<OutreachProspect>(
     `SELECT * FROM outreach_prospects
      WHERE status = 'approved'
        AND unsubscribed_at IS NULL
-       AND company_type = $1
-       AND industry = $2
-       AND (last_contacted_at IS NULL OR last_contacted_at < NOW() - INTERVAL '14 days')
-     ORDER BY last_contacted_at NULLS FIRST, created_at ASC
-     LIMIT $3`,
-    [segment.companyType, segment.industry, limit * 3],
+       AND last_contacted_at IS NULL
+     ORDER BY created_at DESC
+     LIMIT 80`,
   );
 
-  const fallback = await sql<OutreachProspect>(
-    `SELECT * FROM outreach_prospects
-     WHERE status = 'approved'
-       AND unsubscribed_at IS NULL
-       AND (last_contacted_at IS NULL OR last_contacted_at < NOW() - INTERVAL '14 days')
-     ORDER BY last_contacted_at NULLS FIRST, created_at ASC
-     LIMIT $1`,
-    [limit * 3],
-  );
-
-  const pool = [...matched, ...fallback];
+  const rank = new Map(preferred.map((email, index) => [normalizeEmail(email), index]));
+  const pool = [...matched].sort((a, b) => {
+    const left = rank.get(normalizeEmail(a.email)) ?? 1000;
+    const right = rank.get(normalizeEmail(b.email)) ?? 1000;
+    return left - right;
+  });
   const seen = new Set<string>();
   const out: OutreachProspect[] = [];
   for (const p of pool) {
     const email = normalizeEmail(p.email);
+    if (!rank.has(email) && preferred.length) continue;
     if (seen.has(email)) continue;
     if (isUnsafeOutboundRecipient(email)) continue;
+    if (await alreadySentEver(email, sent)) continue;
     if (await alreadySentToday(email)) continue;
     seen.add(email);
     out.push(p);
     if (out.length >= limit) break;
   }
+  void segment;
   return out;
 }
 
@@ -389,7 +398,29 @@ export async function runOutreachDailyAgent(date = new Date()) {
   const segment = segmentForDay(date);
   const limit = outreachDailyLimit();
   const sendEnabled = outreachSendEnabled();
-  const discover = await ensureDailyTargetProspects(segment, Math.max(limit, 1));
+  const history = await loadOutreachSentLedger();
+  const discover = await findNewOutreachTargets({
+    segment,
+    sent: history.sent,
+    need: Math.max(limit, 1),
+    date,
+  });
+  for (const target of discover.found) {
+    await upsertOutreachProspect({
+      email: target.email,
+      fullName: target.contactName,
+      title: segment.role,
+      organization: target.organization,
+      companyType: target.companyType,
+      industry: target.industry,
+      region: target.region,
+      country: target.country,
+      website: target.website || undefined,
+      source: target.source,
+      status: "approved",
+      notes: "New daily target. Addresses already emailed are excluded.",
+    }).catch(() => undefined);
+  }
   const results: Array<{
     email: string;
     status: string;
@@ -399,9 +430,24 @@ export async function runOutreachDailyAgent(date = new Date()) {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  const historyBlocked = history.mailboxRequired && !history.mailboxRead;
 
-  if (sendEnabled && mailConfigured() && limit > 0) {
-    const prospects = await pickProspectsForSegment(segment, limit);
+  if (historyBlocked) {
+    skipped += 1;
+    results.push({
+      email: "(history)",
+      status: "skipped",
+      error:
+        history.error ||
+        "Previous outreach history could not be confirmed, so no repeat-risk sends were made",
+    });
+  } else if (sendEnabled && mailConfigured() && limit > 0) {
+    const prospects = await pickProspectsForSegment(
+      segment,
+      limit,
+      history.sent,
+      discover.found.map((target) => target.email),
+    );
     if (!prospects.length) {
       skipped += 1;
       results.push({
@@ -411,6 +457,15 @@ export async function runOutreachDailyAgent(date = new Date()) {
       });
     }
     for (const prospect of prospects) {
+      if (history.sent.has(normalizeOutreachEmail(prospect.email))) {
+        skipped += 1;
+        results.push({
+          email: prospect.email,
+          status: "skipped",
+          error: "Already emailed",
+        });
+        continue;
+      }
       const pack = buildOutreachEmail({ prospect, segment });
       try {
         const mail = await sendSimpleEmail({
@@ -440,12 +495,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
             organization: prospect.organization,
             fullName: prospect.full_name,
           });
-          await enqueueOutreachFollowups({
-            prospectId: prospect.id,
-            email: prospect.email,
-            fullName: prospect.full_name,
-            organization: prospect.organization,
-          });
+          history.sent.add(normalizeOutreachEmail(prospect.email));
           results.push({ email: prospect.email, status: "sent" });
         } else {
           failed += 1;
@@ -494,6 +544,8 @@ export async function runOutreachDailyAgent(date = new Date()) {
       error: "OUTREACH_SEND_ENABLED is not true — digest only",
     });
   }
+
+  await saveOutreachSentLedger(history.sent);
 
   const followups = await processDueOutreachFollowups(
     Math.max(limit, 5),
