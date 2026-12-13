@@ -5,6 +5,7 @@
  */
 
 import { OUTREACH_TARGET_CATALOG } from "@/lib/outreachTargetCatalog";
+import { OUTREACH_PUBLIC_POOL } from "@/lib/outreachPublicPool";
 import type { OutreachSegment } from "@/lib/outreachSegments";
 import { SEO_COUNTRIES } from "@/lib/seoCountries";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
@@ -19,7 +20,7 @@ export type FoundOutreachTarget = {
   country: string;
   website: string;
   contactName: string;
-  source: "search" | "catalog";
+  source: "search" | "catalog" | "pool";
 };
 
 const QUERY_BANK = [
@@ -88,17 +89,30 @@ function queriesForDay(date: Date, segment: OutreachSegment) {
     "facility management company email New York",
     "security company contact email California",
     "property management company email Texas",
+    "security company contact email United Kingdom",
+    "facility management company contact email United Kingdom",
+    "security services contact email Germany",
+    "facility management company email United Arab Emirates",
+    "security company contact email Saudi Arabia",
+    "property management company email South Africa",
+    "facility services contact email France",
+    "security guard company contact email Netherlands",
   ];
   const groups = ["us", "apac", "emea", "india"] as const;
-  const rotated = groups.flatMap((region) =>
+  const byRegion = groups.map((region) =>
     markets.filter((country) => country.region === region),
   );
-  for (let i = 0; i < rotated.length; i++) {
-    const country = rotated[(start + i) % rotated.length]!;
-    picked.push(`${kinds[i % kinds.length]} ${country.name}`);
-    picked.push(`security services company email ${country.name}`);
-    picked.push(`security guard company contact email ${country.name}`);
-    picked.push(`facility services contact email ${country.name}`);
+  const longest = Math.max(...byRegion.map((group) => group.length), 0);
+  for (let i = 0; i < longest; i++) {
+    for (let g = 0; g < byRegion.length; g++) {
+      const group = byRegion[g]!;
+      if (!group.length) continue;
+      const country = group[(start + i) % group.length]!;
+      picked.push(`${kinds[(i + g) % kinds.length]} ${country.name}`);
+      picked.push(`security services company email ${country.name}`);
+      picked.push(`security guard company contact email ${country.name}`);
+      picked.push(`facility services contact email ${country.name}`);
+    }
   }
   const bankStart = dayIndex(date) % QUERY_BANK.length;
   for (let i = 0; i < QUERY_BANK.length; i++) {
@@ -140,7 +154,11 @@ function decodeEntities(value: string) {
 }
 
 function emailsIn(html: string) {
-  const text = decodeEntities(html);
+  const text = decodeEntities(html)
+    .replaceAll("\\u003e", " ")
+    .replaceAll("\\u0022", " ")
+    .replaceAll("\\u003c", " ")
+    .replaceAll("%20", " ");
   const found = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
   return [...new Set(found.map((email) => normalizeOutreachEmail(email.replace(/\.$/, ""))))];
 }
@@ -167,6 +185,12 @@ function usableEmail(email: string, pageHost?: string) {
   if (isUnsafeOutboundRecipient(email)) return false;
   const [local, domain] = email.split("@");
   if (!local || !domain) return false;
+  if (!/^[a-z0-9][a-z0-9._+-]*$/i.test(local)) return false;
+  if (/\.(gov|gov\.[a-z]{2})$/i.test(domain)) return false;
+  if (/yellowpages|6wresearch|myanmaryellowpages/i.test(domain)) return false;
+  if (/^(procurement|dpo|accounts|feedback|ecruiting|references)$/i.test(local)) return false;
+  if (/^(press\.office|government\.relations)$/i.test(local)) return false;
+  if (/\d{3,}/.test(local) || /www\./i.test(domain)) return false;
   if (SKIP_LOCAL.test(local)) return false;
   if (SKIP_DOMAIN.test(domain)) return false;
   if (THIRD_PARTY.test(domain)) return false;
@@ -202,7 +226,7 @@ function resultUrls(html: string) {
         const raw = decodeURIComponent(match[1] || "");
         const url = new URL(raw);
         if (!/^https?:$/.test(url.protocol)) continue;
-        if (/duckduckgo\.|bing\.com|google\.|youtube\.|facebook\.|linkedin\.|instagram\./i.test(url.hostname)) {
+        if (/duckduckgo\.|bing\.com|google\.|youtube\.|facebook\.|linkedin\.|instagram\.|microsoft\.|office\.com|live\.com|msn\./i.test(url.hostname)) {
           continue;
         }
         urls.push(url.toString());
@@ -270,11 +294,13 @@ export async function findNewOutreachTargets(opts: {
   const collectLimit = Math.max(opts.need * 3, opts.need);
 
   const queries = queriesForDay(date, opts.segment);
-  const deadline = Date.now() + 120_000;
+  const deadline = Date.now() + 90_000;
   const batches: string[][] = [];
+  let emptyBatches = 0;
   for (let i = 0; i < queries.length; i += 6) batches.push(queries.slice(i, i + 6));
   for (const batch of batches) {
-    if (found.length >= collectLimit || Date.now() > deadline) break;
+    if (found.length >= collectLimit || Date.now() > deadline || emptyBatches >= 3) break;
+    const beforeBatch = found.length;
     const searched = await Promise.all(
       batch.map(async (query) => ({ query, ...(await searchPages(query)) })),
     );
@@ -338,6 +364,8 @@ export async function findNewOutreachTargets(opts: {
       }
     }
     }
+    if (found.length === beforeBatch) emptyBatches += 1;
+    else emptyBatches = 0;
   }
 
   if (found.length < collectLimit) {
@@ -357,6 +385,29 @@ export async function findNewOutreachTargets(opts: {
     }
   }
 
+  const poolRegions = ["emea", "us", "apac", "india"];
+  const poolBuckets = poolRegions.map((region) =>
+    OUTREACH_PUBLIC_POOL.filter((target) => target.region === region),
+  );
+  const poolLongest = Math.max(...poolBuckets.map((group) => group.length), 0);
+  for (let i = 0; i < poolLongest; i++) {
+    for (const group of poolBuckets) {
+      const target = group[i];
+      if (!target) continue;
+      consider({
+        email: target.email,
+        organization: target.organization,
+        companyType: target.companyType,
+        industry: opts.segment.industry,
+        region: target.region,
+        country: target.country,
+        website: target.website,
+        contactName: target.contactName || "Team",
+        source: "pool",
+      });
+    }
+  }
+
   const preferred = /^(sales|info|contact|enquiry|enquiries|bd|business|marketing|director|hello|office|admin|support)$/i;
   found.sort((a, b) => {
     const left = preferred.test(a.email.split("@")[0] || "") ? 0 : 1;
@@ -370,7 +421,26 @@ export async function findNewOutreachTargets(opts: {
     domains.add(domain);
     return true;
   });
-  const selected = [...uniqueCompanies];
+  const regionOrder = ["emea", "us", "apac", "india"];
+  const buckets = new Map<string, FoundOutreachTarget[]>();
+  for (const target of uniqueCompanies) {
+    const key = regionOrder.includes(target.region) ? target.region : "apac";
+    const list = buckets.get(key) || [];
+    list.push(target);
+    buckets.set(key, list);
+  }
+  const selected: FoundOutreachTarget[] = [];
+  let added = true;
+  while (selected.length < opts.need && added) {
+    added = false;
+    for (const region of regionOrder) {
+      const next = buckets.get(region)?.shift();
+      if (!next) continue;
+      selected.push(next);
+      added = true;
+      if (selected.length >= opts.need) break;
+    }
+  }
   if (selected.length < opts.need) {
     const chosen = new Set(selected.map((target) => target.email));
     for (const target of found) {
