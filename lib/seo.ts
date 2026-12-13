@@ -65,7 +65,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
         heading: "Built for Indian security and facility operations",
         body: [
           "Use it for factories, campuses, societies, hospitals and multi-site agencies. Supervisors get clearer attendance trails; finance gets cleaner payroll inputs.",
-          "Start from ₹1,500/mo for the base Attendance band (25 users), then scale users with pro-rata pricing on the published INR rate card up to 100.",
+          "Start from ₹2,500/mo for the base Attendance band (25 users), then scale users with pro-rata pricing on the published INR rate card up to 100.",
         ],
       },
     ],
@@ -638,7 +638,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol fits",
         body: [
           `${site.product} by ${site.company} combines guard tour checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control and SOS lists — with Ticket Complaints Tracking included on packages.`,
-          "Agencies can start with Checkpoint alone from ₹1,810/month (25 codes), then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
+          "Agencies can start with Checkpoint alone from ₹2,500/month (25 codes), then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
         ],
       },
       {

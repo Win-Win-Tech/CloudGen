@@ -2,7 +2,7 @@
  * Country list prices for APAC, EMEA and US markets.
  * Monthly amounts follow local software price levels.
  * Annual billing charges 10 months, so the last 2 months are free.
- * India uses the competitive INR list, with annual billing at 10× monthly.
+ * India keeps the published INR rate card.
  */
 
 import { getSeoCountry, SEO_COUNTRIES, type SeoCountry } from "@/lib/seoCountries";
