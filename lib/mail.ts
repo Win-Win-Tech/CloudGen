@@ -402,7 +402,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     socketTimeout: 20_000,
   });
 
-  await transporter.sendMail({
+  const payload = {
     from: outboundFromAddress(),
     to,
     ...(cc.length ? { cc } : {}),
@@ -410,8 +410,21 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     subject: mail.subject,
     text: mail.text,
     html: mail.html,
-  });
-  return true;
+  };
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      await transporter.sendMail(payload);
+      return true;
+    } catch (err) {
+      lastError = err;
+      const message = err instanceof Error ? err.message : String(err);
+      const limited = /ratelimit|rate limit|451|421|too many/i.test(message);
+      if (!limited || attempt === 4) throw err;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 8000));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("SMTP send failed");
 }
 
 /** Generic transactional email (SEO digests, alerts). Uses same Resend/SMTP as leads. */
