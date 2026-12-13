@@ -42,6 +42,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const outreach = await runOutreachDailyAgent().catch((err: unknown) => ({
+    error: err instanceof Error ? err.message : "outreach agent failed",
+  }));
+
   const [report, ga, gsc, crmRun, tawkGlobal, dailyBlog] = await Promise.all([
     runSeoHealthCheck(),
     gaReportConfigured()
@@ -201,8 +205,6 @@ export async function GET(req: Request) {
       dailyBlog && "slug" in dailyBlog
         ? { slug: dailyBlog.slug, title: dailyBlog.title }
         : dailyBlog,
-    outreach: await runOutreachDailyAgent().catch((err: unknown) => ({
-      error: err instanceof Error ? err.message : "outreach agent failed",
-    })),
+    outreach,
   });
 }

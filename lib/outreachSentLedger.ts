@@ -8,7 +8,7 @@
 import tls from "node:tls";
 import { sql } from "@/lib/db";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
-import { sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 const LEDGER_MARK = "OUTREACH_SENT_LEDGER";
@@ -169,10 +169,10 @@ async function fetchMailboxText(client: ImapClient, mailbox: string) {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .slice(-250);
+    .slice(-60);
   if (!ids.length) return "";
   return client.command(
-    `FETCH ${ids.join(",")} (BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT)] BODY.PEEK[TEXT])`,
+    `FETCH ${ids.join(",")} (BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT)] BODY.PEEK[TEXT]<0.3000>)`,
   );
 }
 
@@ -200,22 +200,8 @@ function collectFromMailbox(sent: Set<string>, payload: string) {
   }
 }
 
-export async function loadOutreachSentLedger() {
-  const sent = new Set<string>();
-  for (const email of OUTREACH_ALREADY_SENT) addEmail(sent, email);
-  await loadDatabaseHistory(sent);
-
+async function readMailboxHistory(sent: Set<string>) {
   const { user, pass } = smtpLogin();
-  const canReadMailbox = Boolean(user && pass && process.env.SMTP_HOST?.trim());
-  if (!canReadMailbox) {
-    return {
-      sent,
-      mailboxRead: false,
-      mailboxRequired: false,
-      error: undefined as string | undefined,
-    };
-  }
-
   let client: ImapClient | undefined;
   try {
     const socket = await connectImap(imapHost());
@@ -255,6 +241,42 @@ export async function loadOutreachSentLedger() {
   }
 }
 
+export async function loadOutreachSentLedger() {
+  const sent = new Set<string>();
+  for (const email of OUTREACH_ALREADY_SENT) addEmail(sent, email);
+  await loadDatabaseHistory(sent);
+
+  const { user, pass } = smtpLogin();
+  const canReadMailbox = Boolean(user && pass && process.env.SMTP_HOST?.trim());
+  if (!canReadMailbox) {
+    return {
+      sent,
+      mailboxRead: false,
+      mailboxRequired: false,
+      error: undefined as string | undefined,
+    };
+  }
+
+  return Promise.race([
+    readMailboxHistory(sent),
+    new Promise<{
+      sent: Set<string>;
+      mailboxRead: boolean;
+      mailboxRequired: boolean;
+      error: string | undefined;
+    }>((resolve) => {
+      setTimeout(() => {
+        resolve({
+          sent,
+          mailboxRead: false,
+          mailboxRequired: true,
+          error: "Sales mailbox history read timed out",
+        });
+      }, 15_000);
+    }),
+  ]);
+}
+
 export async function saveOutreachSentLedger(sent: Set<string>) {
   const emails = [...sent].sort();
   const text = [
@@ -271,6 +293,7 @@ export async function saveOutreachSentLedger(sent: Set<string>) {
     .replaceAll(">", "&gt;")}</pre>`;
   await sendSimpleEmail({
     to: site.email,
+    cc: dailyEmailCc(),
     subject: smartPatrolPricingSubject("outreach ledger"),
     text,
     html,
