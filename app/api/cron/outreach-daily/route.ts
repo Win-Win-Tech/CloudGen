@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { loadOutreachSentLedger, outreachTodayDebug } from "@/lib/outreachSentLedger";
+import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,15 @@ export async function GET(req: Request) {
       });
     }
     const result = await runOutreachDailyAgent();
+    const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
+      processed: 0,
+      sent: 0,
+      held: 0,
+      failed: 0,
+      error: err instanceof Error ? err.message : "WhatsApp demo reminders failed",
+    }));
     return NextResponse.json({
+      whatsappReminders,
       ok:
         result.digest.sent ||
         result.sent > 0 ||

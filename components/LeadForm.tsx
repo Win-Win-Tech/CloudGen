@@ -206,6 +206,12 @@ export function LeadForm({
               <option>Company services</option>
             </select>
           </label>
+          {kind === "demo" ? (
+            <label className="block text-sm font-semibold">
+              Preferred demo time (IST)
+              <input className="input mt-1" name="preferredDemoAt" type="datetime-local" />
+            </label>
+          ) : null}
           <label className="block text-sm font-semibold">
             Message
             <textarea className="input mt-1 min-h-24" name="message" />

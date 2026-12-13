@@ -8,6 +8,7 @@ import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } 
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
+import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
 import { site } from "@/lib/site";
 import {
   ensureGlobalVisitorAccess,
@@ -44,6 +45,13 @@ export async function GET(req: Request) {
 
   const outreach = await runOutreachDailyAgent().catch((err: unknown) => ({
     error: err instanceof Error ? err.message : "outreach agent failed",
+  }));
+  const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
+    processed: 0,
+    sent: 0,
+    held: 0,
+    failed: 0,
+    error: err instanceof Error ? err.message : "WhatsApp demo reminders failed",
   }));
 
   const [report, ga, gsc, crmRun, tawkGlobal, dailyBlog] = await Promise.all([
@@ -206,5 +214,6 @@ export async function GET(req: Request) {
         ? { slug: dailyBlog.slug, title: dailyBlog.title }
         : dailyBlog,
     outreach,
+    whatsappReminders,
   });
 }
