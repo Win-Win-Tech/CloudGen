@@ -46,6 +46,8 @@ export async function buildDailyEmailReport(opts?: {
   outreachFailed?: number;
   followupsSent?: number;
   followupsFailed?: number;
+  deliveries?: Array<{ email: string; status: string; error?: string }>;
+  copiedTo?: string[];
 }) {
   const activity = await todaysEmailActivity();
   const dateKey =
@@ -54,9 +56,22 @@ export async function buildDailyEmailReport(opts?: {
       timeZone: "Asia/Kolkata",
     }).format(new Date());
 
-  const initialRows = activity.outreachToday.filter(
+  const recordedInitial = activity.outreachToday.filter(
     (r) => (r.kind || "initial") !== "followup",
   );
+  const deliveryRows = (opts?.deliveries || [])
+    .filter((row) => row.email.includes("@"))
+    .map((row) => ({
+      email: row.email,
+      full_name: null,
+      organization: null,
+      subject: row.error || "Daily outreach",
+      status: row.status,
+      kind: "initial",
+      step_key: "day0_initial",
+      created_at: new Date().toISOString(),
+    }));
+  const initialRows = recordedInitial.length ? recordedInitial : deliveryRows;
   const followupRows = activity.outreachToday.filter(
     (r) => (r.kind || "") === "followup",
   );
@@ -78,6 +93,7 @@ export async function buildDailyEmailReport(opts?: {
     opts?.segmentLabel ? `Today's outreach segment: ${opts.segmentLabel}` : "",
     "",
     "SUMMARY",
+    `- Copied to: ${(opts?.copiedTo || ["sales@cloudgentechnologies.com"]).join(", ")}`,
     `- Initial outreach sent: ${opts?.outreachSent ?? initialSent}`,
     `- Follow-up emails sent: ${opts?.followupsSent ?? followupSent}`,
     `- Failed: ${failed}`,
@@ -90,6 +106,9 @@ export async function buildDailyEmailReport(opts?: {
             `• ${formatIst(String(r.created_at))} · ${r.email} · ${r.organization || "—"} · ${r.status} · ${r.subject || ""}`,
         )
       : ["• None yet today."]),
+    ...(opts?.deliveries || [])
+      .filter((row) => !row.email.includes("@"))
+      .map((row) => `• ${row.email} · ${row.status}${row.error ? ` · ${row.error}` : ""}`),
     "",
     "FOLLOW-UP EMAILS (with date)",
     ...(followupRows.length || nurtureRows.length
@@ -157,6 +176,7 @@ export async function buildDailyEmailReport(opts?: {
       </div>
 
       <div style="padding:20px 24px;display:flex;gap:12px;flex-wrap:wrap">
+        <p style="width:100%;margin:0 0 8px;font-size:13px;color:#5c6b7a">Copied to ${escapeHtml((opts?.copiedTo || ["sales@cloudgentechnologies.com"]).join(", "))}</p>
         <div style="flex:1;min-width:140px;background:#f0faf5;border:1px solid #cfe8dc;border-radius:10px;padding:14px">
           <div style="font-size:12px;color:#5c6b7a">Initial outreach</div>
           <div style="font-size:26px;font-weight:700;color:#0b6e4f">${opts?.outreachSent ?? initialSent}</div>
@@ -282,6 +302,8 @@ export async function sendDailyEmailReport(opts?: {
   outreachFailed?: number;
   followupsSent?: number;
   followupsFailed?: number;
+  deliveries?: Array<{ email: string; status: string; error?: string }>;
+  copiedTo?: string[];
 }) {
   const report = await buildDailyEmailReport(opts);
   const to =
@@ -289,7 +311,7 @@ export async function sendDailyEmailReport(opts?: {
     process.env.CRM_DIGEST_TO?.trim() ||
     site.email;
   const mail = await sendSimpleEmail({
-    to,
+    to: [to, site.email].join(", "),
     cc: dailyEmailCc(),
     subject: report.subject,
     text: report.text,

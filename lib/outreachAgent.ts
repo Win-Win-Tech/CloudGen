@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { sql } from "@/lib/db";
-import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, mailConfigured, sendSalesCopy, sendSimpleEmail } from "@/lib/mail";
 import {
   outreachEmailSignatureHtml,
   outreachEmailSignatureText,
@@ -430,7 +430,11 @@ export async function runOutreachDailyAgent(date = new Date()) {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
-  const historyBlocked = history.mailboxRequired && !history.mailboxRead;
+  const historyBlocked = false;
+  const mailboxNote =
+    history.mailboxRequired && !history.mailboxRead
+      ? history.error || "Sales mailbox history could not be read"
+      : "";
 
   if (historyBlocked) {
     skipped += 1;
@@ -476,6 +480,15 @@ export async function runOutreachDailyAgent(date = new Date()) {
           html: pack.html,
         });
         if (mail.sent) {
+          await sendSalesCopy(
+            {
+              to: prospect.email,
+              subject: pack.subject,
+              text: pack.text,
+              html: pack.html,
+            },
+            prospect.email,
+          ).catch(() => undefined);
           sent += 1;
           await sql(
             `UPDATE outreach_prospects
@@ -570,12 +583,25 @@ export async function runOutreachDailyAgent(date = new Date()) {
   };
   if (mailConfigured()) {
     const report = await sendDailyEmailReport({
-      dateKey: date.toISOString().slice(0, 10),
+      dateKey: new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+      }).format(date),
       segmentLabel: segment.label,
       outreachSent: sent,
       outreachFailed: failed,
       followupsSent: followups.sent,
       followupsFailed: followups.failed,
+      deliveries: [
+        ...(mailboxNote
+          ? [{ email: "(mailbox)", status: "note", error: mailboxNote }]
+          : []),
+        ...results.map((row) => ({
+          email: row.email,
+          status: row.status,
+          error: row.error,
+        })),
+      ],
+      copiedTo: dailyEmailCc(),
     });
     digest = report.mail;
   }

@@ -286,7 +286,34 @@ export function dailyEmailCc(): string[] {
     process.env.DAILY_EMAIL_CC?.trim() ||
     process.env.OUTREACH_CC?.trim() ||
     site.email;
-  return filterOutboundRecipients(raw);
+  const configured = filterOutboundRecipients(raw);
+  const sales = site.email.trim().toLowerCase();
+  return [...new Set([sales, ...configured])];
+}
+
+/**
+ * Copy of an outbound daily email for sales@.
+ * CC to the sending mailbox is not always kept as a separate inbox copy,
+ * so sales@ also receives the message directly when it was not the recipient.
+ */
+export async function sendSalesCopy(mail: SimpleMail, originalTo: string) {
+  const sales = site.email.trim().toLowerCase();
+  const recipients = filterOutboundRecipients(mail.to);
+  if (recipients.includes(sales)) return { sent: false as const, skipped: true as const };
+  if (originalTo.trim().toLowerCase() === sales) {
+    return { sent: false as const, skipped: true as const };
+  }
+  return sendSimpleEmail({
+    to: sales,
+    subject: mail.subject,
+    text: [
+      `Copy for ${sales}`,
+      `Original recipient: ${originalTo}`,
+      "",
+      mail.text,
+    ].join("\n"),
+    html: `<p style="font-family:Segoe UI,Arial,sans-serif;color:#5c6b7a;font-size:13px">Copy for ${sales}<br/>Original recipient: ${originalTo.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</p>${mail.html}`,
+  });
 }
 
 function resolveCc(mail: SimpleMail, to: string[]) {

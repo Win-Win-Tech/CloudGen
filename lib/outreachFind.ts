@@ -52,7 +52,7 @@ const AUDIENCE =
   /security (company|companies|services|service|agency|agencies|management|guarding)|guarding|facility management|facilities management|integrated facilit|property management|facility services/i;
 
 const NOT_TARGET =
-  /\/blog\/|\/guide\/|sales-guide|email template|cold email|cybersecurity|email security|job openings/i;
+  /\/blog\/|\/guide\/|sales-guide|email template|cold email|cybersecurity|email security|job openings|email list|business list|lead list|buy leads|mailing list/i;
 
 const CONSUMER_MAIL =
   /^(gmail\.com|yahoo\.com|yahoo\.co\.in|aol\.com|hotmail\.com|outlook\.com|live\.com|rediffmail\.com|icloud\.com|proton\.me|protonmail\.com)$/i;
@@ -80,7 +80,7 @@ function queriesForDay(date: Date, segment: OutreachSegment) {
   return [...new Set(picked)].slice(0, 8);
 }
 
-async function fetchText(url: string, timeoutMs = 7000) {
+async function fetchText(url: string, timeoutMs = 4000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -243,13 +243,23 @@ export async function findNewOutreachTargets(opts: {
   const collectLimit = Math.max(opts.need * 4, opts.need);
 
   const queries = queriesForDay(date, opts.segment);
-  for (const query of queries) {
-    if (found.length >= collectLimit) break;
+  const deadline = Date.now() + 28_000;
+  const batches: string[][] = [];
+  for (let i = 0; i < queries.length; i += 4) batches.push(queries.slice(i, i + 4));
+  for (const batch of batches) {
+    if (found.length >= collectLimit || Date.now() > deadline) break;
+    const searched = await Promise.all(
+      batch.map(async (query) => ({ query, ...(await searchPages(query)) })),
+    );
+    for (const item of searched) {
+      if (found.length >= collectLimit || Date.now() > deadline) break;
+      const query = item.query;
+      const urls = item.urls;
+      const snippetEmails = item.snippetEmails;
     const place = countryForQuery(query);
-    const { urls, snippetEmails } = await searchPages(query);
     void snippetEmails;
     const pages = await Promise.all(
-      urls.map(async (url) => ({ url, html: await fetchText(url, 6000) })),
+      urls.slice(0, 4).map(async (url) => ({ url, html: await fetchText(url, 3500) })),
     );
     for (const page of pages) {
       if (!page.html) continue;
@@ -281,6 +291,7 @@ export async function findNewOutreachTargets(opts: {
           source: "search",
         });
       }
+    }
     }
   }
 
