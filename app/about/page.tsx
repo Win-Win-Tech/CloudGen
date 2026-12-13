@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { WhatsAppLink } from "@/components/WhatsAppChat";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { site } from "@/lib/site";
 import { SOLUTIONS, type Solution } from "@/lib/solutions";
@@ -174,6 +175,10 @@ export default function AboutPage() {
               <a className="font-semibold text-[var(--teal-deep)]" href={site.phoneHref}>
                 {site.phone}
               </a>
+              {" · "}
+              <WhatsAppLink className="font-semibold text-[var(--teal-deep)]">
+                WhatsApp
+              </WhatsAppLink>
               {" · "}
               <a
                 className="font-semibold text-[var(--teal-deep)]"

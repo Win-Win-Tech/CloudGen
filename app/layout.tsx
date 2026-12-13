@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Raleway, Source_Sans_3 } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { ClickToChat } from "@/components/ClickToChat";
+import { WhatsAppChat } from "@/components/WhatsAppChat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { TawkTo } from "@/components/TawkTo";
@@ -113,6 +114,7 @@ export default function RootLayout({
         sameAs: [
           site.playStoreUrl,
           site.companyUrl,
+          `https://wa.me/${site.phone.replace(/\D/g, "")}`,
           ...socialProfileUrls(),
         ],
         address: {
@@ -271,6 +273,7 @@ var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
         <main>{children}</main>
         <Footer />
         <ClickToChat />
+        <WhatsAppChat />
         <TawkTo />
         <Analytics />
       </body>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { OpenTawkButton } from "@/components/OpenTawkButton";
+import { WhatsAppLink } from "@/components/WhatsAppChat";
 import { SocialLinks } from "@/components/SocialLinks";
 import { site } from "@/lib/site";
 
@@ -45,9 +46,10 @@ export default async function ContactPage({
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
               <OpenTawkButton className="btn-primary" />
+              <WhatsAppLink className="btn-outline">Chat on WhatsApp</WhatsAppLink>
             </div>
             <p className="mt-2 text-xs text-[var(--steel)]">
-              Use the floating Click to chat button anytime, or call {site.phone}.
+              Use the floating Click to chat or WhatsApp button anytime, or call {site.phone}.
             </p>
           </div>
           <div>
