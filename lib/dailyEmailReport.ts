@@ -3,6 +3,7 @@
  */
 
 import { todaysEmailActivity } from "@/lib/emailCrm";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import {
   outreachEmailSignatureHtml,
   outreachEmailSignatureText,
@@ -69,7 +70,7 @@ export async function buildDailyEmailReport(opts?: {
     activity.outreachToday.filter((r) => r.status === "failed").length +
     nurtureRows.filter((r) => r.status === "failed").length;
 
-  const subject = `[Daily Email Report] ${dateKey} · ${initialSent} outreach · ${followupSent} follow-up(s)`;
+  const subject = smartPatrolPricingSubject(`daily report ${dateKey}`);
 
   const textLines = [
     "CLOUDGEN TECHNOLOGIES — DAILY AUTO EMAIL REPORT",

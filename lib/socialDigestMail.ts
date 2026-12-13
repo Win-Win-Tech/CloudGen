@@ -1,3 +1,4 @@
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import { getSocialLinks, shareUrls } from "@/lib/social";
@@ -19,7 +20,7 @@ export function formatSocialDigest(pack: DailySocialPack) {
   const share = shareUrls(pack.pageUrl, pack.theme);
   const profiles = getSocialLinks();
 
-  const subject = `[Social daily] ${pack.dateKey} · ${pack.theme}`;
+  const subject = smartPatrolPricingSubject(`social daily ${pack.dateKey}`);
 
   const text = [
     `CloudGen daily social pack — ${pack.dateKey}`,

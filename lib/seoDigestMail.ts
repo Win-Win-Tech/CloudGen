@@ -1,3 +1,4 @@
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import type { GaDailyReport } from "@/lib/gaReport";
 import { formatDuration, formatPct } from "@/lib/gaReport";
 import type {
@@ -377,7 +378,7 @@ export function formatSeoDigest(
         ? ` · ${ga.yesterday.sessions} sess yesterday`
         : "";
 
-  const subject = `[SEO daily] ${statusLabel}${trafficHint} · ${site.product} · ${date}`;
+  const subject = smartPatrolPricingSubject(`SEO daily ${date}`);
 
   const failLines =
     report.failing.length === 0

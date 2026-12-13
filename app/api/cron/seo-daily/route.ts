@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { crmSnapshot, processDueFollowups } from "@/lib/crm";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { ensureTodaysDailyBlog } from "@/lib/dailyBlog";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
@@ -33,7 +34,7 @@ function authorized(req: Request) {
  * - Outreach agent: rotate buyer segments, digest to sales, optional prospect sends
  * - Email digests
  *
- * Schedule: vercel.json → 30 4 * * * (10:00 IST)
+ * Schedule: vercel.json → 30 1 * * * (7:00 IST)
  * CRM + outreach stay on this job so we do not exceed Hobby cron limits / intervals.
  */
 export async function GET(req: Request) {
@@ -128,7 +129,7 @@ export async function GET(req: Request) {
     crmSummaryMail = await sendSimpleEmail({
       to: process.env.CRM_DIGEST_TO?.trim() || site.email,
       cc: dailyEmailCc(),
-      subject: `[CRM] ${crmRun.sent} follow-up(s) sent · ${crmRun.completed} sequence(s) done`,
+      subject: smartPatrolPricingSubject("CRM follow-ups"),
       text: lines.join("\n"),
       html: `<pre style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45">${lines
         .map((l) =>

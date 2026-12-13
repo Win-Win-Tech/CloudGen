@@ -1,3 +1,4 @@
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { site } from "@/lib/site";
 
 export type SequenceStep = {
@@ -54,8 +55,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
   {
     key: "day0_thanks",
     delayHours: 0,
-    subject: (name) =>
-      `Thanks ${firstName(name)} — we received your ${site.product} request`,
+    subject: (name) => smartPatrolPricingSubject(firstName(name)),
     text: ({ fullName, organization, interest, unsubscribeUrl }) =>
       [
         `Hi ${firstName(fullName)},`,
@@ -91,8 +91,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
   {
     key: "day2_value",
     delayHours: 48,
-    subject: () =>
-      `${site.product}: QR patrol, attendance & visitor control in one stack`,
+    subject: () => smartPatrolPricingSubject("your team"),
     text: ({ fullName, unsubscribeUrl }) =>
       [
         `Hi ${firstName(fullName)},`,
@@ -128,8 +127,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
   {
     key: "day5_proof",
     delayHours: 120,
-    subject: () =>
-      `How teams use ${site.product} for live accountability`,
+    subject: () => smartPatrolPricingSubject("your team"),
     text: ({ fullName, unsubscribeUrl }) =>
       [
         `Hi ${firstName(fullName)},`,
@@ -169,7 +167,7 @@ export const LEAD_NURTURE_STEPS: SequenceStep[] = [
   {
     key: "day10_cta",
     delayHours: 240,
-    subject: () => `Shall we schedule your ${site.product} demo?`,
+    subject: () => smartPatrolPricingSubject("your team"),
     text: ({ fullName, organization, unsubscribeUrl }) =>
       [
         `Hi ${firstName(fullName)},`,

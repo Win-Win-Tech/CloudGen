@@ -1,4 +1,5 @@
 import type { AnprCampaignPack } from "@/lib/anprCampaignDaily";
+import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { anprCampaignContactBlock } from "@/lib/anprCampaignDaily";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
@@ -65,7 +66,7 @@ export function formatAnprCampaignDigest(
   pack: AnprCampaignPack,
   channels: ChannelStatus,
 ) {
-  const subject = `[ANPR campaign daily] ${pack.dateKey} · ${pack.theme}`;
+  const subject = smartPatrolPricingSubject(`ANPR campaign ${pack.dateKey}`);
   const contact = anprCampaignContactBlock();
   const fbStatus = facebookStatusLine(channels.facebook);
   const ytStatus = youtubeStatusLine(channels.youtube);
