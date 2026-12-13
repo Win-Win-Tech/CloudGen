@@ -1,14 +1,11 @@
 /**
- * Short solution blurbs + subscription pricing for outreach emails.
+ * Professional solution summary for outreach emails.
+ * Covers the core SmartPatrol solutions and CCTV AI surveillance solutions.
  */
 
+import { CCTV_AI_CAMPAIGNS, cctvAiCampaignPath } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
-import {
-  formatINR,
-  SOLUTION_PACKAGES,
-  type SolutionPackage,
-} from "@/lib/solutions";
 
 export type OutreachSolutionCard = {
   name: string;
@@ -53,29 +50,12 @@ export const OUTREACH_SOLUTION_CARDS: OutreachSolutionCard[] = [
   },
 ];
 
-function moneyLine(pkg: SolutionPackage) {
-  if (pkg.quoteOnly || pkg.inrMonthly == null) {
-    return "Quote-only — talk to sales";
-  }
-  const annual = pkg.inrAnnual != null ? formatINR(pkg.inrAnnual) : null;
-  const setup = pkg.inrSetup != null ? formatINR(pkg.inrSetup) : null;
-  const usd =
-    pkg.usdMonthly != null ? ` · ~$${pkg.usdMonthly}/mo USD planning` : "";
-  return `${formatINR(pkg.inrMonthly)}/mo (${pkg.unitLimit})${
-    annual ? ` · Annual ${annual} (10× monthly / 2 months free)` : ""
-  }${setup ? ` · Setup ${setup}` : ""}${usd}`;
-}
-
-export function subscriptionPackagesForEmail() {
-  return SOLUTION_PACKAGES.filter((p) =>
-    ["face", "qr-patrol", "visitor", "vehicle", "workforce-duo", "gate-duo", "site-ops"].includes(
-      p.id,
-    ),
-  ).map((pkg) => ({
-    name: pkg.name,
-    blurb: pkg.blurb,
-    price: moneyLine(pkg),
-    bestFor: pkg.bestFor,
+function cctvSolutionCards() {
+  return CCTV_AI_CAMPAIGNS.map((campaign) => ({
+    name: campaign.shortTitle,
+    flow: campaign.flow,
+    summary: campaign.summary,
+    href: absoluteUrl(cctvAiCampaignPath(campaign.slug)),
   }));
 }
 
@@ -136,18 +116,21 @@ export function productPackText() {
     (s, i) =>
       `${i + 1}. ${s.name} (${s.platform})\n   ${s.blurb}\n   ${s.href}`,
   ).join("\n\n");
-  const packages = subscriptionPackagesForEmail()
-    .map((p) => `• ${p.name} — ${p.price}\n  ${p.blurb}`)
-    .join("\n");
+  const cctv = cctvSolutionCards()
+    .map(
+      (s, i) =>
+        `${i + 1}. ${s.name}\n   ${s.flow}\n   ${s.summary}\n   ${s.href}`,
+    )
+    .join("\n\n");
   return [
-    "SOLUTIONS (short & sweet)",
+    `${site.product} helps security, facility, and operations teams run attendance, patrol, visitor, vehicle, and CCTV AI workflows from one platform.`,
+    `Website: ${site.url}`,
+    "",
+    "CORE SOLUTIONS",
     solutions,
     "",
-    "SUBSCRIPTION MODEL & COST (INR rate card; annual = 10× monthly)",
-    "Ticket Complaints Tracking included on every package.",
-    packages,
-    "",
-    "Vision AI / Industry Suite / Custom Build = quote-only.",
+    "CCTV AI SURVEILLANCE SOLUTIONS",
+    cctv,
     "",
     "FREE DEMO",
     absoluteUrl("/demo"),
@@ -172,28 +155,30 @@ export function productPackHtml() {
       </tr>`,
   ).join("");
 
-  const packages = subscriptionPackagesForEmail()
+  const cctv = cctvSolutionCards()
     .map(
-      (p) => `
+      (s) => `
       <tr>
-        <td style="padding:8px 0;border-bottom:1px solid #e8eef4;vertical-align:top">
-          <strong>${escape(p.name)}</strong><br/>
-          <span style="color:#0b6e4f;font-size:13px;font-weight:600">${escape(p.price)}</span><br/>
-          <span style="color:#5c6b7a;font-size:13px">${escape(p.blurb)}</span>
+        <td style="padding:10px 12px;border-bottom:1px solid #e8eef4;vertical-align:top">
+          <strong>${escape(s.name)}</strong><br/>
+          <span style="color:#0b6e4f;font-size:12px">${escape(s.flow)}</span><br/>
+          <span style="color:#5c6b7a;font-size:13px">${escape(s.summary)}</span><br/>
+          <a href="${escape(s.href)}" style="font-size:13px">View solution</a>
         </td>
       </tr>`,
     )
     .join("");
 
   return `
-    <h3 style="margin:20px 0 8px;font-size:16px">Solutions</h3>
+    <div style="margin:16px 0;padding:16px;border:1px solid #d9e2ec;border-radius:10px;background:#f7fafc">
+      <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#5c6b7a">Solution summary</p>
+      <p style="margin:0;font-size:14px">${escape(site.product)} helps security, facility, and operations teams run attendance, patrol, visitor, vehicle, and CCTV AI workflows from one platform.</p>
+      <p style="margin:8px 0 0;font-size:13px">Website: <a href="${escape(site.url)}">${escape(site.url)}</a></p>
+    </div>
+    <h3 style="margin:20px 0 8px;font-size:16px">Core solutions</h3>
     <table style="width:100%;border-collapse:collapse">${solutions}</table>
-    <h3 style="margin:20px 0 8px;font-size:16px">Subscription model &amp; cost</h3>
-    <p style="margin:0 0 8px;color:#5c6b7a;font-size:13px">
-      Monthly or annual (10× monthly = ~2 months free). Ticket Complaints Tracking included.
-      Vision AI / Industry / Custom = quote-only.
-    </p>
-    <table style="width:100%;border-collapse:collapse">${packages}</table>
+    <h3 style="margin:20px 0 8px;font-size:16px">CCTV AI surveillance solutions</h3>
+    <table style="width:100%;border-collapse:collapse">${cctv}</table>
     <h3 style="margin:20px 0 8px;font-size:16px">Free demo</h3>
     <p style="margin:0 0 12px">
       <a href="${escape(absoluteUrl("/demo"))}" style="display:inline-block;background:#0b6e4f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700">

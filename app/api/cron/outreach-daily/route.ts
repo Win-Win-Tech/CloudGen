@@ -3,7 +3,7 @@ import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 90;
+export const maxDuration = 300;
 
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -16,10 +16,10 @@ function authorized(req: Request) {
  * Daily agentic B2B outreach for SmartPatrol.
  * - Rotates MD/CEO/COO/CSO/Captain × security / FM / PMC / corporate segments
  * - Auto-finds public B2B catalog contacts for today's segment (OUTREACH_AUTO_FIND)
- * - Emails sales a find-list + full product/pricing pack
+ * - Emails sales a find-list and the complete solution summary
  * - Sends to approved prospects when OUTREACH_SEND_ENABLED=true (daily cap)
  *
- * Invoked from seo-daily at 7:00 IST (Hobby cron limit) and available standalone.
+ * Invoked from seo-daily at 8:00 AM IST (Hobby cron limit) and available standalone.
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {

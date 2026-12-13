@@ -16,7 +16,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 90;
+export const maxDuration = 300;
 
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -34,7 +34,7 @@ function authorized(req: Request) {
  * - Outreach agent: rotate buyer segments, digest to sales, optional prospect sends
  * - Email digests
  *
- * Schedule: vercel.json → 30 1 * * * (7:00 IST)
+ * Schedule: vercel.json → 30 2 * * * (8:00 AM IST)
  * CRM + outreach stay on this job so we do not exceed Hobby cron limits / intervals.
  */
 export async function GET(req: Request) {
