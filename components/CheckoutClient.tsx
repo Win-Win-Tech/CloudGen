@@ -1,11 +1,8 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
-import { LocalCurrencyHint } from "@/components/LocalCurrencyHint";
-import {
-  DEFAULT_DISPLAY_CURRENCY,
-  type DisplayCurrencyCode,
-} from "@/lib/fxDisplay";
+import { formatCountryMoney, quoteMarketPackage } from "@/lib/countryPricing";
+import { getSeoCountry } from "@/lib/seoCountries";
 import {
   BillingCycle,
   formatEUR,
@@ -18,7 +15,6 @@ import {
   formatUSD,
   GST_PERCENT_LABEL,
   qtySummary,
-  quotePackage,
   type PackageCurrency,
   SolutionPackageId,
 } from "@/lib/solutions";
@@ -43,6 +39,7 @@ type Props = {
   initialVehicleSites?: number;
   initialBilling: BillingCycle;
   initialCurrency?: PackageCurrency;
+  initialCountry?: string;
   razorpayKeyId: string;
   razorpayReady: boolean;
 };
@@ -72,6 +69,7 @@ export function CheckoutClient({
   initialVehicleSites = 1,
   initialBilling,
   initialCurrency = "INR",
+  initialCountry = "india",
   razorpayKeyId,
   razorpayReady,
 }: Props) {
@@ -84,9 +82,7 @@ export function CheckoutClient({
   const [vehicleSites] = useState(initialVehicleSites);
   const [billing] = useState<BillingCycle>(initialBilling);
   const [currency, setCurrency] = useState<PackageCurrency>(initialCurrency);
-  const [localCurrency, setLocalCurrency] = useState<DisplayCurrencyCode>(
-    DEFAULT_DISPLAY_CURRENCY,
-  );
+  const [countrySlug] = useState(initialCountry);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -100,7 +96,7 @@ export function CheckoutClient({
   );
   const packageQuote = useMemo(
     () =>
-      quotePackage(
+      quoteMarketPackage(
         packageId,
         billing,
         {
@@ -110,15 +106,24 @@ export function CheckoutClient({
           vehicleSites,
         },
         currency,
+        countrySlug,
       ),
-    [packageId, billing, users, codes, visitorSites, vehicleSites, currency],
+    [packageId, billing, users, codes, visitorSites, vehicleSites, currency, countrySlug],
   );
+
+  function formatLocal(amount: number | null | undefined) {
+    if (amount == null) return "";
+    const code = packageQuote.localCurrency;
+    if (!code || code === "INR") return formatINR(amount);
+    if (code === "USD") return formatUSD(amount);
+    return formatCountryMoney(amount, code);
+  }
 
   const summary =
     mode === "package"
       ? {
           title: packageQuote.pkg.name,
-          subtitle: `${qtySummary(packageQuote.dims, packageQuote.qty)} · ${billing} · ${currency}`,
+          subtitle: `${qtySummary(packageQuote.dims, packageQuote.qty)} · ${billing} · ${packageQuote.localCurrency || currency}`,
           periodInr: packageQuote.inrPeriod,
           setupInr: packageQuote.inrSetup,
           subtotalInr: packageQuote.inrSubtotal,
@@ -126,17 +131,17 @@ export function CheckoutClient({
           payInr: packageQuote.inrDue,
           taxMode: packageQuote.taxMode,
           usdList:
-            packageQuote.usdPeriod != null
-              ? `${formatUSD(packageQuote.usdPeriod)} period` +
-                (packageQuote.usdSetup != null
-                  ? ` + ${formatUSD(packageQuote.usdSetup)} setup`
+            packageQuote.localPeriod != null
+              ? `${formatLocal(packageQuote.localPeriod)} period` +
+                (packageQuote.localSetup != null
+                  ? ` + ${formatLocal(packageQuote.localSetup)} setup`
                   : "")
               : null,
           eurList: null as string | null,
           detail: packageQuote.needsQuote
             ? "This package requires a custom quote from sales."
-            : currency === "USD"
-              ? "USD / export billing under LUT — GST nil. Razorpay collects the INR equivalent."
+            : countrySlug !== "india" || currency === "USD"
+              ? `${packageQuote.localCurrency || "USD"} market price billed under LUT — GST nil. Razorpay collects the INR equivalent. Annual billing charges 10 months.`
               : "Domestic INR billing with 18% GST. Razorpay collects INR.",
           canPay: !packageQuote.needsQuote && Boolean(packageQuote.inrDue),
         }
@@ -177,6 +182,7 @@ export function CheckoutClient({
                 packageId,
                 billing,
                 currency,
+                country: countrySlug,
                 users,
                 codes,
                 visitorSites,
@@ -292,7 +298,7 @@ export function CheckoutClient({
             <>
               {summary.usdList ? (
                 <div className="flex justify-between gap-4 border-t border-[var(--line)] pt-3">
-                  <dt className="text-[var(--steel)]">List (USD)</dt>
+                  <dt className="text-[var(--steel)]">List ({packageQuote.localCurrency || "USD"})</dt>
                   <dd className="font-semibold">{summary.usdList}</dd>
                 </div>
               ) : null}
@@ -337,6 +343,14 @@ export function CheckoutClient({
                   <dd className="font-semibold">Nil (LUT)</dd>
                 </div>
               ) : null}
+              {mode === "package" && packageQuote.localCurrency && packageQuote.localCurrency !== "INR" ? (
+                <div className="flex justify-between gap-4 border-t border-[var(--line)] pt-3">
+                  <dt className="font-semibold text-[var(--ink)]">Market total</dt>
+                  <dd className="display text-2xl font-extrabold text-[var(--teal-deep)]">
+                    {formatLocal((packageQuote.localPeriod ?? 0) + (packageQuote.localSetup ?? 0))}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-4 border-t border-[var(--line)] pt-3">
                 <dt className="font-semibold text-[var(--ink)]">Pay with Razorpay</dt>
                 <dd className="display text-2xl font-extrabold text-[var(--teal-deep)]">
@@ -346,16 +360,15 @@ export function CheckoutClient({
             </>
           ) : null}
         </dl>
-        {mode === "package" &&
-        currency === "USD" &&
-        packageQuote.usdPeriod != null ? (
-          <LocalCurrencyHint
-            className="mt-4"
-            usdPeriod={packageQuote.usdPeriod}
-            usdSetup={packageQuote.usdSetup}
-            value={localCurrency}
-            onChange={setLocalCurrency}
-          />
+        {mode === "package" && packageQuote.localPeriod != null ? (
+          <p className="mt-4 text-sm text-[var(--navy)]">
+            Market price {formatLocal(packageQuote.localPeriod)}
+            {billing === "annual" ? " for the year" : " per month"}
+            {packageQuote.localSetup != null
+              ? `, plus ${formatLocal(packageQuote.localSetup)} setup`
+              : ""}
+            . Annual billing charges 10 months, so the last 2 months are free.
+          </p>
         ) : null}
         <p className="mt-4 text-xs leading-relaxed text-[var(--steel)]">
           {summary.detail} Online payments are processed securely by Razorpay for{" "}
@@ -380,33 +393,41 @@ export function CheckoutClient({
         {mode === "package" ? (
           <div>
             <p className="text-sm font-semibold">Billing currency</p>
-            <div className="mt-2 inline-flex rounded-md border border-[var(--line)] bg-white p-1">
-              <button
-                type="button"
-                className={`rounded px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${
-                  currency === "USD"
-                    ? "bg-[var(--teal-deep)] text-white"
-                    : "text-[var(--steel)]"
-                }`}
-                onClick={() => setCurrency("USD")}
-              >
-                USD · LUT (0% GST)
-              </button>
-              <button
-                type="button"
-                className={`rounded px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${
-                  currency === "INR"
-                    ? "bg-[var(--teal-deep)] text-white"
-                    : "text-[var(--steel)]"
-                }`}
-                onClick={() => setCurrency("INR")}
-              >
-                INR · +18% GST
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-[var(--steel)]">
-              Choose USD for export (LUT). Choose INR for domestic India billing with GST.
-            </p>
+            {countrySlug === "india" ? (
+              <>
+                <div className="mt-2 inline-flex rounded-md border border-[var(--line)] bg-white p-1">
+                  <button
+                    type="button"
+                    className={`rounded px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${
+                      currency === "USD"
+                        ? "bg-[var(--teal-deep)] text-white"
+                        : "text-[var(--steel)]"
+                    }`}
+                    onClick={() => setCurrency("USD")}
+                  >
+                    USD · LUT (0% GST)
+                  </button>
+                  <button
+                    type="button"
+                    className={`rounded px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${
+                      currency === "INR"
+                        ? "bg-[var(--teal-deep)] text-white"
+                        : "text-[var(--steel)]"
+                    }`}
+                    onClick={() => setCurrency("INR")}
+                  >
+                    INR · +18% GST
+                  </button>
+                </div>
+                <p className="mt-2 text-xs text-[var(--steel)]">
+                  Choose USD for the US list billed under LUT. Choose INR for domestic India billing with GST.
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-[var(--steel)]">
+                {getSeoCountry(countrySlug)?.name || countrySlug} pricing is billed in the local list and collected in INR under LUT.
+              </p>
+            )}
           </div>
         ) : null}
         <label className="block text-sm font-semibold">

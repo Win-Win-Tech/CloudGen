@@ -811,7 +811,7 @@ export function countrySections(country: SeoCountry) {
     {
       heading: `Why ${country.shortName} teams evaluate SmartPatrol`,
       body: [
-        `Clear USD packaging with ${country.currencyHint} planning hints on Pricing, Android Guards workflows for field connectivity, and regional demos mapped to your SOPs.`,
+        `Published monthly and annual prices in ${country.currencyHint} for ${country.name}, with the last 2 months free on annual billing, Android Guards workflows for field connectivity, and regional demos mapped to your SOPs.`,
         `Start with one module on a pilot site in ${country.hubs[0] || country.name}, then expand to Workforce Duo, Gate Duo or Site Ops Suite.`,
       ],
     },
@@ -830,7 +830,7 @@ export function countryFaqs(country: SeoCountry) {
     },
     {
       q: "How is pricing shown for international buyers?",
-      a: `Packages are published with USD commercial packaging and ${country.currencyHint} planning hints on the Pricing page. Domestic India checkout can use INR + GST where applicable.`,
+      a: `Packages for ${country.name} are published in ${country.currencyHint}, with monthly billing and annual billing at 10 times the monthly price so the last 2 months are free. Domestic India checkout can use INR + GST where applicable.`,
     },
   ];
 }

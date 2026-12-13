@@ -231,11 +231,11 @@ export type SolutionPackage = {
   inrAnnual: number | null;
   /** One-time setup / onboarding in INR. */
   inrSetup: number | null;
-  /** USD display / LUT equivalent derived from INR. */
+  /** USD display price for the US competitive list. */
   usdMonthly: number | null;
-  /** USD billed for one year — derived from INR annual. */
+  /** USD billed for one year — 10× the US monthly price. */
   usdAnnual: number | null;
-  /** One-time setup / onboarding in USD (derived). */
+  /** One-time setup / onboarding in USD for the US list. */
   usdSetup: number | null;
   solutionIds: string[];
   highlights: string[];
@@ -260,6 +260,17 @@ export function usdToInr(usd: number) {
   return Math.round(usd * USD_TO_INR);
 }
 
+/** US competitive monthly and setup list for paid packages. Annual is 10× monthly. */
+const US_LIST: Record<string, { monthly: number; setup: number }> = {
+  face: { monthly: 49, setup: 29 },
+  "qr-patrol": { monthly: 59, setup: 29 },
+  visitor: { monthly: 79, setup: 39 },
+  vehicle: { monthly: 89, setup: 39 },
+  "workforce-duo": { monthly: 99, setup: 49 },
+  "gate-duo": { monthly: 149, setup: 59 },
+  "site-ops": { monthly: 249, setup: 89 },
+};
+
 function pricedPackage(opts: {
   id: SolutionPackageId;
   name: string;
@@ -273,15 +284,16 @@ function pricedPackage(opts: {
   bestFor: string;
 }): SolutionPackage {
   const inrAnnual = annualFromMonthly(opts.inrMonthly);
+  const us = US_LIST[opts.id];
   return {
     ...opts,
     quoteOnly: false,
     inrMonthly: opts.inrMonthly,
     inrAnnual,
     inrSetup: opts.inrSetup,
-    usdMonthly: inrToUsd(opts.inrMonthly),
-    usdAnnual: inrToUsd(inrAnnual),
-    usdSetup: inrToUsd(opts.inrSetup),
+    usdMonthly: us?.monthly ?? inrToUsd(opts.inrMonthly),
+    usdAnnual: us ? annualFromMonthly(us.monthly) : inrToUsd(inrAnnual),
+    usdSetup: us?.setup ?? inrToUsd(opts.inrSetup),
   };
 }
 
