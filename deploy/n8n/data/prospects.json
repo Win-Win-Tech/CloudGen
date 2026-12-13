@@ -1,0 +1,470 @@
+[
+  {
+    "email": "corporatesales@sisindia.com",
+    "organization": "SIS Limited",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sisindia.com",
+    "contactName": "Corporate Sales Desk",
+    "industries": [
+      "multi-site-agency",
+      "manufacturing",
+      "industrial-park",
+      "logistics"
+    ]
+  },
+  {
+    "email": "sisgroup.enquiries@sisindia.com",
+    "organization": "SIS Limited",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sisindia.com",
+    "industries": [
+      "multi-site-agency",
+      "residential",
+      "commercial-real-estate"
+    ]
+  },
+  {
+    "email": "enquiries@in.g4s.com",
+    "organization": "G4S Secure Solutions India",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.g4s.com/en-in",
+    "industries": [
+      "multi-site-agency",
+      "manufacturing",
+      "logistics",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "wecare@in.g4s.com",
+    "organization": "G4S Secure Solutions India",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.g4s.com/en-in",
+    "industries": [
+      "it-software",
+      "commercial-real-estate",
+      "healthcare"
+    ]
+  },
+  {
+    "email": "info@peregrine-security.com",
+    "organization": "Peregrine Guarding (Tenon Group)",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.peregrine-security.com",
+    "industries": [
+      "multi-site-agency",
+      "it-software",
+      "commercial-real-estate"
+    ]
+  },
+  {
+    "email": "contact@checkmateservices.com",
+    "organization": "Checkmate Services",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.checkmateservices.com",
+    "industries": [
+      "multi-site-agency",
+      "manufacturing",
+      "industrial-park"
+    ]
+  },
+  {
+    "email": "sales@cissindia.co.in",
+    "organization": "CISS Services Ltd",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://cissindia.co.in",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "manufacturing"
+    ]
+  },
+  {
+    "email": "info@cissindia.co.in",
+    "organization": "CISS Services Ltd",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://cissindia.co.in",
+    "industries": [
+      "it-software",
+      "commercial-real-estate",
+      "healthcare"
+    ]
+  },
+  {
+    "email": "sales@s3fm.co.in",
+    "organization": "S3FM (Shree Samartha Security & Facility Management)",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.s3fm.co.in",
+    "industries": [
+      "multi-site-agency",
+      "residential",
+      "commercial-real-estate"
+    ]
+  },
+  {
+    "email": "sales@ipfchennai.com",
+    "organization": "IPF Group of Companies",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://ipfchennai.com",
+    "industries": [
+      "multi-site-agency",
+      "manufacturing",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "bd@cadmanifms.com",
+    "organization": "Cadman Security Services Pvt Ltd",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://cadmanifms.com",
+    "industries": [
+      "multi-site-agency",
+      "manufacturing",
+      "industrial-park"
+    ]
+  },
+  {
+    "email": "info@zauca.in",
+    "organization": "Zauca Facility & Security Services",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://security.zauca.in",
+    "industries": [
+      "it-software",
+      "manufacturing",
+      "healthcare",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "sales@crestforceindia.com",
+    "organization": "Crest Force India",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.crestforceindia.com",
+    "notes": "Public sales inbox listed on agency directories",
+    "industries": [
+      "multi-site-agency",
+      "residential",
+      "logistics"
+    ]
+  },
+  {
+    "email": "info@crestforceindia.com",
+    "organization": "Crest Force India",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.crestforceindia.com",
+    "industries": [
+      "commercial-real-estate",
+      "healthcare",
+      "multi-site-agency"
+    ]
+  },
+  {
+    "email": "corpsales@sisprosegur.com",
+    "organization": "SIS Prosegur Cash Services",
+    "companyType": "security-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sisindia.com",
+    "industries": [
+      "logistics",
+      "multi-site-agency",
+      "commercial-real-estate"
+    ]
+  },
+  {
+    "email": "esales@techsisindia.com",
+    "organization": "TechSIS India",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sisindia.com",
+    "industries": [
+      "it-software",
+      "manufacturing",
+      "commercial-real-estate"
+    ]
+  },
+  {
+    "email": "Bdindia.IN.APAC@sodexo.com",
+    "organization": "Sodexo India",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sodexo.in",
+    "contactName": "Business Development Desk",
+    "industries": [
+      "it-software",
+      "manufacturing",
+      "healthcare",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "issin-marketing.comm@in.issworld.com",
+    "organization": "ISS Facility Services India",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.in.issworld.com",
+    "industries": [
+      "it-software",
+      "commercial-real-estate",
+      "healthcare",
+      "manufacturing"
+    ]
+  },
+  {
+    "email": "issin-info@in.issworld.com",
+    "organization": "ISS Facility Services India",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.in.issworld.com",
+    "industries": [
+      "campus-education",
+      "hospitality",
+      "logistics"
+    ]
+  },
+  {
+    "email": "ifmsales@quesscorp.com",
+    "organization": "Quess IFMS",
+    "companyType": "facility-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://fms.quesscorp.com",
+    "industries": [
+      "it-software",
+      "manufacturing",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "sales@cissindia.co.in",
+    "organization": "CISS Property & Facility Solutions",
+    "companyType": "property-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://cissindia.co.in/property-management-solutions/",
+    "industries": [
+      "residential",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "Bdindia.IN.APAC@sodexo.com",
+    "organization": "Sodexo India \u2014 Corporate Campus Ops",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sodexo.in",
+    "notes": "Campus FM partner desk \u2014 useful for corporate security stack intros",
+    "industries": [
+      "it-software",
+      "healthcare",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "corporatesales@sisindia.com",
+    "organization": "SIS Limited \u2014 Corporate Guarding Desk",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sisindia.com",
+    "industries": [
+      "manufacturing",
+      "logistics",
+      "hospitality",
+      "it-software"
+    ]
+  },
+  {
+    "email": "enquiries@in.g4s.com",
+    "organization": "G4S India \u2014 Enterprise Risk Desk",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.g4s.com/en-in",
+    "industries": [
+      "manufacturing",
+      "logistics",
+      "healthcare"
+    ]
+  },
+  {
+    "email": "info@peregrine-security.com",
+    "organization": "Peregrine Guarding \u2014 Corporate Accounts",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.peregrine-security.com",
+    "industries": [
+      "it-software",
+      "hospitality",
+      "manufacturing"
+    ]
+  },
+  {
+    "email": "bd@cadmanifms.com",
+    "organization": "Cadman \u2014 Corporate & Industrial Sites",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://cadmanifms.com",
+    "industries": [
+      "manufacturing",
+      "logistics",
+      "it-software"
+    ]
+  },
+  {
+    "email": "sales@ipfchennai.com",
+    "organization": "IPF Chennai \u2014 Corporate Security Solutions",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://ipfchennai.com",
+    "industries": [
+      "manufacturing",
+      "healthcare",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "sales@s3fm.co.in",
+    "organization": "S3FM \u2014 Corporate & Retail Security",
+    "companyType": "corporate-security",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.s3fm.co.in",
+    "industries": [
+      "hospitality",
+      "logistics",
+      "it-software"
+    ]
+  },
+  {
+    "email": "contact@checkmateservices.com",
+    "organization": "Checkmate \u2014 Security Advisory & Solutions",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.checkmateservices.com",
+    "industries": [
+      "it-software",
+      "manufacturing",
+      "commercial-real-estate",
+      "healthcare"
+    ]
+  },
+  {
+    "email": "info@peregrine-security.com",
+    "organization": "Peregrine \u2014 Integrated Security Advisory",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.peregrine-security.com",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "it-software"
+    ]
+  },
+  {
+    "email": "sales@cissindia.co.in",
+    "organization": "CISS \u2014 Security Consultancy Desk",
+    "companyType": "security-consultant",
+    "region": "india",
+    "country": "India",
+    "website": "https://cissindia.co.in",
+    "industries": [
+      "commercial-real-estate",
+      "healthcare",
+      "manufacturing"
+    ]
+  },
+  {
+    "email": "info@zauca.in",
+    "organization": "Zauca \u2014 Property & Soft Services",
+    "companyType": "property-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://security.zauca.in",
+    "industries": [
+      "residential",
+      "commercial-real-estate",
+      "campus-education",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "ifmsales@quesscorp.com",
+    "organization": "Quess IFMS \u2014 Property Ops Partners",
+    "companyType": "property-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://fms.quesscorp.com",
+    "industries": [
+      "commercial-real-estate",
+      "residential",
+      "hospitality",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "issin-info@in.issworld.com",
+    "organization": "ISS India \u2014 Property & Workplace",
+    "companyType": "property-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.in.issworld.com",
+    "industries": [
+      "commercial-real-estate",
+      "hospitality",
+      "campus-education"
+    ]
+  },
+  {
+    "email": "Bdindia.IN.APAC@sodexo.com",
+    "organization": "Sodexo India \u2014 Workplace & Property Experience",
+    "companyType": "property-management",
+    "region": "india",
+    "country": "India",
+    "website": "https://www.sodexo.in",
+    "industries": [
+      "commercial-real-estate",
+      "hospitality",
+      "campus-education"
+    ]
+  }
+]

@@ -41,3 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 __pycache__/
+
+# n8n lead service dependencies
+deploy/n8n/leads/node_modules
+deploy/n8n/.env
+deploy/n8n/owner-credentials.txt
+deploy/n8n/backups

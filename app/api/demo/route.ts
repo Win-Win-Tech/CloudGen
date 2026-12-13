@@ -19,6 +19,7 @@ import {
   assessLeadSpam,
   silentSpamResponse,
 } from "@/lib/spamGuard";
+import { forwardLeadToN8n } from "@/lib/n8nLead";
 
 const schema = z.object({
   fullName: z.string().min(2).max(120),
@@ -117,6 +118,17 @@ export async function POST(request: Request) {
       } catch (mailError) {
         console.error("[mail]", mailError);
       }
+
+      await forwardLeadToN8n({
+        id,
+        kind: body.kind === "contact" ? "contact" : "demo",
+        fullName: body.fullName,
+        email: body.email,
+        phone: body.phone,
+        organization: body.organization,
+        interest: body.interest,
+        message: body.message,
+      });
 
       return NextResponse.json({
         ok: true,
@@ -244,6 +256,17 @@ export async function POST(request: Request) {
     } catch (mailError) {
       console.error("[mail] demo credentials", mailError);
     }
+
+    await forwardLeadToN8n({
+      id: account.id,
+      kind: "demo-test",
+      fullName: body.fullName,
+      email: body.email,
+      phone: body.phone,
+      organization: body.organization,
+      interest: body.interest,
+      message: body.message,
+    });
 
     return NextResponse.json({
       ok: true,

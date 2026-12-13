@@ -1,0 +1,12 @@
+services:
+  postgres:
+    network_mode: host
+  leads:
+    network_mode: host
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:5432/${POSTGRES_DB}
+  n8n:
+    network_mode: host
+    environment:
+      DB_POSTGRESDB_HOST: 127.0.0.1
+      N8N_LISTEN_ADDRESS: 127.0.0.1
