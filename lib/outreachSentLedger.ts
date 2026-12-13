@@ -353,8 +353,12 @@ async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
         collectTodayOutreach(today, payload, todayKey, box);
         if ((todayDebug.samples?.length || 0) < 6) {
           const subjects = [...payload.matchAll(/^Subject:\s*(.+)$/gim)]
-            .slice(-3)
-            .map((match) => match[1].trim().slice(0, 90));
+            .slice(-4)
+            .map((match) => {
+              const raw = match[1].trim();
+              const decoded = decodeMimeWords(unfoldHeader(raw));
+              return `${decoded.slice(0, 70)} | match=${/free demo\s*&\s*clear pricing for/i.test(decoded)}`;
+            });
           todayDebug.samples?.push({
             box,
             length: payload.length,
