@@ -127,13 +127,13 @@ export const SOLUTIONS = [
 ];
 
 export const PACKAGES = [
-  ["Smart Patrol Attendance", "₹2,500/mo up to 25 users", "₹25,000/year", "Setup ₹1,500"],
-  ["Smart Patrol Checkpoint", "₹2,500/mo up to 25 codes", "₹25,000/year", "Setup ₹1,500"],
-  ["Smart Patrol QR Visitor Pass", "₹3,000/mo per site up to 25 users", "₹30,000/year", "Setup ₹2,000"],
-  ["Smart Patrol ANPR Vehicle", "₹3,000/mo per site per CCTV camera", "₹30,000/year", "Setup ₹2,000"],
-  ["Smart Patrol Workforce Duo", "₹4,500/mo", "₹45,000/year", "Setup ₹2,500"],
-  ["Smart Patrol Gate Duo", "₹5,300/mo", "₹53,000/year", "Setup ₹3,000"],
-  ["Smart Patrol Site Ops Suite", "₹8,500/mo", "₹85,000/year", "Setup ₹5,000"],
+  ["Smart Patrol Attendance", "₹1,500/mo up to 25 users", "₹15,000/year", "Setup ₹890"],
+  ["Smart Patrol Checkpoint", "₹1,810/mo up to 25 codes", "₹18,100/year", "Setup ₹890"],
+  ["Smart Patrol QR Visitor Pass", "₹2,420/mo per site up to 25 users", "₹24,200/year", "Setup ₹1,200"],
+  ["Smart Patrol ANPR Vehicle", "₹2,730/mo per site per CCTV camera", "₹27,300/year", "Setup ₹1,200"],
+  ["Smart Patrol Workforce Duo", "₹3,040/mo", "₹30,400/year", "Setup ₹1,500"],
+  ["Smart Patrol Gate Duo", "₹4,570/mo", "₹45,700/year", "Setup ₹1,810"],
+  ["Smart Patrol Site Ops Suite", "₹7,640/mo", "₹76,400/year", "Setup ₹2,730"],
 ];
 
 export function signatureText() {

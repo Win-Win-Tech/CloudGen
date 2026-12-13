@@ -169,7 +169,7 @@ export default function RootLayout({
           availability: "https://schema.org/InStock",
           url: absoluteUrl("/pricing"),
           description:
-            "From ₹2,500 / month for Smart Patrol Attendance (Ticket Complaints Tracking included)",
+            "From ₹1,500 / month for Smart Patrol Attendance (Ticket Complaints Tracking included)",
         },
         aggregateRating: {
           "@type": "AggregateRating",
