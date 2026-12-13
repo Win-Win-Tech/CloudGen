@@ -267,7 +267,8 @@ function collectTodayOutreach(
       header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "",
     );
     const body = block.slice(0, 6_000);
-    const outreachSubject = /free demo\s*&\s*clear pricing for/i.test(subject);
+    const outreachSubject =
+      /smartpatrol/i.test(subject) && /free demo/i.test(subject);
     const outreachBody = /Unsubscribe from outreach emails|Unsubscribe:/i.test(body);
     if (!outreachSubject && !outreachBody) continue;
     if (DIGEST_SUBJECT.test(subject)) continue;
@@ -357,7 +358,7 @@ async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
             .map((match) => {
               const raw = match[1].trim();
               const decoded = decodeMimeWords(unfoldHeader(raw));
-              return `${decoded.slice(0, 70)} | match=${/free demo\s*&\s*clear pricing for/i.test(decoded)}`;
+              return `${decoded.slice(0, 70)} | match=${/smartpatrol/i.test(decoded) && /free demo/i.test(decoded)}`;
             });
           todayDebug.samples?.push({
             box,
