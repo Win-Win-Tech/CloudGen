@@ -175,7 +175,7 @@ async function fetchMailboxText(client: ImapClient, mailbox: string) {
     .slice(-220);
   if (!ids.length) return "";
   return client.command(
-    `FETCH ${ids.join(",")} (BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)] BODY.PEEK[TEXT]<0.3000>)`,
+    `FETCH ${ids.join(",")} (INTERNALDATE BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)] BODY.PEEK[TEXT]<0.3000>)`,
   );
 }
 
@@ -210,29 +210,95 @@ function decodeMimeWords(value: string) {
   );
 }
 
-function collectTodayOutreach(today: Set<string>, payload: string, todayKey: string) {
-  const headerBlocks = payload.split(/BODY\[HEADER\.FIELDS/i).slice(1);
-  for (const block of headerBlocks) {
-    const header = unfoldHeader(block.slice(0, 2_500));
+function parseInternalDate(raw: string) {
+  const match = raw.match(
+    /(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})/,
+  );
+  if (!match) return null;
+  const months: Record<string, string> = {
+    Jan: "01",
+    Feb: "02",
+    Mar: "03",
+    Apr: "04",
+    May: "05",
+    Jun: "06",
+    Jul: "07",
+    Aug: "08",
+    Sep: "09",
+    Oct: "10",
+    Nov: "11",
+    Dec: "12",
+  };
+  const month = months[match[2]];
+  if (!month) return null;
+  const zone = `${match[7].slice(0, 3)}:${match[7].slice(3)}`;
+  const parsed = new Date(
+    `${match[3]}-${month}-${match[1].padStart(2, "0")}T${match[4]}:${match[5]}:${match[6]}${zone}`,
+  );
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export type MailboxTodayDebug = {
+  boxes: Array<{ box: string; blocks: number; outreach: number; today: number }>;
+  sampleDates: string[];
+  sampleSubjects: string[];
+};
+
+const todayDebug: MailboxTodayDebug = { boxes: [], sampleDates: [], sampleSubjects: [] };
+
+function collectTodayOutreach(
+  today: Set<string>,
+  payload: string,
+  todayKey: string,
+  box: string,
+) {
+  const parts = payload.split(/(?=\* \d+ FETCH )/i);
+  const blocks = parts.length > 1 ? parts : payload.split(/BODY\[HEADER\.FIELDS/i).slice(1);
+  const stat = { box, blocks: blocks.length, outreach: 0, today: 0 };
+  for (const block of blocks) {
+    const header = unfoldHeader(block.slice(0, 3_500));
     const subject = decodeMimeWords(
       header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "",
     );
-    const body = block.slice(0, 4_500);
+    const body = block.slice(0, 6_000);
     const outreachSubject = /free demo\s*&\s*clear pricing for/i.test(subject);
     const outreachBody = /Unsubscribe from outreach emails|Unsubscribe:/i.test(body);
     if (!outreachSubject && !outreachBody) continue;
     if (DIGEST_SUBJECT.test(subject)) continue;
+    stat.outreach += 1;
     const dateRaw = header.match(/^Date:\s*(.+)$/im)?.[1]?.trim() || "";
-    const parsed = dateRaw ? new Date(dateRaw) : null;
-    if (!parsed || Number.isNaN(parsed.getTime())) continue;
-    if (istDateKey(parsed) !== todayKey) continue;
+    const internalRaw = block.match(/INTERNALDATE "([^"]+)"/i)?.[1] || "";
+    const parsed =
+      (dateRaw ? new Date(dateRaw) : null) ||
+      (internalRaw ? parseInternalDate(internalRaw) : null);
+    if (todayDebug.sampleDates.length < 8) {
+      todayDebug.sampleDates.push(`${dateRaw || "-"} | ${internalRaw || "-"}`);
+      todayDebug.sampleSubjects.push(subject.slice(0, 80) || "(no subject)");
+    }
+    const when =
+      parsed && !Number.isNaN(parsed.getTime())
+        ? parsed
+        : internalRaw
+          ? parseInternalDate(internalRaw)
+          : null;
+    if (!when || Number.isNaN(when.getTime())) continue;
+    if (istDateKey(when) !== todayKey) continue;
     const toLine = header.match(/^To:\s*(.+)$/im)?.[1] || "";
-    for (const email of extractEmails(toLine)) {
+    const ccLine = header.match(/^Cc:\s*(.+)$/im)?.[1] || "";
+    let added = false;
+    for (const email of extractEmails(`${toLine} ${ccLine}`)) {
       const addr = normalizeOutreachEmail(email);
       if (!addr.includes("@") || ownAddress(addr)) continue;
       today.add(addr);
+      added = true;
     }
+    if (added) stat.today += 1;
   }
+  todayDebug.boxes.push(stat);
+}
+
+export function outreachTodayDebug() {
+  return todayDebug;
 }
 
 function collectFromMailbox(sent: Set<string>, payload: string) {
@@ -270,11 +336,14 @@ async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
     const boxes = ["INBOX", "INBOX.Sent", "Sent", "INBOX.Sent Messages"];
     let readAny = false;
     const todayKey = istDateKey(new Date());
+    todayDebug.boxes = [];
+    todayDebug.sampleDates = [];
+    todayDebug.sampleSubjects = [];
     for (const box of boxes) {
       try {
         const payload = await fetchMailboxText(client, box);
         collectFromMailbox(sent, payload);
-        collectTodayOutreach(today, payload, todayKey);
+        collectTodayOutreach(today, payload, todayKey, box);
         readAny = true;
       } catch {
         // Folder may not exist on this mailbox.

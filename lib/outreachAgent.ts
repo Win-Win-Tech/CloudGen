@@ -25,6 +25,7 @@ import { findNewOutreachTargets } from "@/lib/outreachFind";
 import {
   loadOutreachSentLedger,
   normalizeOutreachEmail,
+  outreachTodayDebug,
   saveOutreachSentLedger,
 } from "@/lib/outreachSentLedger";
 import { processDueOutreachFollowups } from "@/lib/outreachFollowups";
@@ -639,6 +640,9 @@ export async function runOutreachDailyAgent(date = new Date()) {
     alreadyToday,
     remainingToday,
     rateLimited,
+    mailboxRead: history.mailboxRead,
+    todayCountKnown: history.todayCountKnown,
+    todayDebug: outreachTodayDebug(),
     sent,
     failed,
     skipped,
