@@ -538,7 +538,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
           results.push({ email: prospect.email, status: "failed", error });
         }
       }
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await new Promise((resolve) => setTimeout(resolve, 150));
     } else if (!sendEnabled) {
     skipped += 1;
     results.push({
