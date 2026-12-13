@@ -189,12 +189,38 @@ function unfoldHeader(header: string) {
   return header.replace(/\r?\n[ \t]+/g, " ");
 }
 
+function decodeMimeWords(value: string) {
+  return value.replace(
+    /=\?([^?]+)\?([bqBQ])\?([^?]*)\?=/g,
+    (_all, _charset, encoding: string, text: string) => {
+      try {
+        if (encoding.toLowerCase() === "b") {
+          return Buffer.from(text, "base64").toString("utf8");
+        }
+        const bytes = text
+          .replace(/_/g, " ")
+          .replace(/=([0-9A-F]{2})/gi, (_m, hex: string) =>
+            String.fromCharCode(parseInt(hex, 16)),
+          );
+        return Buffer.from(bytes, "latin1").toString("utf8");
+      } catch {
+        return text;
+      }
+    },
+  );
+}
+
 function collectTodayOutreach(today: Set<string>, payload: string, todayKey: string) {
   const headerBlocks = payload.split(/BODY\[HEADER\.FIELDS/i).slice(1);
   for (const block of headerBlocks) {
     const header = unfoldHeader(block.slice(0, 2_500));
-    const subject = header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "";
-    if (!/free demo & clear pricing for/i.test(subject)) continue;
+    const subject = decodeMimeWords(
+      header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "",
+    );
+    const body = block.slice(0, 4_500);
+    const outreachSubject = /free demo\s*&\s*clear pricing for/i.test(subject);
+    const outreachBody = /Unsubscribe from outreach emails|Unsubscribe:/i.test(body);
+    if (!outreachSubject && !outreachBody) continue;
     if (DIGEST_SUBJECT.test(subject)) continue;
     const dateRaw = header.match(/^Date:\s*(.+)$/im)?.[1]?.trim() || "";
     const parsed = dateRaw ? new Date(dateRaw) : null;
