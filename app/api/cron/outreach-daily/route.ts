@@ -26,9 +26,15 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await runOutreachDailyAgent();
-  return NextResponse.json({
-    ok: result.digest.sent || result.sent > 0 || result.sendEnabled === false,
-    ...result,
-  });
+  try {
+    const result = await runOutreachDailyAgent();
+    return NextResponse.json({
+      ok: result.digest.sent || result.sent > 0 || result.sendEnabled === false,
+      ...result,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "outreach agent failed";
+    const stack = err instanceof Error ? err.stack?.split("\n").slice(0, 8).join("\n") : "";
+    return NextResponse.json({ ok: false, error: message, stack }, { status: 500 });
+  }
 }
