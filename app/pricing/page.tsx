@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Pricing | Guard Tour & Attendance Packages India",
-  description: `${site.product} pricing — Attendance & Checkpoint from ₹2,500/mo, Visitor & Vehicle from ₹3,000/site. Annual = 10× monthly. INR GST or USD LUT. Ticket Complaints Tracking included.`,
+  description: `${site.product} pricing — Attendance & Checkpoint from ₹2,500/mo in India, with APAC, EMEA and US monthly and annual prices for each market. Annual = 10× monthly, so the last 2 months are free. Ticket Complaints Tracking included.`,
   keywords: [
     "SmartPatrol pricing",
     "Smart Patrol packages",
@@ -16,7 +16,12 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ country?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <div className="pb-12">
       <section className="border-b border-[var(--line)] bg-white py-6">
@@ -25,13 +30,14 @@ export default function PricingPage() {
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
             Choose Monthly or Annual (2 months free). Drag the capacity slider —
             amounts recalculate from the sheet slabs (25→100 users/codes, per-site
-            gate modules). Switch currency for INR, USD (LUT) or local estimates.
+            gate modules). Select a country to see monthly and annual prices set
+            for that market. India stays on the INR rate card. USD uses the US list.
           </p>
         </div>
       </section>
 
       <section className="shell py-6">
-        <PackagePricingCalculator />
+        <PackagePricingCalculator initialCountry={params.country || "india"} />
       </section>
 
       <section className="shell py-8">

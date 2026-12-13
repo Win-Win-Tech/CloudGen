@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CountryPricingTable } from "@/components/CountryPricingTable";
 import { SolutionsSummaryTable, solutionCountryPath } from "@/components/SolutionsSummaryTable";
+import { countryStartingPrice } from "@/lib/countryPricing";
 import { absoluteUrl, getProductPillar, PRODUCT_PILLARS } from "@/lib/seo";
 import {
   getSeoCountry,
@@ -30,9 +32,21 @@ function countryHeading(h1: string, countryName: string) {
   return localized.includes(countryName) ? localized : `${localized} in ${place}`;
 }
 
-function localizeCountryCopy(text: string, countryName: string, countrySlug: string) {
+function localizeCountryCopy(
+  text: string,
+  countryName: string,
+  countrySlug: string,
+  pillarSlug?: string,
+) {
   if (countrySlug === "india") return text;
   const place = countryDisplayName(countryName);
+  if (text.includes("₹")) {
+    const start = pillarSlug ? countryStartingPrice(countrySlug, pillarSlug) : null;
+    if (start) {
+      return `${start.name} for ${countryName} starts at ${start.monthlyLabel}/mo, or ${start.annualLabel}/yr with the last 2 months free. Capacity above the starter band scales with the same package.`;
+    }
+    return `Package prices for ${countryName} are listed below in the local currency, with monthly billing and annual billing at 10 times the monthly price.`;
+  }
   return text
     .replace(/for Indian sites/gi, `for sites in ${place}`)
     .replace(/Built for Indian security and facility operations/gi, `Built for security and facility operations in ${place}`)
@@ -183,13 +197,27 @@ export default async function SolutionCountryPage({ params }: Props) {
       </section>
 
       <section className="shell py-8">
+        {countryStartingPrice(country.slug, pillar.slug) ? (
+          <p className="mb-6 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--navy)]">
+            {countryStartingPrice(country.slug, pillar.slug)?.name} for {country.shortName}:{" "}
+            <strong>{countryStartingPrice(country.slug, pillar.slug)?.monthlyLabel}/mo</strong>
+            {" · "}
+            annual <strong>{countryStartingPrice(country.slug, pillar.slug)?.annualLabel}</strong>
+            {" "}
+            (last 2 months free).
+          </p>
+        ) : (
+          <p className="mb-6 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--navy)]">
+            Vision AI, industry and custom packages for {country.shortName} are quoted for the site.
+          </p>
+        )}
         <ul className="grid gap-3 sm:grid-cols-3">
           {pillar.highlights.map((item) => (
             <li
               key={item}
               className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)]"
             >
-              {localizeCountryCopy(item, country.name, country.slug)}
+                {localizeCountryCopy(item, country.name, country.slug, pillar.slug)}
             </li>
           ))}
         </ul>
@@ -197,18 +225,22 @@ export default async function SolutionCountryPage({ params }: Props) {
           {pillar.sections.map((section) => (
             <section key={section.heading}>
               <h2 className="display text-xl font-extrabold">
-                {localizeCountryCopy(section.heading, country.name, country.slug)}
+                {localizeCountryCopy(section.heading, country.name, country.slug, pillar.slug)}
               </h2>
               <div className="mt-2 space-y-2 text-sm leading-relaxed text-[var(--steel)]">
                 {section.body.map((paragraph) => (
                   <p key={paragraph.slice(0, 48)}>
-                    {localizeCountryCopy(paragraph, country.name, country.slug)}
+                    {localizeCountryCopy(paragraph, country.name, country.slug, pillar.slug)}
                   </p>
                 ))}
               </div>
             </section>
           ))}
         </div>
+      </section>
+
+      <section className="shell py-8">
+        <CountryPricingTable countrySlug={country.slug} />
       </section>
 
       <section className="shell py-8">

@@ -586,7 +586,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Local builders, India-wide deployments",
         body: [
           `${site.company} is based in Madurai and ships SmartPatrol / Guards for workforce and security operations teams across India.`,
-          "Buyers get competitive USD packaging, Razorpay checkout in INR, and hands-on demos — not a generic overseas template.",
+          "Buyers get published INR package prices, Razorpay checkout in INR, and hands-on demos — not a generic overseas template.",
         ],
       },
       {
@@ -733,7 +733,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol Checkpoint fits APAC operations",
         body: [
           `${site.product} Checkpoint by ${site.company} gives QR scan proof, route history and supervisor visibility. Pair with Face Attendance in Workforce Duo when you also need geofence punch discipline.`,
-          "USD packaging with local-currency planning hints (MYR / SGD) helps regional buyers compare packages before a demo. Start with Checkpoint alone, then add Attendance or Gate modules as sites grow.",
+          "Malaysia and Singapore package prices are published monthly and annually in MYR and SGD, with the last 2 months free on annual billing. Start with Checkpoint alone, then add Attendance or Gate modules as sites grow.",
         ],
       },
       {
@@ -860,7 +860,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Stack modules as gates and attendance grow",
         body: [
           "Start with Checkpoint for tour compliance. Add Face Attendance for geofence punch, or Gate Duo when visitor passes and ANPR boom barriers matter at the same compound.",
-          `${site.company} supports international deployments with USD packaging and AED / SAR planning hints on Pricing. Book a demo to map checkpoints for your UAE or Saudi sites.`,
+          `${site.company} publishes UAE and Saudi package prices monthly and annually in AED and SAR, with the last 2 months free on annual billing. Book a demo to map checkpoints for your UAE or Saudi sites.`,
         ],
       },
     ],
@@ -990,14 +990,14 @@ export const BLOG_POSTS: BlogPost[] = [
           "Face or geofence attendance so proxy punching is harder across multi-state contracts.",
           "Incident / ticket logging with photo evidence.",
           "Visitor and vehicle modules when the same campus also runs a lobby or parking lane.",
-          "Transparent monthly and annual USD packaging.",
+          "Transparent monthly and annual USD prices, with the last 2 months free on annual billing.",
         ],
       },
       {
         heading: "How SmartPatrol fits US buyers",
         body: [
           `${site.product} by ${site.company} combines QR checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control — with Ticket Complaints Tracking included.`,
-          "Start with Checkpoint from ₹2,500/month, then add modules as posts grow. Book a demo to map your sites, or compare packages on Pricing.",
+          "Start with Checkpoint from $59/month, then add modules as posts grow. Book a demo to map your sites, or compare packages on Pricing.",
         ],
       },
       {
@@ -1126,7 +1126,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol ANPR Vehicle fits APAC",
         body: [
           `${site.product} ANPR Vehicle (CCTV/Mobile App) by ${site.company} pairs plate match, boom control and SOS lists with optional Gate Duo visitor passes.`,
-          "USD packaging with MYR / SGD / AUD planning hints helps regional buyers compare before a demo. Contact sales for a site walkthrough.",
+          "APAC vehicle package prices are published monthly and annually in each market currency, with the last 2 months free on annual billing. Contact sales for a site walkthrough.",
         ],
       },
     ],
@@ -1165,7 +1165,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "How SmartPatrol helps",
         body: [
-          `${site.company} supports international deployments with USD packaging and AED / SAR planning hints. Book a demo to map geofences and shift rules for your UAE or Saudi sites.`,
+          `${site.company} publishes UAE and Saudi attendance package prices monthly and annually in AED and SAR, with the last 2 months free on annual billing. Book a demo to map geofences and shift rules for your UAE or Saudi sites.`,
         ],
       },
     ],
@@ -1244,7 +1244,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "How SmartPatrol fits US buyers",
         body: [
-          `${site.product} ANPR Vehicle (CCTV/Mobile App) pairs plate match, boom control and SOS lists with optional Gate Duo visitor passes and clear USD packaging.`,
+          `${site.product} ANPR Vehicle (CCTV/Mobile App) pairs plate match, boom control and SOS lists with optional Gate Duo visitor passes and published US monthly and annual prices.`,
           "Book a demo to map camera angles, lighting and relay wiring for your US sites.",
         ],
       },

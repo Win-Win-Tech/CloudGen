@@ -1,6 +1,12 @@
 import Link from "next/link";
 import {
+  isPaidPackageId,
+  US_PACKAGE_MONTHLY_USD,
+  US_PACKAGE_SETUP_USD,
+} from "@/lib/countryPricing";
+import {
   ANNUAL_MONTHS_CHARGED,
+  annualFromMonthly,
   formatINR,
   formatUSD,
   SOLUTION_PACKAGES,
@@ -74,8 +80,9 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
                     cost) · setup {formatINR(pkg.inrSetup!)}
                   </p>
                   <p className="mt-1 text-xs text-[var(--steel)]">
-                    ≈ {formatUSD(pkg.usdMonthly!)}/mo · {formatUSD(pkg.usdAnnual!)}
-                    /yr (LUT)
+                    {isPaidPackageId(pkg.id)
+                      ? `US ${formatUSD(US_PACKAGE_MONTHLY_USD[pkg.id])}/mo · ${formatUSD(annualFromMonthly(US_PACKAGE_MONTHLY_USD[pkg.id]))}/yr · setup ${formatUSD(US_PACKAGE_SETUP_USD[pkg.id])} (LUT, 2 months free on annual)`
+                      : null}
                   </p>
                 </>
               )}

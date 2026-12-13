@@ -30,6 +30,7 @@ export default async function CheckoutPage({
     visitorSites?: string;
     vehicleSites?: string;
     currency?: string;
+    country?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -67,6 +68,7 @@ export default async function CheckoutPage({
         initialVehicleSites={vehicleSites}
         initialBilling={billing}
         initialCurrency={currency}
+        initialCountry={params.country || "india"}
         razorpayKeyId={getRazorpayKeyId()}
         razorpayReady={razorpayConfigured()}
       />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CountryPricingTable } from "@/components/CountryPricingTable";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
@@ -125,7 +126,7 @@ export default async function CountryRegionPage({ params }: Props) {
             <Link href="/demo" className="btn-primary">
               Book a demo
             </Link>
-            <Link href="/pricing" className="btn-outline">
+            <Link href={`/pricing?country=${country.slug}`} className="btn-outline">
               View pricing
             </Link>
           </>
@@ -134,6 +135,10 @@ export default async function CountryRegionPage({ params }: Props) {
 
       <section className="shell max-w-3xl py-8">
         <SeoSections sections={countrySections(country)} />
+
+        <div className="mt-8">
+          <CountryPricingTable countrySlug={country.slug} />
+        </div>
 
         <div className="mt-8">
           <SolutionsSummaryTable
@@ -164,7 +169,7 @@ export default async function CountryRegionPage({ params }: Props) {
                     Watch campaign
                   </Link>
                   {" · "}
-                  <Link href="/pricing" className="underline-offset-2 hover:underline">
+                  <Link href={`/pricing?country=${country.slug}`} className="underline-offset-2 hover:underline">
                     Packages
                   </Link>
                 </p>

@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  DEFAULT_PRICE_DISPLAY,
-  PRICE_DISPLAY_OPTIONS,
-  checkoutCurrencyForDisplay,
-  formatPriceDisplay,
-  isLocalDisplayCurrency,
-  type PriceDisplayCode,
-} from "@/lib/fxDisplay";
+  formatCountryMoney,
+  pricingCountries,
+  quoteMarketPackage,
+} from "@/lib/countryPricing";
+import { regionLabel } from "@/lib/seoCountries";
 import {
   ANNUAL_MONTHS_CHARGED,
   CODE_STEPS,
@@ -17,13 +15,11 @@ import {
   formatINR,
   GST_PERCENT_LABEL,
   packageDimensions,
-  quotePackage,
   qtySummary,
   RATE_CARD,
   SITE_STEPS,
   SOLUTION_PACKAGES,
   USER_STEPS,
-  usdToInr,
   type PackageBilling,
   type SolutionPackageId,
 } from "@/lib/solutions";
@@ -87,31 +83,32 @@ function CapacitySlider({
 }
 
 function formatShown(
-  usdAmount: number,
-  display: PriceDisplayCode,
-  inrAmount?: number | null,
+  amount: number,
+  localCurrency: string | undefined,
 ) {
-  return formatPriceDisplay(
-    usdAmount,
-    display,
-    formatUSD,
-    formatINR,
-    usdToInr,
-    inrAmount,
-  );
+  if (!localCurrency || localCurrency === "INR") return formatINR(amount);
+  if (localCurrency === "USD") return formatUSD(amount);
+  return formatCountryMoney(amount, localCurrency);
 }
 
-export function PackagePricingCalculator() {
+export function PackagePricingCalculator({
+  initialCountry = "india",
+}: {
+  initialCountry?: string;
+}) {
+  const countries = pricingCountries();
   const [packageId, setPackageId] = useState<SolutionPackageId>("site-ops");
   const [billing, setBilling] = useState<PackageBilling>("annual");
-  const [priceDisplay, setPriceDisplay] =
-    useState<PriceDisplayCode>(DEFAULT_PRICE_DISPLAY);
+  const [countrySlug, setCountrySlug] = useState(
+    countries.some((country) => country.slug === initialCountry) ? initialCountry : "india",
+  );
+  const [indiaCurrency, setIndiaCurrency] = useState<"INR" | "USD">("INR");
   const [userIdx, setUserIdx] = useState(0);
   const [codeIdx, setCodeIdx] = useState(0);
   const [visitorSiteIdx, setVisitorSiteIdx] = useState(0);
   const [vehicleSiteIdx, setVehicleSiteIdx] = useState(0);
 
-  const currency = checkoutCurrencyForDisplay(priceDisplay);
+  const currency = countrySlug === "india" ? indiaCurrency : "USD";
   const dims = packageDimensions(packageId);
   const qty = useMemo(
     () => ({
@@ -124,8 +121,8 @@ export function PackagePricingCalculator() {
   );
 
   const quote = useMemo(
-    () => quotePackage(packageId, billing, qty, currency),
-    [packageId, billing, qty, currency],
+    () => quoteMarketPackage(packageId, billing, qty, currency, countrySlug),
+    [packageId, billing, qty, currency, countrySlug],
   );
 
   const selected = quote.pkg;
@@ -147,7 +144,7 @@ export function PackagePricingCalculator() {
 
   const checkoutHref =
     !quote.needsQuote && quote.inrDue != null
-      ? `/checkout?package=${packageId}&billing=${billing}&currency=${currency}&users=${qty.users}&codes=${qty.codes}&visitorSites=${qty.visitorSites}&vehicleSites=${qty.vehicleSites}`
+      ? `/checkout?package=${packageId}&billing=${billing}&currency=${currency}&country=${countrySlug}&users=${qty.users}&codes=${qty.codes}&visitorSites=${qty.visitorSites}&vehicleSites=${qty.vehicleSites}`
       : `/demo?interest=${encodeURIComponent(selected.name + " quote")}`;
 
   return (
@@ -203,31 +200,45 @@ export function PackagePricingCalculator() {
           </p>
         </div>
 
-        <div
-          className="flex flex-wrap items-center gap-2 sm:justify-end"
-          role="group"
-          aria-label="Price display currency"
-        >
-          <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
-            Currency
-          </span>
-          {PRICE_DISPLAY_OPTIONS.map((c) => {
-            const active = priceDisplay === c.code;
-            return (
-              <button
-                key={c.code}
-                type="button"
-                onClick={() => setPriceDisplay(c.code)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition ${
-                  active
-                    ? "border-[var(--teal-deep)] bg-[var(--teal-deep)] text-white"
-                    : "border-[var(--line)] bg-white text-[var(--steel)] hover:border-[var(--teal)] hover:text-[var(--navy)]"
-                }`}
-              >
-                {c.code}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-2 sm:items-end">
+          <label className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
+            Country
+            <select
+              className="mt-1 block min-w-[14rem] rounded-md border border-[var(--line)] bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-[var(--navy)]"
+              value={countrySlug}
+              onChange={(e) => setCountrySlug(e.target.value)}
+            >
+              {(["india", "apac", "emea", "us"] as const).map((region) => (
+                <optgroup key={region} label={regionLabel(region)}>
+                  {countries
+                    .filter((country) => country.region === region)
+                    .map((country) => (
+                      <option key={country.slug} value={country.slug}>
+                        {country.name} · {country.currencyHint}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          {countrySlug === "india" ? (
+            <div className="flex gap-2" role="group" aria-label="India checkout currency">
+              {(["INR", "USD"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setIndiaCurrency(code)}
+                  className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition ${
+                    indiaCurrency === code
+                      ? "border-[var(--teal-deep)] bg-[var(--teal-deep)] text-white"
+                      : "border-[var(--line)] bg-white text-[var(--steel)]"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -238,18 +249,11 @@ export function PackagePricingCalculator() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {PAID_PACKAGES.map((pkg) => {
             const active = packageId === pkg.id;
-            const fromQuote = quotePackage(pkg.id, billing, undefined, currency);
-            const fromUsd =
-              fromQuote.usdPeriod ??
-              (billing === "annual" ? pkg.usdAnnual : pkg.usdMonthly) ??
-              0;
-            const fromInr =
-              fromQuote.inrPeriod ??
-              (billing === "annual" ? pkg.inrAnnual : pkg.inrMonthly) ??
-              0;
-            const monthlyInr = pkg.inrMonthly ?? 0;
+            const fromQuote = quoteMarketPackage(pkg.id, billing, undefined, currency, countrySlug);
+            const fromAmount = fromQuote.localPeriod ?? 0;
+            const monthlyQuote = quoteMarketPackage(pkg.id, "monthly", undefined, currency, countrySlug);
             const showAnnualSave =
-              billing === "annual" && monthlyInr > 0 && fromInr > 0;
+              billing === "annual" && (monthlyQuote.localPeriod ?? 0) > 0 && fromAmount > 0;
             return (
               <button
                 key={pkg.id}
@@ -268,16 +272,15 @@ export function PackagePricingCalculator() {
                 ) : null}
                 <p className="display text-base font-extrabold leading-snug">{pkg.name}</p>
                 <p className="mt-1.5 display text-xl font-extrabold text-[var(--ink)]">
-                  {formatShown(fromUsd, priceDisplay, fromInr)}
+                  {formatShown(fromAmount, fromQuote.localCurrency)}
                   <span className="ml-1 text-xs font-semibold text-[var(--steel)]">
                     /{billing === "annual" ? "yr" : "mo"}
-                    {isLocalDisplayCurrency(priceDisplay) ? " · approx" : ""}
                   </span>
                 </p>
                 {showAnnualSave ? (
                   <p className="mt-1 text-[11px] font-semibold text-[var(--teal-deep)]">
                     Equals{" "}
-                    {formatShown(fromUsd / 12, priceDisplay, fromInr / 12)}
+                    {formatShown(fromAmount / 12, fromQuote.localCurrency)}
                     /mo · save 2 months
                   </p>
                 ) : null}
@@ -441,10 +444,10 @@ export function PackagePricingCalculator() {
                     ? `Annual · ${ANNUAL_MONTHS_CHARGED} mo billed`
                     : "Monthly"}{" "}
                   · {currency === "USD" ? "LUT" : "GST"}
-                  {isLocalDisplayCurrency(priceDisplay) ? ` · ${priceDisplay}` : ""}
+                  {quote.localCurrency ? ` · ${quote.localCurrency}` : ""}
                 </p>
                 <p className="display text-3xl font-extrabold text-[var(--ink)]">
-                  {formatShown(quote.usdPeriod, priceDisplay, quote.inrPeriod)}
+                  {formatShown(quote.localPeriod ?? 0, quote.localCurrency)}
                   <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
                     /{billing === "annual" ? "yr" : "mo"}
                   </span>
@@ -453,27 +456,15 @@ export function PackagePricingCalculator() {
                   <p className="mt-0.5 text-sm text-[var(--teal-deep)]">
                     ≈{" "}
                     {formatShown(
-                      quote.usdPeriod / 12,
-                      priceDisplay,
-                      quote.inrPeriod / 12,
+                      (quote.localPeriod ?? 0) / 12,
+                      quote.localCurrency,
                     )}
                     /mo effective
                   </p>
                 ) : null}
-                {quote.inrListPeriod != null &&
-                quote.inrListPeriod > quote.inrPeriod ? (
-                  <p className="mt-0.5 text-sm text-[var(--steel)] line-through">
-                    List{" "}
-                    {formatShown(
-                      quote.usdListPeriod ?? 0,
-                      priceDisplay,
-                      quote.inrListPeriod,
-                    )}
-                  </p>
-                ) : null}
                 <p className="mt-1.5 text-sm font-semibold text-[var(--navy)]">
                   + setup{" "}
-                  {formatShown(quote.usdSetup!, priceDisplay, quote.inrSetup)}
+                  {formatShown(quote.localSetup ?? 0, quote.localCurrency)}
                 </p>
                 {currency === "INR" && quote.inrGst != null && quote.inrGst > 0 ? (
                   <p className="mt-0.5 text-sm text-[var(--navy)]">
@@ -483,8 +474,15 @@ export function PackagePricingCalculator() {
                   <p className="mt-0.5 text-sm text-[var(--navy)]">GST Nil (LUT)</p>
                 )}
                 <p className="mt-1.5 text-sm font-bold text-[var(--ink)]">
-                  Due {formatINR(quote.inrDue!)}
+                  {quote.localCurrency === "INR"
+                    ? `Due ${formatINR(quote.inrDue!)}`
+                    : `Due ${formatShown((quote.localPeriod ?? 0) + (quote.localSetup ?? 0), quote.localCurrency)}`}
                 </p>
+                {quote.localCurrency !== "INR" ? (
+                  <p className="mt-0.5 text-xs text-[var(--steel)]">
+                    Razorpay collects {formatINR(quote.inrDue!)}
+                  </p>
+                ) : null}
               </>
             )}
 

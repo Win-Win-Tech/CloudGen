@@ -9,9 +9,10 @@ import {
   normalizePackageCurrency,
   PAID_PACKAGE_IDS,
   qtySummary,
-  quotePackage,
   type SolutionPackageId,
 } from "@/lib/solutions";
+import { quoteMarketPackage } from "@/lib/countryPricing";
+import { getSeoCountry } from "@/lib/seoCountries";
 
 const schema = z.object({
   // Guard-count plans
@@ -26,6 +27,7 @@ const schema = z.object({
   vehicleSites: z.number().int().min(1).max(50).optional(),
   billing: z.enum(["monthly", "annual"]),
   currency: z.enum(["INR", "USD"]).optional().default("USD"),
+  country: z.string().min(2).max(64).optional(),
   fullName: z.string().min(2),
   email: z.string().email(),
   phone: z.string().optional(),
@@ -47,7 +49,8 @@ export async function POST(request: Request) {
 
     if (body.packageId) {
       const currency = normalizePackageCurrency(body.currency);
-      const quote = quotePackage(
+      const country = body.country && getSeoCountry(body.country) ? body.country : undefined;
+      const quote = quoteMarketPackage(
         body.packageId as SolutionPackageId,
         body.billing,
         {
@@ -58,6 +61,7 @@ export async function POST(request: Request) {
           vehicleSites: body.vehicleSites,
         },
         currency,
+        country,
       );
       if (
         quote.needsQuote ||
@@ -84,7 +88,7 @@ export async function POST(request: Request) {
       planKey = `pkg:${body.packageId}`;
       description =
         quote.taxMode === "lut"
-          ? `${quote.pkg.name} · ${qtySummary(quote.dims, quote.qty)} · ${body.billing} · USD · LUT (0% GST)`
+          ? `${quote.pkg.name} · ${qtySummary(quote.dims, quote.qty)} · ${body.billing} · ${quote.localCurrency || "USD"} · LUT (0% GST)`
           : `${quote.pkg.name} · ${qtySummary(quote.dims, quote.qty)} · ${body.billing} · INR · GST ${GST_PERCENT_LABEL}`;
       guards = quote.qty.users;
     } else if (body.planId && body.guards) {
@@ -147,10 +151,13 @@ export async function POST(request: Request) {
         guards: String(guards),
         billing: body.billing,
         currency: body.packageId ? normalizePackageCurrency(body.currency) : "",
+        country: body.country || "",
         taxMode: body.packageId
-          ? normalizePackageCurrency(body.currency) === "INR"
-            ? "gst"
-            : "lut"
+          ? body.country && body.country !== "india"
+            ? "lut"
+            : normalizePackageCurrency(body.currency) === "INR"
+              ? "gst"
+              : "lut"
           : "",
         organization: body.organization,
         eurDue: amountEur != null ? String(amountEur) : "",
