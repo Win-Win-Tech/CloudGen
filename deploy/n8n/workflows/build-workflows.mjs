@@ -149,10 +149,10 @@ const workflows = [
     "cgDailyOutreach",
     "CloudGen daily lead generation",
     [
-      schedule("n1", "Every day at 10:00 IST", "0 10 * * *"),
+      schedule("n1", "Every day at 7:00 IST", "0 7 * * *"),
       http("n2", "Find and queue prospects", "POST", "__LEADS_BASE_URL__/outreach/run", "={{ JSON.stringify({ source: 'schedule' }) }}"),
     ],
-    link("Every day at 10:00 IST", "Find and queue prospects"),
+    link("Every day at 7:00 IST", "Find and queue prospects"),
   ),
   workflow(
     "cgFollowups",

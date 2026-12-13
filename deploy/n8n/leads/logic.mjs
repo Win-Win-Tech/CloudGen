@@ -192,7 +192,7 @@ export function productPackHtml() {
 
 export function outreachCopy(prospect, unsubscribeUrl) {
   const greeting = professionalGreeting(prospect.full_name || prospect.contactName || "");
-  const subject = `SmartPatrol for ${prospect.organization} — attendance, patrol and gate control`;
+  const subject = `SmartPatrol — free demo & clear pricing for ${prospect.organization || "your team"}`;
   const text = [
     greeting,
     "",
@@ -217,10 +217,7 @@ export function outreachCopy(prospect, unsubscribeUrl) {
 
 export function followupCopy(prospect, step, unsubscribeUrl) {
   const greeting = professionalGreeting(prospect.full_name || "");
-  const subject =
-    step === "day7"
-      ? `Following up on SmartPatrol for ${prospect.organization}`
-      : `SmartPatrol demo for ${prospect.organization}`;
+  const subject = `SmartPatrol — free demo & clear pricing for ${prospect.organization || "your team"}`;
   const line =
     step === "day7"
       ? "I am checking once more in case a short demo would help your team compare attendance, patrol and gate options."
@@ -242,12 +239,7 @@ export function followupCopy(prospect, step, unsubscribeUrl) {
 
 export function inboundNurtureCopy(lead, step, unsubscribeUrl) {
   const greeting = professionalGreeting(lead.full_name);
-  const subject =
-    step === "day7"
-      ? "SmartPatrol demo and subscription options"
-      : step === "day3"
-        ? "SmartPatrol solutions for your site"
-        : "Your SmartPatrol enquiry";
+  const subject = `SmartPatrol — free demo & clear pricing for ${lead.organization || lead.full_name || "your team"}`;
   const line =
     step === "day7"
       ? "If a walkthrough is still useful, reply with a convenient time and the number of sites."

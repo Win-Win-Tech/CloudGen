@@ -474,7 +474,7 @@ async function intake(payload) {
 
 async function notifySales(lead, repeat) {
   const to = process.env.LEAD_INBOX || "sales@cloudgentechnologies.com";
-  const subject = `${repeat ? "Repeat" : "New"} SmartPatrol lead · ${lead.band} · ${lead.organization}`;
+  const subject = `SmartPatrol — free demo & clear pricing for ${lead.organization || lead.full_name || "your team"}`;
   const rows = [
     ["Score", `${lead.score} (${lead.band})`],
     ["Type", lead.kind],
@@ -879,7 +879,7 @@ async function recentLeads() {
 async function sendDailyReport() {
   const summary = await counts();
   const leads = await recentLeads();
-  const subject = `SmartPatrol lead report · ${istDateKey()}`;
+  const subject = `SmartPatrol — free demo & clear pricing for daily report ${istDateKey()}`;
   const lines = [
     "Daily lead generation report",
     `Date: ${istDateKey()} IST`,

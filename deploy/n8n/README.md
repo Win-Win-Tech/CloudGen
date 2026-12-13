@@ -6,7 +6,7 @@ This package installs n8n, Postgres, and the CloudGen lead service on a Hostinge
 
 - Inbound webhook for website demo, contact, registration and free demo requests
 - Lead scoring, duplicate handling for 14 days, and a sales alert to `sales@cloudgentechnologies.com`, copied to `sales@`
-- Daily prospect selection at 10:00 IST for security, facility, property and corporate buyers
+- Daily prospect selection at 7:00 IST for security, facility, property and corporate buyers
 - Optional handoff of those prospects to the website outreach list
 - Follow-up checks every 15 minutes, with day-3 and day-7 messages when n8n sending is enabled
 - Reply detection through Hostinger IMAP, which stops further follow-ups

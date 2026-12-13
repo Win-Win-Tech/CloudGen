@@ -9,13 +9,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 10 * * *"
+              "expression": "0 7 * * *"
             }
           ]
         }
       },
       "id": "n1",
-      "name": "Every day at 10:00 IST",
+      "name": "Every day at 7:00 IST",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -59,7 +59,7 @@
     }
   ],
   "connections": {
-    "Every day at 10:00 IST": {
+    "Every day at 7:00 IST": {
       "main": [
         [
           {
