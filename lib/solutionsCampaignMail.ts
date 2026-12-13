@@ -1,7 +1,7 @@
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import type { FacebookPostResult } from "@/lib/facebookPagePost";
 import type { YouTubeUploadResult } from "@/lib/youtubeUpload";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import {
@@ -117,10 +117,10 @@ export async function sendSolutionsCampaignDigest(
   channels: ChannelStatus,
 ) {
   const { subject, text, html } = formatSolutionsCampaignDigest(pack, channels);
-  const to =
+  const to = dailyDigestRecipients(
     process.env.SOLUTIONS_CAMPAIGN_TO?.trim() ||
-    process.env.ANPR_CAMPAIGN_TO?.trim() ||
-    process.env.SOCIAL_DIGEST_TO?.trim() ||
-    site.email;
+      process.env.ANPR_CAMPAIGN_TO?.trim() ||
+      process.env.SOCIAL_DIGEST_TO,
+  );
   return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }

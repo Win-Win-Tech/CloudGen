@@ -251,10 +251,19 @@ export type SimpleMail = {
   to?: string | string[];
   /** Optional CC list (daily digests / outreach copy). */
   cc?: string | string[];
+  /** Optional BCC list. Daily emails also BCC sales@ when it is not already a recipient. */
+  bcc?: string | string[];
   subject: string;
   text: string;
   html: string;
 };
+
+/** Daily digest recipients always include sales@ so that inbox receives every scheduled email. */
+export function dailyDigestRecipients(configured?: string) {
+  const sales = site.email.trim().toLowerCase();
+  const extra = configured?.trim() ? filterOutboundRecipients(configured) : [];
+  return [...new Set([sales, ...extra])];
+}
 
 function normalizeTo(to: string | string[] | undefined) {
   if (Array.isArray(to)) {
@@ -321,6 +330,15 @@ function resolveCc(mail: SimpleMail, to: string[]) {
   return filterOutboundRecipients(mail.cc).filter((addr) => !toSet.has(addr));
 }
 
+/** BCC sales@ on daily emails so the copy is delivered even when CC to the sending mailbox is hidden. */
+function resolveBcc(mail: SimpleMail, to: string[]) {
+  const toSet = new Set(to.map((a) => a.toLowerCase()));
+  const sales = site.email.trim().toLowerCase();
+  const requested = filterOutboundRecipients(mail.bcc);
+  const dailyCopy = mail.cc ? [sales] : [];
+  return [...new Set([...requested, ...dailyCopy])].filter((addr) => !toSet.has(addr));
+}
+
 async function sendSimpleWithResend(mail: SimpleMail) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return false;
@@ -331,6 +349,7 @@ async function sendSimpleWithResend(mail: SimpleMail) {
     return false;
   }
   const cc = resolveCc(mail, to);
+  const bcc = resolveBcc(mail, to);
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -342,6 +361,7 @@ async function sendSimpleWithResend(mail: SimpleMail) {
       from: outboundFromAddress(),
       to,
       ...(cc.length ? { cc } : {}),
+      ...(bcc.length ? { bcc } : {}),
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
@@ -367,6 +387,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     return false;
   }
   const cc = resolveCc(mail, to);
+  const bcc = resolveBcc(mail, to);
 
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
@@ -385,6 +406,7 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     from: outboundFromAddress(),
     to,
     ...(cc.length ? { cc } : {}),
+    ...(bcc.length ? { bcc } : {}),
     subject: mail.subject,
     text: mail.text,
     html: mail.html,

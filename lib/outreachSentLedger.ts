@@ -8,7 +8,7 @@
 import tls from "node:tls";
 import { sql } from "@/lib/db";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 const LEDGER_MARK = "OUTREACH_SENT_LEDGER";
@@ -292,7 +292,7 @@ export async function saveOutreachSentLedger(sent: Set<string>) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")}</pre>`;
   await sendSimpleEmail({
-    to: site.email,
+    to: dailyDigestRecipients(),
     cc: dailyEmailCc(),
     subject: smartPatrolPricingSubject("outreach ledger"),
     text,

@@ -14,7 +14,7 @@ import {
 } from "@/lib/gscReport";
 import { SEO_DIGEST_FOCUS_SEEDS } from "@/lib/seoKeywords";
 import type { SeoDailyReport } from "@/lib/seoDaily";
-import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 function escapeHtml(value: string) {
@@ -466,7 +466,6 @@ export async function sendSeoDailyDigest(
 ) {
   const { subject, text, html } = formatSeoDigest(report, ga, gsc);
   // Prefer explicit SEO_DIGEST_TO; otherwise sales@ only (never auto-CC founder).
-  const to =
-    process.env.SEO_DIGEST_TO?.trim() || site.email;
+  const to = dailyDigestRecipients(process.env.SEO_DIGEST_TO);
   return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
 }

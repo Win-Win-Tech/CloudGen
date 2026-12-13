@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { crmSnapshot, processDueFollowups } from "@/lib/crm";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
-import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 export const runtime = "nodejs";
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
     ];
 
     summaryMail = await sendSimpleEmail({
-      to: process.env.CRM_DIGEST_TO?.trim() || site.email,
+      to: dailyDigestRecipients(process.env.CRM_DIGEST_TO),
       cc: dailyEmailCc(),
       subject: smartPatrolPricingSubject("CRM follow-ups"),
       text: lines.join("\n"),
