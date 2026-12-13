@@ -34,7 +34,6 @@ export async function GET(req: Request) {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "outreach agent failed";
-    const stack = err instanceof Error ? err.stack?.split("\n").slice(0, 8).join("\n") : "";
-    return NextResponse.json({ ok: false, error: message, stack }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

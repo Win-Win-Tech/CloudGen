@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { sql } from "@/lib/db";
-import { dailyEmailCc, mailConfigured, sendSalesCopy, sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import {
   outreachEmailSignatureHtml,
   outreachEmailSignatureText,
@@ -478,15 +478,6 @@ export async function runOutreachDailyAgent(date = new Date()) {
           html: pack.html,
         });
         if (mail.sent) {
-          await sendSalesCopy(
-            {
-              to: prospect.email,
-              subject: pack.subject,
-              text: pack.text,
-              html: pack.html,
-            },
-            prospect.email,
-          ).catch(() => undefined);
           sent += 1;
           await sql(
             `UPDATE outreach_prospects
@@ -544,10 +535,11 @@ export async function runOutreachDailyAgent(date = new Date()) {
           organization: prospect.organization,
           fullName: prospect.full_name,
         });
-        results.push({ email: prospect.email, status: "failed", error });
+          results.push({ email: prospect.email, status: "failed", error });
+        }
       }
-    }
-  } else if (!sendEnabled) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    } else if (!sendEnabled) {
     skipped += 1;
     results.push({
       email: "(disabled)",

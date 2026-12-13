@@ -315,6 +315,6 @@ export async function sendDailyEmailReport(opts?: {
     subject: report.subject,
     text: report.text,
     html: report.html,
-  });
+  }).catch(() => ({ sent: false as const, provider: "none" as const }));
   return { ...report, mail };
 }
