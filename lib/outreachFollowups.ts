@@ -76,7 +76,7 @@ export function buildOutreachFollowupEmail(opts: {
       greeting,
       "",
       `Following up on my note about ${site.product} for ${org}.`,
-      "Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes and ANPR gates — with clear subscription pricing.",
+      "Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes, ANPR gates, and CCTV AI surveillance.",
       "",
       `Book a slot: ${absoluteUrl("/demo")}`,
       "Or reply with your site count and preferred time.",
@@ -90,7 +90,7 @@ export function buildOutreachFollowupEmail(opts: {
         <p>${escapeHtml(greeting)}</p>
         <p>Following up on my note about <strong>${escapeHtml(site.product)}</strong> for
         <strong>${escapeHtml(org)}</strong>.</p>
-        <p>Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes and ANPR gates — with clear subscription pricing.</p>
+        <p>Happy to share a 15-minute demo covering attendance, QR patrol, visitor passes, ANPR gates, and CCTV AI surveillance.</p>
         <p><a href="${escapeHtml(absoluteUrl("/demo"))}">Book a free demo</a> or reply with your site count and preferred time.</p>
         ${outreachEmailSignatureHtml()}
         <p style="margin-top:20px;padding-top:12px;border-top:1px solid #d9e2ec;color:#5c6b7a;font-size:12px">
@@ -104,7 +104,7 @@ export function buildOutreachFollowupEmail(opts: {
   const text = [
     greeting,
     "",
-    `Quick reminder from ${site.company}: ${site.product} is available on a clear monthly/annual subscription for security and facility teams.`,
+    `Quick reminder from ${site.company}: ${site.product} covers attendance, patrol, visitor passes, ANPR gates, and CCTV AI surveillance for security and facility teams.`,
     "",
     productPackText(),
     "",
@@ -118,7 +118,7 @@ export function buildOutreachFollowupEmail(opts: {
     <div style="font-family:Segoe UI,Arial,sans-serif;line-height:1.55;color:#1a1f2c;max-width:640px">
       <p>${escapeHtml(greeting)}</p>
       <p>Quick reminder from <strong>${escapeHtml(site.company)}</strong>:
-      <strong>${escapeHtml(site.product)}</strong> is available on a clear monthly/annual subscription
+      <strong>${escapeHtml(site.product)}</strong> covers attendance, patrol, visitor passes, ANPR gates, and CCTV AI surveillance
       for security and facility teams.</p>
       ${productPackHtml()}
       <p style="margin-top:16px"><a href="${escapeHtml(absoluteUrl("/demo"))}">Book a free demo</a></p>

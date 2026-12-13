@@ -90,7 +90,7 @@ export default async function CrmPage({
           </h1>
           <p className="mt-3 max-w-2xl text-[var(--steel)]">
             Every outreach and follow-up email with send dates. Daily auto-email
-            reports are also delivered to {site.email} at 7:00 AM IST.
+            reports are also delivered to {site.email} at 8:00 AM IST.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 text-sm">
             <span className="rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-2">

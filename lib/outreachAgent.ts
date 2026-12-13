@@ -1,6 +1,6 @@
 /**
  * Daily agentic outreach: rotate buyer segments, pick approved prospects,
- * send product + pricing emails (with caps), and email sales a digest.
+ * send the complete solution summary (with caps), and email sales a digest.
  */
 
 import { createHash } from "node:crypto";
@@ -67,9 +67,7 @@ export function outreachSendEnabled() {
 }
 
 export function outreachDailyLimit() {
-  const n = Number(process.env.OUTREACH_DAILY_LIMIT || "5");
-  if (!Number.isFinite(n) || n < 0) return 5;
-  return Math.min(25, Math.floor(n));
+  return 50;
 }
 
 function firstName(fullName: string) {
@@ -278,7 +276,7 @@ export function buildOutreachEmail(opts: {
     opts.segment.pain,
     opts.segment.angle,
     "",
-    `${site.product} subscription overview:`,
+    `${site.product} solution summary:`,
     productPackText(),
     "",
     "Reply with your site count or preferred demo slot, or book here:",
@@ -297,7 +295,7 @@ export function buildOutreachEmail(opts: {
     about digitizing attendance, patrol proof, visitor passes and ANPR gate control with
     <strong>${escapeHtml(site.product)}</strong>.</p>
     <p>${escapeHtml(opts.segment.pain)} ${escapeHtml(opts.segment.angle)}</p>
-    <p><strong>${escapeHtml(site.product)}</strong> subscription overview:</p>
+    <p><strong>${escapeHtml(site.product)}</strong> solution summary:</p>
     ${productPackHtml()}
     <p style="margin-top:16px">Reply with your site count or preferred demo slot, or
       <a href="${escapeHtml(absoluteUrl("/demo"))}">book a free demo</a>.</p>
@@ -326,7 +324,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     "",
     "Set OUTREACH_SEND_ENABLED=true to auto-send to approved prospects (daily cap).",
     "",
-    "Email pack preview (product + pricing):",
+    "Email pack preview (complete solution summary):",
     productPackText(),
     "",
     outreachEmailSignatureText(),
@@ -342,7 +340,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     <p style="font-size:13px;color:#5c6b7a">
       Catalog auto-find is on by default. Keep <code>OUTREACH_SEND_ENABLED=true</code>.
-      Daily cap via <code>OUTREACH_DAILY_LIMIT</code> (default 5). Add more with
+      Daily volume is 50 new addresses across APAC, EMEA and US. Add more with
       <code>POST /api/outreach/prospects</code>.
     </p>
     ${productPackHtml()}

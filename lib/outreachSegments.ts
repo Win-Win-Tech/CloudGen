@@ -130,7 +130,7 @@ const ANGLE: Record<CompanyType, string> = {
   "property-management":
     "Digitize visitor passes and ANPR boom lanes for societies and commercial towers.",
   "facility-management":
-    "Standardize site ops across IT parks, plants and campuses with one subscription model.",
+    "Standardize site ops across IT parks, plants and campuses from one operations platform.",
   "corporate-security":
     "Give CSO / COO visibility across attendance, patrols, visitors and vehicle gates.",
 };
