@@ -2,7 +2,7 @@ FROM node:22-alpine
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev
-COPY server.mjs logic.mjs ./
+COPY server.mjs logic.mjs whatsapp.mjs ./
 COPY data ./data
 ENV NODE_ENV=production
 EXPOSE 8787

@@ -17,6 +17,27 @@ This package installs n8n, Postgres, and the CloudGen lead service on a Hostinge
 
 Website CRM already thanks inbound leads. Inbound nurture stays off unless `INBOUND_NURTURE_ENABLED=true`.
 
+## WhatsApp pipeline
+
+These workflows run without a manual send step:
+
+- **CloudGen WhatsApp daily audience** runs at 8:00 AM IST. It extracts public WhatsApp or mobile numbers from target company contact pages, sends a personalized SmartPatrol introduction with brochure and demo video links, and emails sales a digest. Daily volume defaults to 20.
+- **CloudGen WhatsApp demo reminders** runs every 15 minutes. A website demo booking with a phone number schedules a confirmation, then a reminder 24 hours before and 1 hour before the preferred time. Without a preferred time, it confirms receipt and follows up after 1 day and 3 days.
+- The same 15-minute workflow follows up interested prospects with the brochure and demo videos, 1 day and 3 days after they reply.
+- **CloudGen WhatsApp inbound replies** receives replies at `/webhook/cloudgen-whatsapp`. STOP opts the number out. Questions are answered from the SmartPatrol FAQ, or by the optional OpenAI model when `OPENAI_API_KEY` is set.
+- **CloudGen WhatsApp webhook verification** answers Meta's GET check on the same path.
+- **CloudGen WhatsApp pipeline status** is available at `/webhook/cloudgen-whatsapp-status`.
+
+Messages are sent only when `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_SEND_ENABLED=true` are set. Until then, introductions are queued. Business-initiated messages outside the 24-hour reply window need approved templates in `WHATSAPP_OUTREACH_TEMPLATE` and `WHATSAPP_DEMO_TEMPLATE`.
+
+In Meta, set the WhatsApp webhook callback to `https://n8n.cloudgentechnologies.com/webhook/cloudgen-whatsapp` and the verify token to `WHATSAPP_VERIFY_TOKEN`.
+
+To update an existing VPS install without replacing `.env`:
+
+```bash
+sudo bash /opt/cloudgen-n8n/update-whatsapp.sh
+```
+
 n8n outreach sending stays off while the website daily outreach agent is sending. Set `OUTREACH_SEND_ENABLED=true` only when n8n should send those emails itself.
 
 ## Install on the VPS

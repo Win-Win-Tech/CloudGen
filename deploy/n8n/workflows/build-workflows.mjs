@@ -50,7 +50,7 @@ function http(id, name, method, url, jsonBody) {
       ],
     },
     options: {
-      timeout: 120000,
+      timeout: 180000,
       response: { response: { neverError: true } },
     },
   };
@@ -198,6 +198,182 @@ const workflows = [
       http("n2", "Email daily report", "POST", "__LEADS_BASE_URL__/reports/daily", "={{ JSON.stringify({ source: 'schedule' }) }}"),
     ],
     link("Every day at 18:30 IST", "Email daily report"),
+  ),
+  workflow(
+    "cgWhatsAppDaily",
+    "CloudGen WhatsApp daily audience",
+    [
+      schedule("n1", "Every day at 8:00 IST", "0 8 * * *"),
+      {
+        parameters: {},
+        id: "n0",
+        name: "When clicking Execute workflow",
+        type: "n8n-nodes-base.manualTrigger",
+        typeVersion: 1,
+        position: [0, 180],
+      },
+      {
+        ...http(
+          "n2",
+          "Extract target audience WhatsApp numbers",
+          "POST",
+          "__LEADS_BASE_URL__/whatsapp/audience/extract",
+          "={{ JSON.stringify({ source: 'schedule' }) }}",
+        ),
+        position: [280, 0],
+      },
+      {
+        ...http(
+          "n3",
+          "Send personalized introductions",
+          "POST",
+          "__LEADS_BASE_URL__/whatsapp/audience/send",
+          "={{ JSON.stringify({ source: 'schedule', extracted: $json.extracted }) }}",
+        ),
+        position: [560, 0],
+      },
+      {
+        ...http(
+          "n4",
+          "Email sales the WhatsApp digest",
+          "POST",
+          "__LEADS_BASE_URL__/whatsapp/audience/digest",
+          "={{ JSON.stringify({ source: 'schedule', sent: $json.sent, queued: $json.queued }) }}",
+        ),
+        position: [840, 0],
+      },
+    ],
+    {
+      "Every day at 8:00 IST": {
+        main: [[{ node: "Extract target audience WhatsApp numbers", type: "main", index: 0 }]],
+      },
+      "When clicking Execute workflow": {
+        main: [[{ node: "Extract target audience WhatsApp numbers", type: "main", index: 0 }]],
+      },
+      "Extract target audience WhatsApp numbers": {
+        main: [[{ node: "Send personalized introductions", type: "main", index: 0 }]],
+      },
+      "Send personalized introductions": {
+        main: [[{ node: "Email sales the WhatsApp digest", type: "main", index: 0 }]],
+      },
+    },
+  ),
+  workflow(
+    "cgWhatsAppReminders",
+    "CloudGen WhatsApp demo reminders",
+    [
+      schedule("n1", "Every 15 minutes", "*/15 * * * *"),
+      http(
+        "n2",
+        "Send due demo booking reminders",
+        "POST",
+        "__LEADS_BASE_URL__/whatsapp/reminders/run",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+      {
+        ...http(
+          "n3",
+          "Follow up interested prospects",
+          "POST",
+          "__LEADS_BASE_URL__/whatsapp/followups/run",
+          "={{ JSON.stringify({ source: 'schedule' }) }}",
+        ),
+        position: [560, 0],
+      },
+    ],
+    {
+      "Every 15 minutes": {
+        main: [[{ node: "Send due demo booking reminders", type: "main", index: 0 }]],
+      },
+      "Send due demo booking reminders": {
+        main: [[{ node: "Follow up interested prospects", type: "main", index: 0 }]],
+      },
+    },
+  ),
+  workflow(
+    "cgWhatsAppInbound",
+    "CloudGen WhatsApp inbound replies",
+    [
+      {
+        parameters: {
+          httpMethod: "POST",
+          path: "cloudgen-whatsapp",
+          responseMode: "lastNode",
+          options: {},
+        },
+        id: "n1",
+        name: "WhatsApp reply webhook",
+        type: "n8n-nodes-base.webhook",
+        typeVersion: 2,
+        position: [0, 0],
+        webhookId: "cloudgen-whatsapp",
+      },
+      http(
+        "n2",
+        "Answer questions and record interest",
+        "POST",
+        "__LEADS_BASE_URL__/whatsapp/inbound",
+        "={{ JSON.stringify($json.body || $json) }}",
+      ),
+    ],
+    link("WhatsApp reply webhook", "Answer questions and record interest"),
+  ),
+  workflow(
+    "cgWhatsAppVerify",
+    "CloudGen WhatsApp webhook verification",
+    [
+      {
+        parameters: {
+          httpMethod: "GET",
+          path: "cloudgen-whatsapp",
+          responseMode: "responseNode",
+          options: {},
+        },
+        id: "n1",
+        name: "WhatsApp verification webhook",
+        type: "n8n-nodes-base.webhook",
+        typeVersion: 2,
+        position: [0, 0],
+        webhookId: "cloudgen-whatsapp-verify",
+      },
+      http(
+        "n2",
+        "Check WhatsApp verify token",
+        "GET",
+        "={{ '__LEADS_BASE_URL__/whatsapp/verify?hub.mode=' + encodeURIComponent($json.query['hub.mode'] || '') + '&hub.verify_token=' + encodeURIComponent($json.query['hub.verify_token'] || '') + '&hub.challenge=' + encodeURIComponent($json.query['hub.challenge'] || '') }}",
+      ),
+      {
+        parameters: {
+          respondWith: "text",
+          responseBody: "={{ $json.ok ? $json.challenge : 'Unauthorized' }}",
+          options: {
+            responseCode: "={{ $json.ok ? 200 : 403 }}",
+          },
+        },
+        id: "n3",
+        name: "Return verification challenge",
+        type: "n8n-nodes-base.respondToWebhook",
+        typeVersion: 1.1,
+        position: [560, 0],
+      },
+    ],
+    {
+      "WhatsApp verification webhook": {
+        main: [[{ node: "Check WhatsApp verify token", type: "main", index: 0 }]],
+      },
+      "Check WhatsApp verify token": {
+        main: [[{ node: "Return verification challenge", type: "main", index: 0 }]],
+      },
+    },
+  ),
+  workflow(
+    "cgWhatsAppStatus",
+    "CloudGen WhatsApp pipeline status",
+    [
+      webhook("n1", "WhatsApp status webhook", "cloudgen-whatsapp-status", "GET"),
+      http("n2", "Read WhatsApp pipeline status", "GET", "__LEADS_BASE_URL__/whatsapp/status"),
+    ],
+    link("WhatsApp status webhook", "Read WhatsApp pipeline status"),
   ),
 ];
 
