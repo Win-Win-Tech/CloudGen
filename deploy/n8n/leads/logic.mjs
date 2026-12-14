@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { countryForProspect, packagePricesForCountry } from "./countryPricing.mjs";
 
 export const DISPOSABLE = new Set([
   "mailinator.com",
@@ -126,15 +127,9 @@ export const SOLUTIONS = [
   ],
 ];
 
-export const PACKAGES = [
-  ["Smart Patrol Attendance", "₹2,500/mo up to 25 users", "₹25,000/year", "Setup ₹1,500"],
-  ["Smart Patrol Checkpoint", "₹2,500/mo up to 25 codes", "₹25,000/year", "Setup ₹1,500"],
-  ["Smart Patrol QR Visitor Pass", "₹3,000/mo per site up to 25 users", "₹30,000/year", "Setup ₹2,000"],
-  ["Smart Patrol ANPR Vehicle", "₹3,000/mo per site per CCTV camera", "₹30,000/year", "Setup ₹2,000"],
-  ["Smart Patrol Workforce Duo", "₹4,500/mo", "₹45,000/year", "Setup ₹2,500"],
-  ["Smart Patrol Gate Duo", "₹5,300/mo", "₹53,000/year", "Setup ₹3,000"],
-  ["Smart Patrol Site Ops Suite", "₹8,500/mo", "₹85,000/year", "Setup ₹5,000"],
-];
+export function packagesFor(prospect) {
+  return packagePricesForCountry(countryForProspect(prospect || {}));
+}
 
 export function signatureText() {
   return [
@@ -156,38 +151,44 @@ export function signatureHtml() {
   return `<p style="margin:24px 0 0;line-height:1.55;color:#1a1f2c;font-size:14px">Regards,<br/><strong>Ravi T</strong><br/>General Manager – Sales &amp; Operation<br/>CloudGen Technologies<br/>No. 3/634, Kalvi Nagar North, Alampatti, Nagamalai Pudukottai, Madurai, Tamil Nadu, India<br/>Mobile: +91 82483 59796<br/>Email: <a href="mailto:sales@cloudgentechnologies.com">sales@cloudgentechnologies.com</a> | <a href="mailto:ravit@cloudgentechnologies.com">ravit@cloudgentechnologies.com</a><br/>Website: <a href="https://www.cloudgentechnologies.com/">https://www.cloudgentechnologies.com/</a></p><p style="margin:12px 0 0;color:#5c6b7a;font-size:12px;line-height:1.5"><strong>SmartPatrol</strong> | AI-Powered Smart Patrol Solutions<br/>Workforce Management | Security Operations | CCTV AI Analytics | Incident Management</p>`;
 }
 
-export function productPackText() {
+export function productPackText(prospect) {
+  const prices = packagesFor(prospect);
   const solutions = SOLUTIONS.map(
     (item, index) => `${index + 1}. ${item[0]}\n   ${item[1]}\n   ${item[2]}`,
   ).join("\n\n");
-  const packages = PACKAGES.map(
-    (item) => `• ${item[0]} — ${item[1]} · Annual ${item[2]} · ${item[3]}`,
-  ).join("\n");
+  const packages = prices.packages
+    .map((item) => `• ${item.name} — ${item.monthly} · Annual ${item.annual} · ${item.setup}`)
+    .join("\n");
+  const place = prices.country?.name || "your country";
   return [
     "Solutions",
     solutions,
     "",
-    "Subscription model and cost (INR). Annual price is 10× monthly, so two months are free.",
+    `Subscription model and cost (${prices.currency}) for ${place}. Annual price is 10× monthly, so two months are free.`,
     "Ticket Complaints Tracking is included on every package.",
     packages,
     "",
     "Vision AI, Industry Suite and Custom Build are quote-only.",
     "",
     "Free demo: https://www.cloudgentechnologies.com/demo",
-    "Pricing: https://www.cloudgentechnologies.com/pricing",
+    `Pricing: ${prices.pricingUrl}`,
   ].join("\n");
 }
 
-export function productPackHtml() {
+export function productPackHtml(prospect) {
+  const prices = packagesFor(prospect);
+  const place = prices.country?.name || "your country";
   const solutions = SOLUTIONS.map(
     (item) =>
       `<tr><td style="padding:8px 0;border-bottom:1px solid #e8eef4"><strong>${escapeHtml(item[0])}</strong><br/><span style="color:#5c6b7a">${escapeHtml(item[1])}</span><br/><a href="${escapeHtml(item[2])}">View solution</a></td></tr>`,
   ).join("");
-  const packages = PACKAGES.map(
-    (item) =>
-      `<tr><td style="padding:6px 0;border-bottom:1px solid #e8eef4"><strong>${escapeHtml(item[0])}</strong><br/>${escapeHtml(item[1])} · Annual ${escapeHtml(item[2])} · ${escapeHtml(item[3])}</td></tr>`,
-  ).join("");
-  return `<h3 style="margin:18px 0 6px;font-size:15px">Solutions</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${solutions}</table><h3 style="margin:18px 0 6px;font-size:15px">Subscription model and cost</h3><p style="margin:0 0 6px;color:#5c6b7a;font-size:13px">INR rate card. Annual price is 10× monthly. Ticket Complaints Tracking is included.</p><table style="width:100%;border-collapse:collapse;font-size:13px">${packages}</table><p style="margin:12px 0 0;font-size:13px">Vision AI, Industry Suite and Custom Build are quote-only. <a href="https://www.cloudgentechnologies.com/demo">Book a free demo</a> · <a href="https://www.cloudgentechnologies.com/pricing">See pricing</a></p>`;
+  const packages = prices.packages
+    .map(
+      (item) =>
+        `<tr><td style="padding:6px 0;border-bottom:1px solid #e8eef4"><strong>${escapeHtml(item.name)}</strong><br/>${escapeHtml(item.monthly)} · Annual ${escapeHtml(item.annual)} · ${escapeHtml(item.setup)}</td></tr>`,
+    )
+    .join("");
+  return `<h3 style="margin:18px 0 6px;font-size:15px">Solutions</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${solutions}</table><h3 style="margin:18px 0 6px;font-size:15px">Subscription model and cost</h3><p style="margin:0 0 6px;color:#5c6b7a;font-size:13px">${escapeHtml(prices.currency)} prices for ${escapeHtml(place)}. Annual price is 10× monthly. Ticket Complaints Tracking is included.</p><table style="width:100%;border-collapse:collapse;font-size:13px">${packages}</table><p style="margin:12px 0 0;font-size:13px">Vision AI, Industry Suite and Custom Build are quote-only. <a href="https://www.cloudgentechnologies.com/demo">Book a free demo</a> · <a href="${escapeHtml(prices.pricingUrl)}">See pricing</a></p>`;
 }
 
 export function outreachCopy(prospect, unsubscribeUrl) {
@@ -203,7 +204,7 @@ export function outreachCopy(prospect, unsubscribeUrl) {
     prospect.angle ||
       "SmartPatrol keeps attendance, patrol, visitors and vehicle gates in one subscription.",
     "",
-    productPackText(),
+    productPackText(prospect),
     "",
     "If this is useful, reply to this email or book a free demo. We can scope the first site and share the subscription fit.",
     "",
@@ -211,7 +212,7 @@ export function outreachCopy(prospect, unsubscribeUrl) {
     "",
     `To stop these emails: ${unsubscribeUrl}`,
   ].join("\n");
-  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>I am writing to the ${escapeHtml(prospect.title || "leadership")} desk at <strong>${escapeHtml(prospect.organization)}</strong>.</p><p>${escapeHtml(prospect.pain || "Sites still lose time on paper attendance, patrol books and gate registers.")}</p><p>${escapeHtml(prospect.angle || "SmartPatrol keeps attendance, patrol, visitors and vehicle gates in one subscription.")}</p>${productPackHtml()}<p>If this is useful, reply to this email or book a free demo. We can scope the first site and share the subscription fit.</p>${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>I am writing to the ${escapeHtml(prospect.title || "leadership")} desk at <strong>${escapeHtml(prospect.organization)}</strong>.</p><p>${escapeHtml(prospect.pain || "Sites still lose time on paper attendance, patrol books and gate registers.")}</p><p>${escapeHtml(prospect.angle || "SmartPatrol keeps attendance, patrol, visitors and vehicle gates in one subscription.")}</p>${productPackHtml(prospect)}<p>If this is useful, reply to this email or book a free demo. We can scope the first site and share the subscription fit.</p>${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
   return { subject, text, html };
 }
 
@@ -227,13 +228,13 @@ export function followupCopy(prospect, step, unsubscribeUrl) {
     "",
     line,
     "",
-    productPackText(),
+    productPackText(prospect),
     "",
     signatureText(),
     "",
     `To stop these emails: ${unsubscribeUrl}`,
   ].join("\n");
-  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${productPackHtml()}${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${productPackHtml(prospect)}${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
   return { subject, text, html };
 }
 
@@ -251,13 +252,13 @@ export function inboundNurtureCopy(lead, step, unsubscribeUrl) {
     "",
     line,
     "",
-    productPackText(),
+    productPackText(lead),
     "",
     signatureText(),
     "",
     `To stop these emails: ${unsubscribeUrl}`,
   ].join("\n");
-  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${productPackHtml()}${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#1a1f2c;line-height:1.5;font-size:14px"><p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${productPackHtml(lead)}${signatureHtml()}<p style="margin-top:16px;font-size:12px;color:#5c6b7a"><a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p></div>`;
   return { subject, text, html };
 }
 
