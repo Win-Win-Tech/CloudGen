@@ -869,6 +869,26 @@ async function latestGenerationBatch() {
   return result.rows[0] ? JSON.parse(result.rows[0].payload) : null;
 }
 
+async function generatedLeadEmails() {
+  const client = await db();
+  const payloads = client
+    ? (await client.query(`SELECT payload FROM cg_generation_batches ORDER BY created_at ASC`)).rows.map((row) =>
+        JSON.parse(row.payload),
+      )
+    : memory.reports.filter((item) => item.subject === "generation").map((item) => JSON.parse(item.body));
+  const emails = [];
+  const seen = new Set();
+  for (const batch of payloads) {
+    for (const lead of batch.leads || []) {
+      const email = normalizeEmail(lead.email);
+      if (!email || seen.has(email)) continue;
+      seen.add(email);
+      emails.push(email);
+    }
+  }
+  return emails;
+}
+
 async function generateLeads() {
   const segment = segmentForDay();
   const limit = Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 10);
@@ -977,13 +997,32 @@ async function queueGeneratedLeads() {
   }
 
   const sends = [];
+  const skipped = [];
   if (process.env.OUTREACH_SEND_ENABLED === "true") {
-    const limit = dailyLimit(process.env.OUTREACH_DAILY_LIMIT);
-    let sentCount = 0;
-    for (const lead of leads) {
-      if (sentCount >= limit) break;
-      const prospect = prospects.find((item) => item.email === lead.email);
-      if (!prospect || (await isUnsubscribed(prospect.email)) || (await sentToday(prospect.email))) continue;
+    const latestEmails = new Set(leads.map((lead) => normalizeEmail(lead.email)));
+    const pending = [];
+    for (const email of latestEmails) pending.push(email);
+    for (const email of await generatedLeadEmails()) {
+      if (latestEmails.has(email)) continue;
+      const prospect = prospects.find((item) => item.email === email);
+      if (prospect && !prospect.last_contacted_at) pending.push(email);
+    }
+
+    for (const email of pending) {
+      const prospect = prospects.find((item) => item.email === email);
+      if (!prospect) {
+        skipped.push({ email, reason: "missing" });
+        continue;
+      }
+      if (await isUnsubscribed(prospect.email)) {
+        skipped.push({ email, reason: "unsubscribed" });
+        continue;
+      }
+      if (await sentToday(prospect.email)) {
+        skipped.push({ email, reason: "already-sent-today" });
+        continue;
+      }
+      if (!latestEmails.has(email) && prospect.last_contacted_at) continue;
       const copy = outreachCopy(prospect, unsubUrl(prospect.email));
       const result = await deliver({
         to: prospect.email,
@@ -997,7 +1036,6 @@ async function queueGeneratedLeads() {
         await markContacted(prospect.email);
         await scheduleFollowup(prospect.email, "outreach", "day3", 3);
         await scheduleFollowup(prospect.email, "outreach", "day7", 7);
-        sentCount += 1;
       }
     }
   }
@@ -1008,6 +1046,7 @@ async function queueGeneratedLeads() {
     emails: leads.map((lead) => lead.email),
     handoffs,
     sends,
+    skipped,
     sendEnabled: process.env.OUTREACH_SEND_ENABLED === "true",
   };
 }
