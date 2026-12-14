@@ -724,7 +724,7 @@ function resultUrls(html) {
       // Ignore malformed result links.
     }
   }
-  return [...new Set(urls)].slice(0, 6);
+  return [...new Set(urls)].slice(0, 12);
 }
 
 function usableBusinessEmail(email, pageHost) {
@@ -789,30 +789,39 @@ function contactRank(email) {
   return 3;
 }
 
-async function searchPublicLeads(segment, limit, market) {
+async function fetchPages(urls) {
+  const pages = [];
+  for (let index = 0; index < urls.length; index += 4) {
+    const slice = urls.slice(index, index + 4);
+    const htmls = await Promise.all(slice.map((url) => fetchText(url, 4000)));
+    slice.forEach((url, offset) => pages.push({ url, html: htmls[offset] }));
+  }
+  return pages;
+}
+
+async function searchPublicLeads(segment, limit, market, found = [], seen = new Set()) {
   const queries = [
     `${segment.companyType.replaceAll("-", " ")} company contact email ${market}`,
     `facility management company contact email ${market}`,
     `security services company sales email ${market}`,
     `property management company contact email ${market}`,
+    `security company contact email ${market}`,
+    `building maintenance company email ${market}`,
   ];
-  const found = [];
-  const seen = new Set();
   for (const query of queries) {
     if (found.length >= limit) break;
     const html = await fetchText(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`);
     const candidates = [];
     for (const email of emailsIn(html)) candidates.push({ email, html, host: "", website: "" });
-    for (const url of resultUrls(html)) {
-      if (candidates.length > 40) break;
+    for (const page of await fetchPages(resultUrls(html))) {
+      if (candidates.length > 80) break;
       let host = "";
       try {
-        host = new URL(url).hostname;
+        host = new URL(page.url).hostname;
       } catch {
         continue;
       }
-      const page = await fetchText(url, 4000);
-      for (const email of emailsIn(page)) candidates.push({ email, html: page, host, website: url });
+      for (const email of emailsIn(page.html)) candidates.push({ email, html: page.html, host, website: page.url });
     }
     candidates.sort((a, b) => contactRank(a.email) - contactRank(b.email));
     const perCompany = new Map();
@@ -869,9 +878,29 @@ async function latestGenerationBatch() {
   return result.rows[0] ? JSON.parse(result.rows[0].payload) : null;
 }
 
+async function generatedLeadEmails() {
+  const client = await db();
+  const payloads = client
+    ? (await client.query(`SELECT payload FROM cg_generation_batches ORDER BY created_at ASC`)).rows.map((row) =>
+        JSON.parse(row.payload),
+      )
+    : memory.reports.filter((item) => item.subject === "generation").map((item) => JSON.parse(item.body));
+  const emails = [];
+  const seen = new Set();
+  for (const batch of payloads) {
+    for (const lead of batch.leads || []) {
+      const email = normalizeEmail(lead.email);
+      if (!email || seen.has(email)) continue;
+      seen.add(email);
+      emails.push(email);
+    }
+  }
+  return emails;
+}
+
 async function generateLeads() {
   const segment = segmentForDay();
-  const limit = Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 10);
+  const limit = Math.min(50, Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 25));
   const markets = [
     "India",
     "Singapore",
@@ -886,7 +915,12 @@ async function generateLeads() {
   ];
   const day = Math.floor(Date.now() / 86_400_000);
   const market = markets[day % markets.length];
-  const selected = await searchPublicLeads(segment, limit, market);
+  const selected = [];
+  const seen = new Set();
+  for (let offset = 0; offset < markets.length && selected.length < limit; offset += 1) {
+    const nextMarket = markets[(day + offset) % markets.length];
+    await searchPublicLeads(segment, limit, nextMarket, selected, seen);
+  }
 
   if (selected.length < limit) {
     const matching = catalog.filter(
@@ -894,7 +928,7 @@ async function generateLeads() {
         item.companyType === segment.companyType &&
         (item.industries || []).includes(segment.industry),
     );
-    const pool = matching.length ? matching : catalog;
+    const pool = [...matching, ...catalog.filter((item) => !matching.includes(item))];
     for (const item of pool) {
       if (selected.length >= limit) break;
       const email = normalizeEmail(item.email);
@@ -977,13 +1011,36 @@ async function queueGeneratedLeads() {
   }
 
   const sends = [];
+  const skipped = [];
   if (process.env.OUTREACH_SEND_ENABLED === "true") {
-    const limit = dailyLimit(process.env.OUTREACH_DAILY_LIMIT);
-    let sentCount = 0;
-    for (const lead of leads) {
-      if (sentCount >= limit) break;
-      const prospect = prospects.find((item) => item.email === lead.email);
-      if (!prospect || (await isUnsubscribed(prospect.email)) || (await sentToday(prospect.email))) continue;
+    const latestEmails = new Set(leads.map((lead) => normalizeEmail(lead.email)));
+    const pending = [];
+    for (const email of latestEmails) pending.push(email);
+    for (const email of await generatedLeadEmails()) {
+      if (latestEmails.has(email)) continue;
+      const prospect = prospects.find((item) => item.email === email);
+      if (prospect && !prospect.last_contacted_at) pending.push(email);
+    }
+
+    for (const email of pending) {
+      const prospect = prospects.find((item) => item.email === email);
+      if (!prospect) {
+        skipped.push({ email, reason: "missing" });
+        continue;
+      }
+      if (await isUnsubscribed(prospect.email)) {
+        skipped.push({ email, reason: "unsubscribed" });
+        continue;
+      }
+      if (await sentToday(prospect.email)) {
+        skipped.push({ email, reason: "already-sent-today" });
+        continue;
+      }
+      if (prospect.last_contacted_at && istDateKey(new Date(prospect.last_contacted_at)) === istDateKey()) {
+        skipped.push({ email, reason: "already-contacted-today" });
+        continue;
+      }
+      if (!latestEmails.has(email) && prospect.last_contacted_at) continue;
       const copy = outreachCopy(prospect, unsubUrl(prospect.email));
       const result = await deliver({
         to: prospect.email,
@@ -997,7 +1054,6 @@ async function queueGeneratedLeads() {
         await markContacted(prospect.email);
         await scheduleFollowup(prospect.email, "outreach", "day3", 3);
         await scheduleFollowup(prospect.email, "outreach", "day7", 7);
-        sentCount += 1;
       }
     }
   }
@@ -1008,6 +1064,7 @@ async function queueGeneratedLeads() {
     emails: leads.map((lead) => lead.email),
     handoffs,
     sends,
+    skipped,
     sendEnabled: process.env.OUTREACH_SEND_ENABLED === "true",
   };
 }

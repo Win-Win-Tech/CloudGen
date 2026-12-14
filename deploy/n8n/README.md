@@ -6,10 +6,10 @@ This package installs n8n, Postgres, and the CloudGen lead service on a Hostinge
 
 - Inbound webhook for website demo, contact, registration and free demo requests
 - Lead scoring, duplicate handling for 14 days, and a sales alert to `sales@cloudgentechnologies.com`, copied to `sales@`
-- Daily lead generation at 7:00 IST: search public business contacts, fill from the catalog when needed, store new leads, email the generated list to sales, then queue those leads
+- Daily lead generation at 7:00 IST: search public business contacts, fill from the catalog when needed, store new leads, email the generated list to sales, then queue those leads. Each morning stores at least 25 new leads, or more when `OUTREACH_DAILY_LIMIT` is higher, up to 50.
 - The same generation can be started from **CloudGen daily lead generation** with Execute workflow
 - Optional handoff of the generated leads to the website outreach list when `CLOUDGEN_CRON_SECRET` is set
-- Generated contacts are emailed by n8n only when `OUTREACH_SEND_ENABLED=true`
+- Generated contacts are emailed by n8n only when `OUTREACH_SEND_ENABLED=true`. Each generated lead in that day's list is emailed, and a later run also emails generated leads that were stored earlier but never contacted. The daily generated list is not cut off at 5. `OUTREACH_DAILY_LIMIT` still caps the separate catalog outreach pass, and a value above 25 raises how many leads are generated, up to 50.
 - Follow-up checks every 15 minutes, with day-3 and day-7 messages when n8n sending is enabled
 - Reply detection through Hostinger IMAP, which stops further follow-ups
 - Unsubscribe links

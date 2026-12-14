@@ -378,5 +378,5 @@ export function istDateKey(date = new Date()) {
 export function dailyLimit(raw) {
   const n = Number(raw || "5");
   if (!Number.isFinite(n) || n < 0) return 5;
-  return Math.min(25, Math.floor(n));
+  return Math.min(50, Math.floor(n));
 }

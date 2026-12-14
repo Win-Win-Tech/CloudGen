@@ -50,7 +50,7 @@ function http(id, name, method, url, jsonBody) {
       ],
     },
     options: {
-      timeout: 180000,
+      timeout: 300000,
       response: { response: { neverError: true } },
     },
   };
@@ -70,6 +70,16 @@ function http(id, name, method, url, jsonBody) {
 }
 
 function workflow(id, name, nodes, connections) {
+  let x = 280;
+  for (const node of nodes) {
+    const trigger =
+      node.type === "n8n-nodes-base.scheduleTrigger" ||
+      node.type === "n8n-nodes-base.webhook" ||
+      node.type === "n8n-nodes-base.manualTrigger";
+    if (trigger) continue;
+    node.position = [x, 0];
+    x += 280;
+  }
   return {
     id,
     name,
