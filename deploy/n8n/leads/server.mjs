@@ -1022,6 +1022,10 @@ async function queueGeneratedLeads() {
         skipped.push({ email, reason: "already-sent-today" });
         continue;
       }
+      if (prospect.last_contacted_at && istDateKey(new Date(prospect.last_contacted_at)) === istDateKey()) {
+        skipped.push({ email, reason: "already-contacted-today" });
+        continue;
+      }
       if (!latestEmails.has(email) && prospect.last_contacted_at) continue;
       const copy = outreachCopy(prospect, unsubUrl(prospect.email));
       const result = await deliver({
