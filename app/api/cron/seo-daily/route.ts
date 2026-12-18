@@ -7,6 +7,7 @@ import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
+import { runSeoIndexFix } from "@/lib/seoIndexFix";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
 import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
 import { site } from "@/lib/site";
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
     error: err instanceof Error ? err.message : "WhatsApp demo reminders failed",
   }));
 
-  const [report, ga, gsc, crmRun, tawkGlobal, dailyBlog] = await Promise.all([
+  const [report, ga, gsc, crmRun, tawkGlobal, dailyBlog, indexFix] = await Promise.all([
     runSeoHealthCheck(),
     gaReportConfigured()
       ? fetchGaDailyReport()
@@ -62,7 +63,7 @@ export async function GET(req: Request) {
     gscReportConfigured()
       ? fetchGscDailyReport()
       : Promise.resolve(null),
-    processDueFollowups(50).catch((err: unknown) => ({
+    processDueFollowups(15).catch((err: unknown) => ({
       processed: 0,
       sent: 0,
       failed: 0,
@@ -88,6 +89,18 @@ export async function GET(req: Request) {
     ensureTodaysDailyBlog().catch((err: unknown) => ({
       error: err instanceof Error ? err.message : "daily blog upsert failed",
     })),
+    runSeoIndexFix().catch((err: unknown) => ({
+      checkedAt: new Date().toISOString(),
+      scanned: 0,
+      sitemapUrlCount: 0,
+      issues: [],
+      fixed: 0,
+      sitemapSubmitted: false,
+      sitemapSubmitError: err instanceof Error ? err.message : "index fix failed",
+      inspected: 0,
+      gscConfigured: false,
+      notes: [err instanceof Error ? err.message : "index fix failed"],
+    })),
   ]);
 
   let mail: { sent: boolean; provider: string } = {
@@ -96,7 +109,7 @@ export async function GET(req: Request) {
   };
 
   if (mailConfigured()) {
-    mail = await sendSeoDailyDigest(report, ga, gsc);
+    mail = await sendSeoDailyDigest(report, ga, gsc, indexFix);
   }
 
   let crmSummaryMail: { sent: boolean; provider: string } = {
@@ -213,6 +226,17 @@ export async function GET(req: Request) {
       dailyBlog && "slug" in dailyBlog
         ? { slug: dailyBlog.slug, title: dailyBlog.title }
         : dailyBlog,
+    indexFix: {
+      scanned: indexFix.scanned,
+      sitemapUrlCount: indexFix.sitemapUrlCount,
+      issueCount: indexFix.issues.length,
+      fixed: indexFix.fixed,
+      sitemapSubmitted: indexFix.sitemapSubmitted,
+      sitemapSubmitError: indexFix.sitemapSubmitError,
+      inspected: indexFix.inspected,
+      notes: indexFix.notes,
+      issues: indexFix.issues.slice(0, 20),
+    },
     outreach,
     whatsappReminders,
   });

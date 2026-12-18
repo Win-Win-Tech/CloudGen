@@ -2,6 +2,13 @@ import nodemailer from "nodemailer";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
+import {
+  canSendSmtp,
+  markSmtpRateLimited,
+  recordSmtpSend,
+  smtpBudgetStatus,
+  type MailPriority,
+} from "@/lib/smtpBudget";
 
 export type LeadMailPayload = {
   kind: string;
@@ -94,12 +101,13 @@ function smtpAuthUser(): string | null {
 }
 
 /** Safe diagnostics for /api/mail/health (no secrets). */
-export function mailConfigStatus() {
+export async function mailConfigStatus() {
   const smtpUser = process.env.SMTP_USER?.trim() || null;
   const smtpAddr = smtpUser ? extractEmail(smtpUser) : null;
   const from = outboundFromAddress();
   const fromAddr = extractEmail(from);
   const founder = site.founderEmail.toLowerCase();
+  const budget = await smtpBudgetStatus().catch(() => null);
   return {
     configured: mailConfigured(),
     provider: process.env.RESEND_API_KEY?.trim()
@@ -112,10 +120,13 @@ export function mailConfigStatus() {
     fromMatchesSmtp: !smtpAddr || smtpAddr === fromAddr,
     usingFounderMailbox: smtpAddr === founder || fromAddr === founder,
     leadInbox: leadRecipients(),
+    smtpBudget: budget,
     recommendation:
       smtpAddr === founder
         ? "Outbound as ravit@ is allowed, but prefer SMTP_USER=sales@ for website mail to avoid MailChannels spam locks. Keep SPF/DKIM enabled in Hostinger."
-        : "Using sales@ (recommended for website automation).",
+        : budget && budget.limit <= 100
+          ? "Hostinger free/trial is ~100 emails/day. Bulk outreach stays under SMTP_DAILY_LIMIT with SMTP_RESERVE_TRANSACTIONAL held for leads. Upgrade Hostinger Business Email or set RESEND_API_KEY for higher volume."
+          : "Using sales@ (recommended for website automation).",
   };
 }
 
@@ -214,8 +225,15 @@ async function sendWithSmtp(payload: LeadMailPayload) {
   const pass = process.env.SMTP_PASS?.trim();
   if (!host || !user || !pass) return false;
 
+  const budget = await canSendSmtp("transactional");
+  if (!budget.ok) {
+    console.warn("[mail] lead SMTP blocked by daily limit", budget.reason);
+    return false;
+  }
+
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
+  const to = leadRecipients();
 
   const transporter = nodemailer.createTransport({
     host,
@@ -227,13 +245,25 @@ async function sendWithSmtp(payload: LeadMailPayload) {
     socketTimeout: 20_000,
   });
 
-  await transporter.sendMail({
-    from: outboundFromAddress(),
-    to: leadRecipients(),
-    replyTo: payload.email,
+  try {
+    await transporter.sendMail({
+      from: outboundFromAddress(),
+      to,
+      replyTo: payload.email,
+      subject: subjectFor(payload.kind, payload.fullName),
+      text: textBody(payload),
+      html: htmlBody(payload),
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    markSmtpRateLimited(message);
+    throw err;
+  }
+  await recordSmtpSend({
+    priority: "transactional",
+    kind: `lead:${payload.kind}`,
     subject: subjectFor(payload.kind, payload.fullName),
-    text: textBody(payload),
-    html: htmlBody(payload),
+    recipientCount: to.length,
   });
   return true;
 }
@@ -249,13 +279,20 @@ export function mailConfigured() {
 
 export type SimpleMail = {
   to?: string | string[];
-  /** Optional CC list (daily digests / outreach copy). */
+  /** Optional CC list (daily digests only — do not CC sales on every prospect email). */
   cc?: string | string[];
-  /** Optional BCC list. Daily emails also BCC sales@ when it is not already a recipient. */
+  /** Optional BCC list. */
   bcc?: string | string[];
   subject: string;
   text: string;
   html: string;
+  /**
+   * transactional = lead/demo alerts (may use reserved quota).
+   * bulk = outreach / nurture (stops when reserve is hit).
+   */
+  priority?: MailPriority;
+  /** Optional label stored in smtp_send_log. */
+  kind?: string;
 };
 
 /** Daily digest recipients always include sales@ so that inbox receives every scheduled email. */
@@ -302,10 +339,13 @@ export function dailyEmailCc(): string[] {
 
 /**
  * Copy of an outbound daily email for sales@.
- * CC to the sending mailbox is not always kept as a separate inbox copy,
- * so sales@ also receives the message directly when it was not the recipient.
+ * Prefer a single daily digest instead — each sales copy burns Hostinger quota.
+ * Disabled unless MAIL_SALES_COPY=true.
  */
 export async function sendSalesCopy(mail: SimpleMail, originalTo: string) {
+  if (process.env.MAIL_SALES_COPY?.trim().toLowerCase() !== "true") {
+    return { sent: false as const, skipped: true as const };
+  }
   const sales = site.email.trim().toLowerCase();
   const recipients = filterOutboundRecipients(mail.to);
   if (recipients.includes(sales)) return { sent: false as const, skipped: true as const };
@@ -322,22 +362,27 @@ export async function sendSalesCopy(mail: SimpleMail, originalTo: string) {
       mail.text,
     ].join("\n"),
     html: `<p style="font-family:Segoe UI,Arial,sans-serif;color:#5c6b7a;font-size:13px">Copy for ${sales}<br/>Original recipient: ${originalTo.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</p>${mail.html}`,
+    priority: "bulk",
+    kind: "sales-copy",
   });
 }
 
 function resolveCc(mail: SimpleMail, to: string[]) {
   const toSet = new Set(to.map((a) => a.toLowerCase()));
-  return filterOutboundRecipients(mail.cc).filter((addr) => !toSet.has(addr));
+  const smtpAddr = smtpAuthUser() ? extractEmail(smtpAuthUser()!) : "";
+  // Never CC the sending mailbox — Hostinger still counts it and Sent already keeps a copy.
+  return filterOutboundRecipients(mail.cc).filter(
+    (addr) => !toSet.has(addr) && addr !== smtpAddr,
+  );
 }
 
-/** BCC sales@ on daily emails so the copy is delivered even when CC to the sending mailbox is hidden. */
 function resolveBcc(mail: SimpleMail, to: string[]) {
   const toSet = new Set(to.map((a) => a.toLowerCase()));
-  const sales = site.email.trim().toLowerCase();
-  const requested = filterOutboundRecipients(mail.bcc);
-  const ccAlreadyCopiesSales = filterOutboundRecipients(mail.cc).includes(sales);
-  const dailyCopy = mail.cc && !ccAlreadyCopiesSales ? [sales] : [];
-  return [...new Set([...requested, ...dailyCopy])].filter((addr) => !toSet.has(addr));
+  const smtpAddr = smtpAuthUser() ? extractEmail(smtpAuthUser()!) : "";
+  // Do not auto-BCC sales@ on every message — that doubles daily quota usage.
+  return filterOutboundRecipients(mail.bcc).filter(
+    (addr) => !toSet.has(addr) && addr !== smtpAddr,
+  );
 }
 
 async function sendSimpleWithResend(mail: SimpleMail) {
@@ -373,6 +418,7 @@ async function sendSimpleWithResend(mail: SimpleMail) {
     const detail = await res.text();
     throw new Error(`Resend failed: ${detail}`);
   }
+  // Resend does not burn Hostinger quota — do not record against SMTP budget.
   return true;
 }
 
@@ -418,6 +464,12 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
   }
   const cc = resolveCc(mail, to);
   const bcc = resolveBcc(mail, to);
+  const priority = mail.priority || "bulk";
+  const budget = await canSendSmtp(priority);
+  if (!budget.ok) {
+    console.warn("[mail] SMTP budget blocked", budget.reason, mail.subject);
+    return false;
+  }
 
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
@@ -433,7 +485,19 @@ async function sendSimpleWithSmtp(mail: SimpleMail) {
     text: mail.text,
     html: mail.html,
   };
-  await transporter.sendMail(payload);
+  try {
+    await transporter.sendMail(payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    markSmtpRateLimited(message);
+    throw err;
+  }
+  await recordSmtpSend({
+    priority,
+    kind: mail.kind || "simple",
+    subject: mail.subject,
+    recipientCount: to.length + cc.length + bcc.length,
+  });
   return true;
 }
 

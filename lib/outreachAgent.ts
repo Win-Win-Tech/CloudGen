@@ -67,8 +67,11 @@ export function outreachSendEnabled() {
   return process.env.OUTREACH_SEND_ENABLED?.trim().toLowerCase() === "true";
 }
 
+/** Hostinger free/trial ≈ 100/day — keep outreach well under SMTP_DAILY_LIMIT. */
 export function outreachDailyLimit() {
-  return 50;
+  const raw = Number(process.env.OUTREACH_DAILY_LIMIT || "20");
+  if (!Number.isFinite(raw) || raw < 0) return 20;
+  return Math.min(40, Math.floor(raw));
 }
 
 function firstName(fullName: string) {
@@ -341,7 +344,8 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     <p style="font-size:13px;color:#5c6b7a">
       Catalog auto-find is on by default. Keep <code>OUTREACH_SEND_ENABLED=true</code>.
-      Daily volume is 50 new addresses across APAC, EMEA and US. Add more with
+      Daily volume defaults to 20 new addresses (OUTREACH_DAILY_LIMIT, max 40)
+      so Hostinger SMTP stays under the plan cap. Add more with
       <code>POST /api/outreach/prospects</code>.
     </p>
     ${productPackHtml()}
@@ -487,10 +491,11 @@ export async function runOutreachDailyAgent(date = new Date()) {
       try {
         const mail = await sendSimpleEmail({
           to: prospect.email,
-          cc: dailyEmailCc(),
           subject: pack.subject,
           text: pack.text,
           html: pack.html,
+          priority: "bulk",
+          kind: "outreach-initial",
         });
         if (mail.sent) {
           sent += 1;
@@ -565,7 +570,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
       status: "skipped",
       error: countUnknownLater
         ? "Today's outreach count could not be confirmed, so this later run did not send another batch"
-        : "Today's 50 new outreach addresses have already been emailed",
+        : `Today's ${limit} outreach addresses have already been emailed`,
     });
   } else if (!sendEnabled) {
     skipped += 1;

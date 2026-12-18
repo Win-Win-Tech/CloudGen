@@ -97,5 +97,13 @@ export async function sendSocialDailyDigest(pack: DailySocialPack) {
   const to = dailyDigestRecipients(
     process.env.SOCIAL_DIGEST_TO?.trim() || process.env.SEO_DIGEST_TO,
   );
-  return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
+  return sendSimpleEmail({
+    to,
+    cc: dailyEmailCc(),
+    subject,
+    text,
+    html,
+    priority: "bulk",
+    kind: "social-digest",
+  });
 }

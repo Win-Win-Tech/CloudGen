@@ -4,7 +4,7 @@ import {
   LEAD_NURTURE_SEQUENCE_KEY,
   LEAD_NURTURE_STEPS,
 } from "@/lib/followupSequence";
-import { dailyEmailCc, sendSalesCopy, sendSimpleEmail } from "@/lib/mail";
+import { sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
 
@@ -428,22 +428,13 @@ export async function processDueFollowups(
     try {
       const mail = await sendSimpleEmail({
         to: row.email,
-        cc: dailyEmailCc(),
         subject: step.subject(row.full_name),
         text: step.text(args),
         html: step.html(args),
+        priority: "bulk",
+        kind: `crm:${step.key}`,
       });
-      if (mail.sent) {
-        await sendSalesCopy(
-          {
-            to: row.email,
-            subject: step.subject(row.full_name),
-            text: step.text(args),
-            html: step.html(args),
-          },
-          row.email,
-        ).catch(() => undefined);
-      }
+      // No per-message sales CC/copy — that doubled Hostinger quota. Daily CRM digest covers ops.
 
       if (!mail.sent) {
         await sql(

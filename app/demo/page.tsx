@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Book a Demo",
   description: "Schedule a SmartPatrol product demo with CloudGen Technologies.",
+  alternates: { canonical: absoluteUrl("/demo") },
+  openGraph: { url: absoluteUrl("/demo") },
 };
 
 export default async function DemoPage({

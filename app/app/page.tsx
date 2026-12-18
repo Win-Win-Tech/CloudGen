@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Get the App",
   description:
     "Download SMART PATROL by CloudGen Technologies — QR checkpoint scanning, geofence attendance, tickets and payslips.",
+  alternates: { canonical: absoluteUrl("/app") },
+  openGraph: { url: absoluteUrl("/app") },
 };
 
 const screenshots = [

@@ -105,7 +105,7 @@ const RELATED_STRONG_TOKENS = new Set([
   "pass",
 ]);
 
-function credentialsFromEnv(): object | null {
+export function gscCredentialsFromEnv(): object | null {
   const raw = process.env.GA_SERVICE_ACCOUNT_JSON?.trim();
   if (!raw) return null;
   try {
@@ -131,7 +131,7 @@ export function gscSiteUrl() {
 }
 
 export function gscReportConfigured() {
-  return Boolean(credentialsFromEnv());
+  return Boolean(gscCredentialsFromEnv());
 }
 
 function ymd(d: Date) {
@@ -422,7 +422,7 @@ async function fetchAllQueryPageRows(
  * on the Search Console property, and enable the Search Console API in GCP.
  */
 export async function fetchGscDailyReport(): Promise<GscDailyReport> {
-  const credentials = credentialsFromEnv();
+  const credentials = gscCredentialsFromEnv();
   const siteUrl = gscSiteUrl();
   const { startDate, endDate } = defaultDateRange();
 

@@ -3,6 +3,7 @@ import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { PackagePricingCalculator } from "@/components/PackagePricingCalculator";
 import { PlanComparison } from "@/components/PlanComparison";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
     "guard tour software pricing India",
     "security workforce software subscription",
   ],
+  alternates: { canonical: absoluteUrl("/pricing") },
+  openGraph: { url: absoluteUrl("/pricing") },
 };
 
 export default async function PricingPage({
