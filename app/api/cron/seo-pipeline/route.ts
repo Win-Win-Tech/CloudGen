@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { runSeoPipeline, type SeoPipelineMode } from "@/lib/seoPipeline";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+function authorized(req: Request) {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret) return false;
+  const header = req.headers.get("authorization") || "";
+  return header === `Bearer ${secret}`;
+}
+
+function asMode(value: unknown): SeoPipelineMode | null {
+  return value === "index" || value === "monitor" || value === "full" ? value : null;
+}
+
+async function run(req: Request) {
+  if (!authorized(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const url = new URL(req.url);
+  let mode = asMode(url.searchParams.get("mode")) || "full";
+  if (req.method === "POST") {
+    const body = (await req.json().catch(() => ({}))) as { mode?: unknown };
+    mode = asMode(body.mode) || mode;
+  }
+  const report = await runSeoPipeline(mode);
+  return NextResponse.json({
+    ...report,
+    issues: report.issues.slice(0, 40),
+    objectives: {
+      ...report.objectives,
+      content: {
+        ...report.objectives.content,
+        strikingDistance: report.objectives.content.strikingDistance.slice(0, 10),
+      },
+    },
+  });
+}
+
+/**
+ * Complete SEO pipeline for n8n or manual runs.
+ * GET/POST /api/cron/seo-pipeline?mode=full|index|monitor
+ * Authorization: Bearer <CRON_SECRET>
+ */
+export async function GET(req: Request) {
+  return run(req);
+}
+
+export async function POST(req: Request) {
+  return run(req);
+}

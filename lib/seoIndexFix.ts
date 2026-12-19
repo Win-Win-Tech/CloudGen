@@ -118,7 +118,7 @@ async function fetchText(url: string) {
     redirect: "manual",
     cache: "no-store",
     headers: { "User-Agent": "CloudGenIndexFix/1.0" },
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(30_000),
   });
   const text = await res.text().catch(() => "");
   return { res, text };
@@ -128,7 +128,7 @@ function parseSitemapLocs(xml: string) {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]!);
 }
 
-async function collectSitemapPageUrls(sitemapUrl: string) {
+export async function collectSitemapPageUrls(sitemapUrl: string) {
   const sitemap = await fetchText(sitemapUrl);
   if (sitemap.res.status !== 200) {
     return { status: sitemap.res.status, urls: [] as string[] };

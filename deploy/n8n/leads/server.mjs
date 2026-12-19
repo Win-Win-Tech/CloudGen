@@ -1458,6 +1458,33 @@ async function status() {
   };
 }
 
+async function runCloudgenSeo(mode) {
+  const secret = process.env.CLOUDGEN_CRON_SECRET?.trim();
+  const site = (process.env.CLOUDGEN_SITE_URL || "https://www.cloudgentechnologies.com").replace(/\/$/, "");
+  if (!secret) {
+    return { ok: false, error: "CLOUDGEN_CRON_SECRET is not set on the VPS" };
+  }
+  const response = await fetch(`${site}/api/cron/seo-pipeline`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${secret}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ mode, source: "n8n" }),
+    signal: AbortSignal.timeout(290_000),
+  });
+  const body = await response.json().catch(() => ({
+    ok: false,
+    error: `SEO pipeline HTTP ${response.status}`,
+  }));
+  return { ...body, proxiedStatus: response.status };
+}
+
+function seoProxyStatus(result) {
+  if (!result.proxiedStatus) return 503;
+  return result.proxiedStatus >= 400 ? result.proxiedStatus : 200;
+}
+
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://leads");
@@ -1525,6 +1552,20 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/whatsapp/status") {
       return send(res, 200, await whatsappStatus(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/seo/pipeline") {
+      const body = await readBody(req);
+      const mode = ["full", "index", "monitor"].includes(body.mode) ? body.mode : "full";
+      const result = await runCloudgenSeo(mode);
+      return send(res, seoProxyStatus(result), result);
+    }
+    if (req.method === "POST" && url.pathname === "/seo/index") {
+      const result = await runCloudgenSeo("index");
+      return send(res, seoProxyStatus(result), result);
+    }
+    if (req.method === "POST" && url.pathname === "/seo/monitor") {
+      const result = await runCloudgenSeo("monitor");
+      return send(res, seoProxyStatus(result), result);
     }
     return send(res, 404, { ok: false, error: "Not found" });
   } catch (error) {

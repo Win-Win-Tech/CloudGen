@@ -385,6 +385,73 @@ const workflows = [
     ],
     link("WhatsApp status webhook", "Read WhatsApp pipeline status"),
   ),
+  workflow(
+    "cgSeoPipeline",
+    "CloudGen complete SEO pipeline",
+    [
+      schedule("n1", "Every day at 8:30 IST", "30 8 * * *"),
+      {
+        parameters: {},
+        id: "n0",
+        name: "When clicking Execute workflow",
+        type: "n8n-nodes-base.manualTrigger",
+        typeVersion: 1,
+        position: [0, 180],
+      },
+      http(
+        "n2",
+        "Run full SEO pipeline",
+        "POST",
+        "__LEADS_BASE_URL__/seo/pipeline",
+        "={{ JSON.stringify({ mode: 'full', source: 'schedule' }) }}",
+      ),
+    ],
+    {
+      "Every day at 8:30 IST": { main: [[{ node: "Run full SEO pipeline", type: "main", index: 0 }]] },
+      "When clicking Execute workflow": { main: [[{ node: "Run full SEO pipeline", type: "main", index: 0 }]] },
+    },
+  ),
+  workflow(
+    "cgSeoIndexRecover",
+    "CloudGen SEO index recovery",
+    [
+      schedule("n1", "Every 6 hours", "0 */6 * * *"),
+      {
+        parameters: {},
+        id: "n0",
+        name: "When clicking Execute workflow",
+        type: "n8n-nodes-base.manualTrigger",
+        typeVersion: 1,
+        position: [0, 180],
+      },
+      http(
+        "n2",
+        "Recover index issues",
+        "POST",
+        "__LEADS_BASE_URL__/seo/index",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+    ],
+    {
+      "Every 6 hours": { main: [[{ node: "Recover index issues", type: "main", index: 0 }]] },
+      "When clicking Execute workflow": { main: [[{ node: "Recover index issues", type: "main", index: 0 }]] },
+    },
+  ),
+  workflow(
+    "cgSeoMonitor",
+    "CloudGen SEO performance monitor",
+    [
+      schedule("n1", "Every day at 18:00 IST", "0 18 * * *"),
+      http(
+        "n2",
+        "Monitor SEO performance",
+        "POST",
+        "__LEADS_BASE_URL__/seo/monitor",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+    ],
+    link("Every day at 18:00 IST", "Monitor SEO performance"),
+  ),
 ];
 
 for (const item of workflows) {
