@@ -119,6 +119,10 @@ const legacyRedirects = [
 ] as const;
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingIncludes: {
+    "/*": ["./migrations/**/*"],
+  },
   async redirects() {
     return legacyRedirects.map((r) => ({
       source: r.source,

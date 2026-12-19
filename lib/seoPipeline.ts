@@ -57,8 +57,12 @@ async function persist(mode: SeoPipelineMode, report: SeoPipelineReport) {
         }),
       ],
     );
-  } catch {
-    // Pipeline still returns even when DATABASE_URL is unset.
+  } catch (err) {
+    report.notes.push(
+      err instanceof Error
+        ? `Pipeline history was not saved: ${err.message}`
+        : "Pipeline history was not saved.",
+    );
   }
 }
 
