@@ -49,13 +49,31 @@ n8n outreach sending stays off while the website daily outreach agent is sending
 
 n8n on this VPS orchestrates the website SEO engine. The website keeps Search Console, GA4 and mail credentials. n8n only needs `CLOUDGEN_SITE_URL` and `CLOUDGEN_CRON_SECRET`.
 
-- **CloudGen complete SEO pipeline** runs at 8:30 AM IST. It checks technical health, recovers indexing, verifies India / APAC / EMEA / US sitemap coverage, publishes the daily guide, reviews striking-distance keywords, monitors GA/GSC/PageSpeed, revalidates broken paths, resubmits the sitemap, pings IndexNow, and emails sales only when unfixed issues remain.
+- **CloudGen complete SEO pipeline** runs at 8:30 AM IST. It checks technical health, recovers indexing, verifies India / APAC / EMEA / US sitemap coverage, publishes the daily guide, reviews striking-distance keywords, monitors GA/GSC/PageSpeed, researches competitor page keywords, records referral backlinks, tracks Search Console ranks, checks AI visibility, revalidates broken paths, resubmits the sitemap, pings IndexNow, and emails sales only when unfixed issues remain.
 - **CloudGen SEO index recovery** runs every 6 hours. It rescans crawl and canonical issues, revalidates, and resubmits the sitemap.
-- **CloudGen SEO performance monitor** runs at 6:00 PM IST.
+- **CloudGen SEO performance monitor** runs at 6:00 PM IST and repeats rank, competitor, backlink and AI visibility checks.
 
 Google still decides indexing and rankings. The pipeline auto-fixes what the site controls and reports everything else.
 
-On the website / Vercel, set `CRON_SECRET`, Search Console credentials, and optionally `INDEXNOW_KEY`, `OPENAI_API_KEY` and `PAGESPEED_API_KEY`.
+## AI video marketing
+
+n8n produces one SmartPatrol marketing video pack each day.
+
+- **CloudGen AI video production** runs at 9:00 AM IST. It picks the day's product and region, writes a script from the published product flow, and starts a Runway or Luma generation when that key is set.
+- **CloudGen AI video poll** runs every 15 minutes. It checks open generations, stores the MP4 on the VPS, and emails sales when a clip is ready.
+- **CloudGen AI video status** is available at `/webhook/cloudgen-ai-video-status`.
+
+`OPENAI_API_KEY` is optional and only rewrites the script. Video generation uses `RUNWAY_API_KEY` first, or `LUMA_API_KEY` when Runway is empty. Without either key, sales still receives the script, caption, and the existing campaign video. Generated clips are for review before posting. The daily Facebook and YouTube campaign continues to use the published campaign videos.
+
+Copy the updated `deploy/n8n` folder to the VPS, then:
+
+```bash
+sudo bash /opt/cloudgen-n8n/update-video.sh
+```
+
+Then edit `/opt/cloudgen-n8n/.env`, add `RUNWAY_API_KEY` or `LUMA_API_KEY`, and rerun the same update command so the leads container reloads the key.
+
+On the website / Vercel, set `CRON_SECRET`, Search Console credentials, and optionally `INDEXNOW_KEY`, `OPENAI_API_KEY`, `PAGESPEED_API_KEY`, `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. `OPENAI_API_KEY` is also used for the AI visibility check. Without DataForSEO credentials, backlink analysis uses GA4 referral visits.
 
 Copy the updated `deploy/n8n` folder to the VPS, then add the SEO workflows without replacing `.env`:
 

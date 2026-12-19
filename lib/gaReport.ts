@@ -162,6 +162,57 @@ async function sourceMediumReport(
   }));
 }
 
+export type GaReferralDomain = { domain: string; sessions: number };
+
+/**
+ * Referral domains that sent visits in the last 7 days.
+ * This is observed referral traffic, not a full web backlink index.
+ */
+export async function fetchGaReferralDomains(limit = 40): Promise<{
+  configured: boolean;
+  error?: string;
+  rows: GaReferralDomain[];
+}> {
+  const id = propertyId();
+  const client = clientOrNull();
+  if (!id || !client) {
+    return {
+      configured: false,
+      error: !id ? "Missing GA4_PROPERTY_ID" : "Missing or invalid GA_SERVICE_ACCOUNT_JSON",
+      rows: [],
+    };
+  }
+  try {
+    const [response] = await client.runReport({
+      property: `properties/${id}`,
+      dateRanges: [{ startDate: "7daysAgo", endDate: "yesterday" }],
+      dimensions: [{ name: "sessionSource" }],
+      metrics: [{ name: "sessions" }],
+      dimensionFilter: {
+        filter: {
+          fieldName: "sessionMedium",
+          stringFilter: { value: "referral", matchType: "EXACT" },
+        },
+      },
+      orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+      limit,
+    });
+    const rows = (response.rows || [])
+      .map((row) => ({
+        domain: (row.dimensionValues?.[0]?.value || "").replace(/^www\./, "").toLowerCase(),
+        sessions: metricNumber(row, 0),
+      }))
+      .filter((row) => row.domain && row.domain !== "(direct)" && row.domain !== "(not set)");
+    return { configured: true, rows };
+  } catch (err) {
+    return {
+      configured: true,
+      error: err instanceof Error ? err.message : "GA4 referral report failed",
+      rows: [],
+    };
+  }
+}
+
 /**
  * Pull a detailed GA4 snapshot for the daily digest.
  * Requires GA4_PROPERTY_ID + GA_SERVICE_ACCOUNT_JSON (Viewer on the property).

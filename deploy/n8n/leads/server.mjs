@@ -34,6 +34,14 @@ import {
   verifyWhatsAppWebhook,
   whatsappStatus,
 } from "./whatsapp.mjs";
+import {
+  aiVideoStatus,
+  emailAiVideoDigest,
+  migrateAiVideo,
+  pollAiVideoJobs,
+  serveAiVideoFile,
+  startAiVideoJob,
+} from "./aiVideo.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(here, "data/prospects.json"), "utf8"));
@@ -1587,6 +1595,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/health") {
       return send(res, 200, { ok: true, service: "cloudgen-leads" });
     }
+    if (await serveAiVideoFile(req, res, url)) return;
     if (!authorized(req)) return send(res, 401, { ok: false, error: "Unauthorized" });
 
     if (req.method === "POST" && url.pathname === "/leads") {
@@ -1663,6 +1672,18 @@ const server = createServer(async (req, res) => {
       const result = await runCloudgenSeo("monitor");
       return send(res, seoProxyStatus(result), result);
     }
+    if (req.method === "POST" && url.pathname === "/ai-video/start") {
+      return send(res, 200, await startAiVideoJob(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/ai-video/poll") {
+      return send(res, 200, await pollAiVideoJobs(await db()));
+    }
+    if (req.method === "POST" && url.pathname === "/ai-video/digest") {
+      return send(res, 200, await emailAiVideoDigest(await db(), deliver));
+    }
+    if (req.method === "GET" && url.pathname === "/ai-video/status") {
+      return send(res, 200, await aiVideoStatus(await db()));
+    }
     return send(res, 404, { ok: false, error: "Not found" });
   } catch (error) {
     console.error(error);
@@ -1672,6 +1693,7 @@ const server = createServer(async (req, res) => {
 
 await migrate();
 await migrateWhatsApp(await db());
+await migrateAiVideo(await db());
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`cloudgen-leads listening on ${PORT}`);
 });

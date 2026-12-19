@@ -452,6 +452,92 @@ const workflows = [
     ],
     link("Every day at 18:00 IST", "Monitor SEO performance"),
   ),
+  workflow(
+    "cgAiVideoDaily",
+    "CloudGen AI video production",
+    [
+      schedule("n1", "Every day at 9:00 IST", "0 9 * * *"),
+      {
+        parameters: {},
+        id: "n0",
+        name: "When clicking Execute workflow",
+        type: "n8n-nodes-base.manualTrigger",
+        typeVersion: 1,
+        position: [0, 180],
+      },
+      http(
+        "n2",
+        "Write script and start video job",
+        "POST",
+        "__LEADS_BASE_URL__/ai-video/start",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+      http(
+        "n3",
+        "Poll video generation",
+        "POST",
+        "__LEADS_BASE_URL__/ai-video/poll",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+      http(
+        "n4",
+        "Email sales the video pack",
+        "POST",
+        "__LEADS_BASE_URL__/ai-video/digest",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+    ],
+    {
+      "Every day at 9:00 IST": {
+        main: [[{ node: "Write script and start video job", type: "main", index: 0 }]],
+      },
+      "When clicking Execute workflow": {
+        main: [[{ node: "Write script and start video job", type: "main", index: 0 }]],
+      },
+      "Write script and start video job": {
+        main: [[{ node: "Poll video generation", type: "main", index: 0 }]],
+      },
+      "Poll video generation": {
+        main: [[{ node: "Email sales the video pack", type: "main", index: 0 }]],
+      },
+    },
+  ),
+  workflow(
+    "cgAiVideoPoll",
+    "CloudGen AI video poll",
+    [
+      schedule("n1", "Every 15 minutes", "*/15 * * * *"),
+      http(
+        "n2",
+        "Poll open video jobs",
+        "POST",
+        "__LEADS_BASE_URL__/ai-video/poll",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+      http(
+        "n3",
+        "Email sales when a video is ready",
+        "POST",
+        "__LEADS_BASE_URL__/ai-video/digest",
+        "={{ JSON.stringify({ source: 'schedule' }) }}",
+      ),
+    ],
+    {
+      "Every 15 minutes": { main: [[{ node: "Poll open video jobs", type: "main", index: 0 }]] },
+      "Poll open video jobs": {
+        main: [[{ node: "Email sales when a video is ready", type: "main", index: 0 }]],
+      },
+    },
+  ),
+  workflow(
+    "cgAiVideoStatus",
+    "CloudGen AI video status",
+    [
+      webhook("n1", "AI video status webhook", "cloudgen-ai-video-status", "GET"),
+      http("n2", "Read AI video status", "GET", "__LEADS_BASE_URL__/ai-video/status"),
+    ],
+    link("AI video status webhook", "Read AI video status"),
+  ),
 ];
 
 for (const item of workflows) {

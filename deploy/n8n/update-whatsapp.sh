@@ -70,7 +70,7 @@ for file in /tmp/cloudgen-workflows/*.json; do
 done
 docker compose --profile "$PROFILE" exec -T n8n n8n import:workflow --separate --input=/tmp/cloudgen-workflows
 
-for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe cgWhatsAppDaily cgWhatsAppReminders cgWhatsAppInbound cgWhatsAppVerify cgWhatsAppStatus; do
+for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe cgWhatsAppDaily cgWhatsAppReminders cgWhatsAppInbound cgWhatsAppVerify cgWhatsAppStatus cgAiVideoDaily cgAiVideoPoll cgAiVideoStatus; do
   docker compose --profile "$PROFILE" exec -T n8n n8n publish:workflow --id="$id" || true
 done
 

@@ -54,6 +54,17 @@ services:
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
+      VIDEO_AI_PROVIDER: ${VIDEO_AI_PROVIDER:-auto}
+      RUNWAY_API_KEY: ${RUNWAY_API_KEY:-}
+      RUNWAYML_API_SECRET: ${RUNWAYML_API_SECRET:-}
+      RUNWAY_MODEL: ${RUNWAY_MODEL:-gen4.5}
+      LUMA_API_KEY: ${LUMA_API_KEY:-}
+      LUMAAI_API_KEY: ${LUMAAI_API_KEY:-}
+      LUMA_MODEL: ${LUMA_MODEL:-ray-flash-2}
+      AI_VIDEO_DIR: ${AI_VIDEO_DIR:-/data/ai-videos}
+      AI_VIDEO_FILE_SECRET: ${AI_VIDEO_FILE_SECRET:-}
+    volumes:
+      - leads_data:/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -123,5 +134,6 @@ services:
 volumes:
   postgres_data:
   n8n_data:
+  leads_data:
   caddy_data:
   caddy_config:
