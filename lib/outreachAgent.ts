@@ -261,7 +261,7 @@ function escapeHtml(value: string) {
 export function buildOutreachEmail(opts: {
   prospect: Pick<
     OutreachProspect,
-    "full_name" | "organization" | "title" | "email"
+    "full_name" | "organization" | "title" | "email" | "country"
   >;
   segment: OutreachSegment;
 }) {
@@ -276,7 +276,7 @@ export function buildOutreachEmail(opts: {
   const text = [
     greeting,
     "",
-    `This is Ravi from ${site.company}. Writing to the ${role} team at ${org} about digitizing attendance, patrol proof, visitor passes and ANPR gate control with ${site.product}.`,
+    `This is Ravi from ${site.company}. Writing to the ${role} team at ${org}${opts.prospect.country ? ` in ${opts.prospect.country}` : ""} about digitizing attendance, patrol proof, visitor passes and ANPR gate control with ${site.product}.`,
     "",
     opts.segment.pain,
     opts.segment.angle,
@@ -298,7 +298,7 @@ export function buildOutreachEmail(opts: {
     <p>This is Ravi from <strong>${escapeHtml(site.company)}</strong>. Writing to the
     <strong>${escapeHtml(role)}</strong> team at <strong>${escapeHtml(org)}</strong>
     about digitizing attendance, patrol proof, visitor passes and ANPR gate control with
-    <strong>${escapeHtml(site.product)}</strong>.</p>
+    <strong>${escapeHtml(site.product)}</strong>${opts.prospect.country ? ` for sites in ${escapeHtml(opts.prospect.country)}` : ""}.</p>
     <p>${escapeHtml(opts.segment.pain)} ${escapeHtml(opts.segment.angle)}</p>
     <p><strong>${escapeHtml(site.product)}</strong> solution summary:</p>
     ${productPackHtml()}

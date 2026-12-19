@@ -6,7 +6,7 @@ This package installs n8n, Postgres, and the CloudGen lead service on a Hostinge
 
 - Inbound webhook for website demo, contact, registration and free demo requests
 - Lead scoring, duplicate handling for 14 days, and a sales alert to `sales@cloudgentechnologies.com`, copied to `sales@`
-- Daily lead generation at 7:00 IST: search public business contacts, fill from the catalog when needed, store new leads, email the generated list to sales, then queue those leads. Each morning stores at least 25 new leads, or more when `OUTREACH_DAILY_LIMIT` is higher, up to 50. The daily list takes a share from each searched country, so one morning is not limited to a single market.
+- Daily lead generation at 7:00 IST: search public business contacts, fill from the catalog when needed, store new leads, email the generated list to sales, then queue those leads. Each morning stores at least 25 new leads, or more when `OUTREACH_DAILY_LIMIT` is higher, up to 50. The daily list takes a share from India, APAC, EMEA and the US, so one morning is not limited to a single market. The website outreach agent uses the same regional split.
 - Outreach, follow-up, and inbound emails quote subscription prices in the recipient country's currency and package amounts. India stays on the INR rate card. A Singapore lead receives SGD prices, and the same rule applies to the other published countries.
 - The same generation can be started from **CloudGen daily lead generation** with Execute workflow
 - Optional handoff of the generated leads to the website outreach list when `CLOUDGEN_CRON_SECRET` is set
@@ -29,7 +29,9 @@ These workflows run without a manual send step:
 - **CloudGen WhatsApp webhook verification** answers Meta's GET check on the same path.
 - **CloudGen WhatsApp pipeline status** is available at `/webhook/cloudgen-whatsapp-status`.
 
-Messages are sent only when `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_SEND_ENABLED=true` are set. Until then, introductions are queued. Business-initiated messages outside the 24-hour reply window need approved templates in `WHATSAPP_OUTREACH_TEMPLATE` and `WHATSAPP_DEMO_TEMPLATE`.
+Messages are sent only when `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_SEND_ENABLED=true` are set. Until then, introductions are queued. Business-initiated messages outside the 24-hour reply window need approved templates in `WHATSAPP_OUTREACH_TEMPLATE` and `WHATSAPP_DEMO_TEMPLATE`. Use the exact template language code in `WHATSAPP_TEMPLATE_LANG`, usually `en_US`. The status webhook reports which of these values are still missing. Queued introductions and held reminders are retried after sending is enabled.
+
+On the website / Vercel, set the same token, phone number ID, `WHATSAPP_DEMO_TEMPLATE`, and `WHATSAPP_SEND_ENABLED=true` so demo booking reminders can send.
 
 In Meta, set the WhatsApp webhook callback to `https://n8n.cloudgentechnologies.com/webhook/cloudgen-whatsapp` and the verify token to `WHATSAPP_VERIFY_TOKEN`.
 
@@ -38,6 +40,8 @@ To update an existing VPS install without replacing `.env`:
 ```bash
 sudo bash /opt/cloudgen-n8n/update-whatsapp.sh
 ```
+
+Then edit `/opt/cloudgen-n8n/.env`, set the WhatsApp values, and rerun the same update command so the leads container reloads them.
 
 n8n outreach sending stays off while the website daily outreach agent is sending. Set `OUTREACH_SEND_ENABLED=true` only when n8n should send those emails itself.
 

@@ -42,7 +42,9 @@ append_env WHATSAPP_PHONE_NUMBER_ID ""
 append_env WHATSAPP_SEND_ENABLED "false"
 append_env WHATSAPP_OUTREACH_TEMPLATE ""
 append_env WHATSAPP_DEMO_TEMPLATE ""
-append_env WHATSAPP_TEMPLATE_LANG "en"
+append_env WHATSAPP_OUTREACH_TEMPLATE_PARAMS "3"
+append_env WHATSAPP_DEMO_TEMPLATE_PARAMS "4"
+append_env WHATSAPP_TEMPLATE_LANG "en_US"
 append_env WHATSAPP_OUTREACH_DAILY_LIMIT "20"
 append_env WHATSAPP_VERIFY_TOKEN ""
 append_env OPENAI_API_KEY ""
@@ -73,6 +75,15 @@ for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cg
 done
 
 docker compose --profile "$PROFILE" restart n8n
+whatsapp_set() {
+  local key="$1"
+  if grep -Eq "^${key}=.+" .env; then echo set; else echo missing; fi
+}
 echo "WhatsApp pipeline workflows are updated."
 echo "Callback URL: ${N8N_PUBLIC_URL}/webhook/cloudgen-whatsapp"
 echo "Status URL: ${N8N_PUBLIC_URL}/webhook/cloudgen-whatsapp-status"
+echo "WHATSAPP_TOKEN: $(whatsapp_set WHATSAPP_TOKEN)"
+echo "WHATSAPP_PHONE_NUMBER_ID: $(whatsapp_set WHATSAPP_PHONE_NUMBER_ID)"
+echo "WHATSAPP_SEND_ENABLED: $(grep '^WHATSAPP_SEND_ENABLED=' .env | cut -d= -f2- || echo missing)"
+echo "WHATSAPP_OUTREACH_TEMPLATE: $(whatsapp_set WHATSAPP_OUTREACH_TEMPLATE)"
+echo "WHATSAPP_DEMO_TEMPLATE: $(whatsapp_set WHATSAPP_DEMO_TEMPLATE)"

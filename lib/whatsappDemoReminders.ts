@@ -5,7 +5,9 @@ import {
   formatIst,
   sendWhatsAppBusinessMessage,
   whatsappBusinessConfigured,
+  whatsappDemoTemplate,
   whatsappRecipient,
+  whatsappReminderRetryable,
   whatsappSendEnabled,
 } from "@/lib/whatsappBusiness";
 
@@ -19,6 +21,7 @@ type ReminderRow = {
   message: string;
   template_params: string | null;
   status: string;
+  error: string | null;
 };
 
 function firstName(fullName: string) {
@@ -158,7 +161,7 @@ async function notifySales(row: ReminderRow, reason: string) {
     "",
     row.message,
     "",
-    "Set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_SEND_ENABLED=true to send these reminders automatically.",
+    "Set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_DEMO_TEMPLATE, and WHATSAPP_SEND_ENABLED=true to send these reminders automatically.",
   ].join("\n");
   await sendSimpleEmail({
     to: dailyDigestRecipients(process.env.LEAD_INBOX),
@@ -178,10 +181,13 @@ async function notifySales(row: ReminderRow, reason: string) {
 
 export async function processDueWhatsAppDemoReminders(limit = 40) {
   const rows = await sql<ReminderRow>(
-    `SELECT id, phone, full_name, organization, interest, kind, message, template_params, status
+    `SELECT id, phone, full_name, organization, interest, kind, message, template_params, status, error
      FROM whatsapp_demo_reminders
-     WHERE status IN ('scheduled', 'awaiting_whatsapp')
-       AND send_at <= NOW()
+     WHERE send_at <= NOW()
+       AND (
+         status IN ('scheduled', 'awaiting_whatsapp')
+         OR (status = 'failed' AND COALESCE(error, '') ~* 'template|language|translation|13200|131047|24 hour|re-engagement|not configured|turned off|required for this message|rate limit|temporar|timeout|ECONN|fetch failed')
+       )
      ORDER BY send_at ASC
      LIMIT $1`,
     [limit],
@@ -190,20 +196,21 @@ export async function processDueWhatsAppDemoReminders(limit = 40) {
   let sent = 0;
   let held = 0;
   let failed = 0;
-  const canSend = whatsappBusinessConfigured() && whatsappSendEnabled();
+  const canSend =
+    whatsappBusinessConfigured() && whatsappSendEnabled() && Boolean(whatsappDemoTemplate());
 
   for (const row of rows) {
     if (!canSend) {
-      if (row.status === "scheduled") {
-        const reason = whatsappBusinessConfigured()
+      const reason = !whatsappBusinessConfigured()
+        ? "WhatsApp Business API is not configured"
+        : !whatsappSendEnabled()
           ? "WhatsApp sending is turned off"
-          : "WhatsApp Business API is not configured";
-        await notifySales(row, reason);
-        await sql(
-          `UPDATE whatsapp_demo_reminders SET status = 'awaiting_whatsapp', error = $2 WHERE id = $1`,
-          [row.id, reason],
-        );
-      }
+          : "Approved WhatsApp template is required for this message";
+      if (row.status === "scheduled") await notifySales(row, reason);
+      await sql(
+        `UPDATE whatsapp_demo_reminders SET status = 'awaiting_whatsapp', error = $2 WHERE id = $1`,
+        [row.id, reason],
+      );
       held += 1;
       continue;
     }
@@ -228,6 +235,12 @@ export async function processDueWhatsAppDemoReminders(limit = 40) {
         [row.id, result.id],
       );
       sent += 1;
+    } else if (result.queued || whatsappReminderRetryable(result.error)) {
+      await sql(
+        `UPDATE whatsapp_demo_reminders SET status = 'awaiting_whatsapp', error = $2 WHERE id = $1`,
+        [row.id, result.error],
+      );
+      held += 1;
     } else {
       await sql(
         `UPDATE whatsapp_demo_reminders SET status = 'failed', error = $2 WHERE id = $1`,

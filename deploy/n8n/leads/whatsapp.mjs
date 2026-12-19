@@ -35,6 +35,45 @@ export function whatsappSendEnabled() {
   return process.env.WHATSAPP_SEND_ENABLED?.trim().toLowerCase() === "true";
 }
 
+function outreachTemplate() {
+  return process.env.WHATSAPP_OUTREACH_TEMPLATE?.trim() || "";
+}
+
+function demoTemplate() {
+  return process.env.WHATSAPP_DEMO_TEMPLATE?.trim() || "";
+}
+
+function templateParamCount(name, fallback) {
+  const raw = Number(process.env[name] || fallback);
+  if (!Number.isFinite(raw)) return fallback;
+  return Math.min(10, Math.max(0, Math.round(raw)));
+}
+
+function templateLanguages() {
+  const primary = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en_US";
+  return [...new Set([primary, "en_US", "en", "en_IN", "en_GB"])];
+}
+
+export function whatsappBlockers() {
+  const blockers = [];
+  if (!token()) blockers.push("WHATSAPP_TOKEN is missing");
+  if (!phoneNumberId()) blockers.push("WHATSAPP_PHONE_NUMBER_ID is missing");
+  if (!whatsappSendEnabled()) blockers.push("WHATSAPP_SEND_ENABLED is not true");
+  if (!outreachTemplate()) blockers.push("WHATSAPP_OUTREACH_TEMPLATE is missing");
+  if (!demoTemplate()) blockers.push("WHATSAPP_DEMO_TEMPLATE is missing");
+  return blockers;
+}
+
+function retryableWhatsAppError(error) {
+  return /template|language|translation|13200|131047|24 hour|re-engagement|not configured|turned off|required for this message|rate limit|temporar|timeout|ECONN|fetch failed/i.test(
+    String(error || ""),
+  );
+}
+
+function recipientDigits(phone) {
+  return String(phone || "").replace(/\D/g, "");
+}
+
 function dailyLimit() {
   const raw = Number(process.env.WHATSAPP_OUTREACH_DAILY_LIMIT || 20);
   if (!Number.isFinite(raw)) return 20;
@@ -274,6 +313,8 @@ export async function migrateWhatsApp(client) {
       status TEXT NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE cg_whatsapp_reminders ADD COLUMN IF NOT EXISTS error TEXT;
+    ALTER TABLE cg_whatsapp_followups ADD COLUMN IF NOT EXISTS error TEXT;
   `);
 }
 
@@ -318,36 +359,7 @@ async function recordSend(client, row) {
   );
 }
 
-async function sendWhatsApp(to, text, templateName, templateParams) {
-  if (!whatsappConfigured()) return { ok: false, queued: true, error: "WhatsApp Business API is not configured" };
-  if (!whatsappSendEnabled()) return { ok: false, queued: true, error: "WhatsApp sending is turned off" };
-  const template = String(templateName || "").trim();
-  const language = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en";
-  const payload = template
-    ? {
-        messaging_product: "whatsapp",
-        to,
-        type: "template",
-        template: {
-          name: template,
-          language: { code: language },
-          components: [
-            {
-              type: "body",
-              parameters: (templateParams || []).map((value) => ({
-                type: "text",
-                text: String(value || "-").slice(0, 120),
-              })),
-            },
-          ],
-        },
-      }
-    : {
-        messaging_product: "whatsapp",
-        to,
-        type: "text",
-        text: { preview_url: true, body: text },
-      };
+async function postWhatsApp(payload) {
   const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId()}/messages`, {
     method: "POST",
     headers: {
@@ -355,16 +367,87 @@ async function sendWhatsApp(to, text, templateName, templateParams) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(20000),
   });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    return { ok: false, error: body?.error?.message || `WhatsApp send failed (${response.status})` };
+    return {
+      ok: false,
+      error: body?.error?.error_data?.details || body?.error?.message || `WhatsApp send failed (${response.status})`,
+    };
   }
   return { ok: true, id: body?.messages?.[0]?.id || null };
 }
 
-async function deliverMessage(client, { phone, organization, kind, message, templateName, templateParams }) {
-  const result = await sendWhatsApp(phone, message, templateName, templateParams);
+async function sendWhatsApp(to, text, templateName, templateParams, options = {}) {
+  if (!whatsappConfigured()) return { ok: false, queued: true, error: "WhatsApp Business API is not configured" };
+  if (!whatsappSendEnabled()) return { ok: false, queued: true, error: "WhatsApp sending is turned off" };
+  const recipient = recipientDigits(to);
+  if (!recipient) return { ok: false, error: "WhatsApp recipient phone is invalid" };
+  const template = String(templateName || "").trim();
+  const allowText = Boolean(options.allowText);
+  if (!template && !allowText) {
+    return { ok: false, queued: true, error: "Approved WhatsApp template is required for this message" };
+  }
+
+  if (template) {
+    const count = Number.isFinite(options.paramCount) ? options.paramCount : (templateParams || []).length;
+    const params = (templateParams || []).slice(0, count).map((value) => String(value || "-").slice(0, 120));
+    let last = { ok: false, error: "WhatsApp template send failed" };
+    for (const language of templateLanguages()) {
+      const payload = {
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: recipient,
+        type: "template",
+        template: {
+          name: template,
+          language: { code: language },
+          ...(params.length
+            ? {
+                components: [
+                  {
+                    type: "body",
+                    parameters: params.map((value) => ({ type: "text", text: value || "-" })),
+                  },
+                ],
+              }
+            : {}),
+        },
+      };
+      last = await postWhatsApp(payload);
+      if (last.ok) return last;
+      if (!/does not exist|translation|132001|language/i.test(last.error || "")) return last;
+    }
+    return last;
+  }
+
+  return postWhatsApp({
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: recipient,
+    type: "text",
+    text: { preview_url: true, body: text },
+  });
+}
+
+async function inCustomerWindow(client, phone) {
+  if (!client) {
+    const contact = memory.contacts.get(phone);
+    const stamp = contact?.last_inbound_at || contact?.updated_at;
+    return Boolean(contact?.last_inbound && stamp && Date.now() - Date.parse(stamp) < 24 * 60 * 60 * 1000);
+  }
+  const result = await client.query(
+    `SELECT phone FROM cg_whatsapp_contacts
+     WHERE phone = $1 AND last_inbound IS NOT NULL AND updated_at > NOW() - INTERVAL '24 hours'
+     LIMIT 1`,
+    [phone],
+  );
+  return result.rowCount > 0;
+}
+
+async function deliverMessage(client, { phone, organization, kind, message, templateName, templateParams, allowText, paramCount }) {
+  const result = await sendWhatsApp(phone, message, templateName, templateParams, { allowText, paramCount });
   const status = result.ok ? "sent" : result.queued ? "queued" : "failed";
   await recordSend(client, {
     id: randomUUID(),
@@ -377,7 +460,7 @@ async function deliverMessage(client, { phone, organization, kind, message, temp
     provider_id: result.id,
   });
   if (result.ok) await new Promise((resolve) => setTimeout(resolve, 700));
-  return { status, error: result.error };
+  return { status, error: result.error, retryable: !result.ok && (result.queued || retryableWhatsAppError(result.error)) };
 }
 
 async function optedOut(client, phone) {
@@ -438,9 +521,25 @@ function rotatingCatalog(catalog) {
   const rows = catalog.filter((item) => item.website);
   if (!rows.length) return [];
   const day = Math.floor(Date.now() / 86_400_000);
-  const start = (day * 8) % rows.length;
+  const order = ["emea", "us", "apac", "india"];
+  const buckets = order.map((region) => {
+    const group = rows.filter((item) => (item.region || "india") === region);
+    if (!group.length) return [];
+    const start = (day * 3) % group.length;
+    return group.map((_, index) => group[(start + index) % group.length]);
+  });
   const slice = [];
-  for (let i = 0; i < Math.min(24, rows.length); i += 1) slice.push(rows[(start + i) % rows.length]);
+  let added = true;
+  while (slice.length < Math.min(24, rows.length) && added) {
+    added = false;
+    for (const bucket of buckets) {
+      const next = bucket.shift();
+      if (!next) continue;
+      slice.push(next);
+      added = true;
+      if (slice.length >= 24) break;
+    }
+  }
   return slice;
 }
 
@@ -504,7 +603,15 @@ export async function sendAudienceIntroductions(client) {
       skipped += 1;
       continue;
     }
-    if (!canSend) {
+    const sessionOpen = await inCustomerWindow(client, row.phone);
+    const holdReason = !whatsappConfigured()
+      ? "WhatsApp Business API is not configured"
+      : !whatsappSendEnabled()
+        ? "WhatsApp sending is turned off"
+        : !outreachTemplate() && !sessionOpen
+          ? "Approved WhatsApp template is required for this message"
+          : "";
+    if (holdReason) {
       const queuedToday = !client
         ? memory.sends.some(
             (item) =>
@@ -530,11 +637,11 @@ export async function sendAudienceIntroductions(client) {
           kind: "introduction",
           message: introduction(row.organization),
           status: "queued",
-          error: whatsappConfigured() ? "WhatsApp sending is turned off" : "WhatsApp Business API is not configured",
+          error: holdReason,
         });
       }
       queued += 1;
-      results.push({ organization: row.organization, status: "queued" });
+      results.push({ organization: row.organization, status: "queued", error: holdReason });
       continue;
     }
     const delivered = await deliverMessage(client, {
@@ -542,13 +649,15 @@ export async function sendAudienceIntroductions(client) {
       organization: row.organization,
       kind: "introduction",
       message: introduction(row.organization),
-      templateName: process.env.WHATSAPP_OUTREACH_TEMPLATE || "",
+      templateName: outreachTemplate(),
       templateParams: [row.organization || "your team", `${SITE}/solutions`, `${SITE}/demo`],
+      allowText: sessionOpen,
+      paramCount: templateParamCount("WHATSAPP_OUTREACH_TEMPLATE_PARAMS", 3),
     });
     if (delivered.status === "sent") {
       sent += 1;
       remaining -= 1;
-    } else if (delivered.status === "queued") queued += 1;
+    } else if (delivered.status === "queued" || delivered.retryable) queued += 1;
     else failed += 1;
     results.push({ organization: row.organization, status: delivered.status, error: delivered.error });
   }
@@ -561,6 +670,7 @@ export async function sendAudienceIntroductions(client) {
     skipped,
     limit,
     sendEnabled: canSend,
+    blockers: whatsappBlockers(),
     results,
   };
 }
@@ -578,6 +688,7 @@ export async function emailWhatsAppDigest(client, deliver) {
     `Pending demo reminders: ${summary.pendingReminders}`,
     `Pending follow-ups: ${summary.pendingFollowups}`,
     `Sending enabled: ${summary.sendEnabled ? "yes" : "no"}`,
+    ...(summary.blockers?.length ? ["", "Send blockers:", ...summary.blockers.map((item) => `- ${item}`)] : []),
     "",
     SITE,
   ];
@@ -708,27 +819,37 @@ async function dueReminders(client) {
   const now = new Date().toISOString();
   if (!client) {
     return memory.reminders.filter(
-      (row) => (row.status === "scheduled" || (row.status === "awaiting_whatsapp" && whatsappSendEnabled())) && row.send_at <= now,
+      (row) =>
+        row.send_at <= now &&
+        (row.status === "scheduled" ||
+          row.status === "awaiting_whatsapp" ||
+          row.status === "queued" ||
+          (row.status === "failed" && retryableWhatsAppError(row.error))),
     );
   }
   const result = await client.query(
     `SELECT * FROM cg_whatsapp_reminders
      WHERE send_at <= NOW()
-       AND (status = 'scheduled' OR (status = 'awaiting_whatsapp' AND $1))
+       AND (
+         status IN ('scheduled', 'awaiting_whatsapp', 'queued')
+         OR (status = 'failed' AND COALESCE(error, '') ~* 'template|language|translation|13200|131047|24 hour|re-engagement|not configured|turned off|required for this message|rate limit|temporar|timeout|ECONN|fetch failed')
+       )
      ORDER BY send_at ASC
      LIMIT 40`,
-    [whatsappSendEnabled() && whatsappConfigured()],
   );
   return result.rows;
 }
 
-async function setReminderStatus(client, id, status) {
+async function setReminderStatus(client, id, status, error = null) {
   if (!client) {
     const row = memory.reminders.find((item) => item.id === id);
-    if (row) row.status = status;
+    if (row) {
+      row.status = status;
+      row.error = error;
+    }
     return;
   }
-  await client.query(`UPDATE cg_whatsapp_reminders SET status = $2 WHERE id = $1`, [id, status]);
+  await client.query(`UPDATE cg_whatsapp_reminders SET status = $2, error = $3 WHERE id = $1`, [id, status, error]);
 }
 
 export async function processDueReminders(client) {
@@ -741,8 +862,14 @@ export async function processDueReminders(client) {
       await setReminderStatus(client, row.id, "opted_out");
       continue;
     }
-    if (!whatsappConfigured() || !whatsappSendEnabled()) {
-      await setReminderStatus(client, row.id, "awaiting_whatsapp");
+    const sessionOpen = await inCustomerWindow(client, row.phone);
+    if (!whatsappConfigured() || !whatsappSendEnabled() || (!demoTemplate() && !sessionOpen)) {
+      const reason = !whatsappConfigured()
+        ? "WhatsApp Business API is not configured"
+        : !whatsappSendEnabled()
+          ? "WhatsApp sending is turned off"
+          : "Approved WhatsApp template is required for this message";
+      await setReminderStatus(client, row.id, "awaiting_whatsapp", reason);
       queued += 1;
       continue;
     }
@@ -751,17 +878,20 @@ export async function processDueReminders(client) {
       organization: row.organization,
       kind: row.kind,
       message: row.message,
-      templateName: process.env.WHATSAPP_DEMO_TEMPLATE || "",
+      templateName: demoTemplate(),
       templateParams: [
         String(row.full_name || "there").split(/\s+/)[0],
         row.organization || "your team",
         row.kind,
         row.interest || "SmartPatrol",
       ],
+      allowText: sessionOpen,
+      paramCount: templateParamCount("WHATSAPP_DEMO_TEMPLATE_PARAMS", 4),
     });
-    await setReminderStatus(client, row.id, delivered.status);
+    const status = delivered.status === "sent" ? "sent" : delivered.retryable ? "awaiting_whatsapp" : "failed";
+    await setReminderStatus(client, row.id, status, delivered.error || null);
     if (delivered.status === "sent") sent += 1;
-    else if (delivered.status === "queued") queued += 1;
+    else if (status === "awaiting_whatsapp") queued += 1;
     else failed += 1;
   }
   return { ok: true, processed: due.length, sent, queued, failed };
@@ -770,7 +900,7 @@ export async function processDueReminders(client) {
 async function saveContact(client, phone, patch) {
   if (!client) {
     const current = memory.contacts.get(phone) || { phone, interested: false };
-    memory.contacts.set(phone, { ...current, ...patch, phone });
+    memory.contacts.set(phone, { ...current, ...patch, phone, last_inbound_at: new Date().toISOString() });
     return;
   }
   await client.query(
@@ -817,10 +947,23 @@ async function scheduleFollowup(client, phone, organization, step, hours) {
 export async function processDueFollowups(client) {
   const now = new Date().toISOString();
   const due = !client
-    ? memory.followups.filter((row) => row.status === "pending" && row.due_at <= now)
+    ? memory.followups.filter(
+        (row) =>
+          row.due_at <= now &&
+          (row.status === "pending" ||
+            row.status === "queued" ||
+            (row.status === "failed" && retryableWhatsAppError(row.error))),
+      )
     : (
         await client.query(
-          `SELECT * FROM cg_whatsapp_followups WHERE status = 'pending' AND due_at <= NOW() ORDER BY due_at ASC LIMIT 40`,
+          `SELECT * FROM cg_whatsapp_followups
+           WHERE due_at <= NOW()
+             AND (
+               status IN ('pending', 'queued')
+               OR (status = 'failed' AND COALESCE(error, '') ~* 'template|language|translation|13200|131047|24 hour|re-engagement|not configured|turned off|required for this message|rate limit|temporar|timeout|ECONN|fetch failed')
+             )
+           ORDER BY due_at ASC
+           LIMIT 40`,
         )
       ).rows;
   let sent = 0;
@@ -832,7 +975,8 @@ export async function processDueFollowups(client) {
       if (client) await client.query(`UPDATE cg_whatsapp_followups SET status = 'opted_out' WHERE id = $1`, [row.id]);
       continue;
     }
-    if (!whatsappConfigured() || !whatsappSendEnabled()) {
+    const sessionOpen = await inCustomerWindow(client, row.phone);
+    if (!whatsappConfigured() || !whatsappSendEnabled() || (!outreachTemplate() && !sessionOpen)) {
       queued += 1;
       continue;
     }
@@ -841,14 +985,23 @@ export async function processDueFollowups(client) {
       organization: row.organization,
       kind: `followup_${row.step}`,
       message: row.message,
-      templateName: process.env.WHATSAPP_OUTREACH_TEMPLATE || "",
+      templateName: outreachTemplate(),
       templateParams: [row.organization || "your team", `${SITE}/solutions`, `${SITE}/demo`],
+      allowText: sessionOpen,
+      paramCount: templateParamCount("WHATSAPP_OUTREACH_TEMPLATE_PARAMS", 3),
     });
-    const status = delivered.status === "sent" ? "sent" : delivered.status;
+    const status = delivered.status === "sent" ? "sent" : delivered.retryable ? "pending" : "failed";
     row.status = status;
-    if (client) await client.query(`UPDATE cg_whatsapp_followups SET status = $2 WHERE id = $1`, [row.id, status]);
+    row.error = delivered.error || null;
+    if (client) {
+      await client.query(`UPDATE cg_whatsapp_followups SET status = $2, error = $3 WHERE id = $1`, [
+        row.id,
+        status,
+        delivered.error || null,
+      ]);
+    }
     if (delivered.status === "sent") sent += 1;
-    else if (delivered.status === "queued") queued += 1;
+    else if (status === "pending") queued += 1;
     else failed += 1;
   }
   return { ok: true, processed: due.length, sent, queued, failed };
@@ -956,6 +1109,7 @@ export async function handleInbound(client, payload) {
         message: answer,
         templateName: "",
         templateParams: [],
+        allowText: true,
       });
     } else {
       await recordSend(client, {
@@ -992,7 +1146,12 @@ export async function whatsappStatus(client) {
   return {
     ok: true,
     configured: whatsappConfigured(),
+    sendFlag: whatsappSendEnabled(),
     sendEnabled: whatsappConfigured() && whatsappSendEnabled(),
+    outreachTemplateSet: Boolean(outreachTemplate()),
+    demoTemplateSet: Boolean(demoTemplate()),
+    templateLang: process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en_US",
+    blockers: whatsappBlockers(),
     audience: await count(`SELECT COUNT(*)::int AS count FROM cg_whatsapp_audience`, () => memory.audience.length),
     introductionsSent: await count(
       `SELECT COUNT(*)::int AS count FROM cg_whatsapp_sends WHERE kind = 'introduction' AND status = 'sent'`,
@@ -1008,12 +1167,13 @@ export async function whatsappStatus(client) {
     ),
     optouts: await count(`SELECT COUNT(*)::int AS count FROM cg_whatsapp_optouts`, () => memory.optouts.size),
     pendingReminders: await count(
-      `SELECT COUNT(*)::int AS count FROM cg_whatsapp_reminders WHERE status IN ('scheduled', 'awaiting_whatsapp')`,
-      () => memory.reminders.filter((row) => row.status === "scheduled" || row.status === "awaiting_whatsapp").length,
+      `SELECT COUNT(*)::int AS count FROM cg_whatsapp_reminders WHERE status IN ('scheduled', 'awaiting_whatsapp', 'queued')`,
+      () =>
+        memory.reminders.filter((row) => ["scheduled", "awaiting_whatsapp", "queued"].includes(row.status)).length,
     ),
     pendingFollowups: await count(
-      `SELECT COUNT(*)::int AS count FROM cg_whatsapp_followups WHERE status = 'pending'`,
-      () => memory.followups.filter((row) => row.status === "pending").length,
+      `SELECT COUNT(*)::int AS count FROM cg_whatsapp_followups WHERE status IN ('pending', 'queued')`,
+      () => memory.followups.filter((row) => row.status === "pending" || row.status === "queued").length,
     ),
   };
 }

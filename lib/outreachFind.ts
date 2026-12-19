@@ -191,7 +191,7 @@ function usableEmail(email: string, pageHost?: string) {
   if (/^(procurement|dpo|accounts|feedback|ecruiting|references)$/i.test(local)) return false;
   if (/^(press\.office|government\.relations)$/i.test(local)) return false;
   if (/\d{3,}/.test(local) || /www\./i.test(domain)) return false;
-  if (SKIP_LOCAL.test(local)) return false;
+  if (SKIP_LOCAL.test(local) || /^example$/i.test(local)) return false;
   if (SKIP_DOMAIN.test(domain)) return false;
   if (THIRD_PARTY.test(domain)) return false;
   if (/\.(png|jpg|jpeg|gif|webp|svg|css|js)$/i.test(domain)) return false;
@@ -252,13 +252,13 @@ function countryForQuery(query: string) {
   if (matched) {
     return {
       country: matched.name,
-      region: matched.region === "india" ? "apac" : matched.region,
+      region: matched.region,
     };
   }
   if (/dubai|uae/i.test(query)) return { country: "United Arab Emirates", region: "emea" };
-  if (/usa|united states/i.test(query)) return { country: "United States", region: "us" };
-  if (/india|chennai|mumbai|bangalore/i.test(query)) return { country: "India", region: "apac" };
-  return { country: "India", region: "apac" };
+  if (/usa|united states|canada/i.test(query)) return { country: /canada/i.test(query) ? "Canada" : "United States", region: "us" };
+  if (/india|chennai|mumbai|bangalore/i.test(query)) return { country: "India", region: "india" };
+  return { country: "", region: "apac" };
 }
 
 async function searchPages(query: string) {
@@ -368,43 +368,44 @@ export async function findNewOutreachTargets(opts: {
     else emptyBatches = 0;
   }
 
-  if (found.length < collectLimit) {
-    for (const target of OUTREACH_TARGET_CATALOG) {
-      if (found.length >= collectLimit) break;
-      consider({
-        email: target.email,
-        organization: target.organization,
-        companyType: target.companyType,
-        industry: opts.segment.industry,
-        region: target.region,
-        country: target.country,
-        website: target.website,
-        contactName: target.contactName || "Team",
-        source: "catalog",
-      });
-    }
-  }
-
-  const poolRegions = ["emea", "us", "apac", "india"];
-  const poolBuckets = poolRegions.map((region) =>
-    OUTREACH_PUBLIC_POOL.filter((target) => target.region === region),
+  const fallbackRegions = ["emea", "us", "apac", "india"];
+  const fallbackRows: FoundOutreachTarget[] = [
+    ...OUTREACH_TARGET_CATALOG.map((target) => ({
+      email: target.email,
+      organization: target.organization,
+      companyType: target.companyType,
+      industry: opts.segment.industry,
+      region: target.region,
+      country: target.country,
+      website: target.website,
+      contactName: target.contactName || "Team",
+      source: "catalog" as const,
+    })),
+    ...OUTREACH_PUBLIC_POOL.filter((target) => !/^example@/i.test(target.email)).map((target) => ({
+      email: target.email,
+      organization: target.organization,
+      companyType: target.companyType,
+      industry: opts.segment.industry,
+      region: target.region,
+      country: target.country,
+      website: target.website,
+      contactName: target.contactName || "Team",
+      source: "pool" as const,
+    })),
+  ];
+  const fallbackBuckets = fallbackRegions.map((region) =>
+    fallbackRows.filter((target) => (fallbackRegions.includes(target.region) ? target.region : "apac") === region),
   );
-  const poolLongest = Math.max(...poolBuckets.map((group) => group.length), 0);
-  for (let i = 0; i < poolLongest; i++) {
-    for (const group of poolBuckets) {
-      const target = group[i];
+  let filled = true;
+  while (found.length < collectLimit && filled) {
+    filled = false;
+    for (const group of fallbackBuckets) {
+      if (found.length >= collectLimit) break;
+      const target = group.shift();
       if (!target) continue;
-      consider({
-        email: target.email,
-        organization: target.organization,
-        companyType: target.companyType,
-        industry: opts.segment.industry,
-        region: target.region,
-        country: target.country,
-        website: target.website,
-        contactName: target.contactName || "Team",
-        source: "pool",
-      });
+      const before = found.length;
+      consider(target);
+      if (found.length > before) filled = true;
     }
   }
 
