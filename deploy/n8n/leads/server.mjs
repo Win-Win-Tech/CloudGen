@@ -123,8 +123,17 @@ async function migrate() {
       subject TEXT,
       status TEXT,
       error TEXT,
+      recipient_count INT NOT NULL DEFAULT 1,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE cg_sends ADD COLUMN IF NOT EXISTS recipient_count INT NOT NULL DEFAULT 1;
+    CREATE TABLE IF NOT EXISTS cg_smtp_state (
+      id TEXT PRIMARY KEY,
+      paused_until TIMESTAMPTZ
+    );
+    INSERT INTO cg_smtp_state (id, paused_until)
+    VALUES ('default', NULL)
+    ON CONFLICT (id) DO NOTHING;
     CREATE TABLE IF NOT EXISTS cg_generation_batches (
       id TEXT PRIMARY KEY,
       payload TEXT NOT NULL,
@@ -261,33 +270,53 @@ async function recordSend(row) {
     return;
   }
   await client.query(
-    `INSERT INTO cg_sends (id, email, kind, subject, status, error) VALUES ($1,$2,$3,$4,$5,$6)`,
-    [row.id, row.email, row.kind, row.subject, row.status, row.error || null],
+    `INSERT INTO cg_sends (id, email, kind, subject, status, error, recipient_count) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+    [row.id, row.email, row.kind, row.subject, row.status, row.error || null, row.recipientCount || 1],
   );
 }
 
 function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "70");
-  if (!Number.isFinite(raw) || raw < 1) return 70;
-  return Math.min(500, Math.floor(raw));
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "25");
+  if (!Number.isFinite(raw) || raw < 1) return 25;
+  return Math.min(30, Math.floor(raw));
 }
 
 function smtpReserve() {
-  const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "15");
-  if (!Number.isFinite(raw) || raw < 0) return 15;
+  const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "8");
+  if (!Number.isFinite(raw) || raw < 0) return 8;
   return Math.min(smtpDailyLimit(), Math.floor(raw));
+}
+
+async function smtpPaused() {
+  const client = await db();
+  if (!client) return false;
+  const result = await client.query(
+    `SELECT paused_until FROM cg_smtp_state WHERE id = 'default'`,
+  );
+  const until = result.rows[0]?.paused_until ? new Date(result.rows[0].paused_until).getTime() : 0;
+  return until > Date.now();
+}
+
+async function markSmtpPaused() {
+  const client = await db();
+  if (!client) return;
+  await client.query(
+    `INSERT INTO cg_smtp_state (id, paused_until)
+     VALUES ('default', NOW() + INTERVAL '24 hours')
+     ON CONFLICT (id) DO UPDATE SET paused_until = EXCLUDED.paused_until`,
+  );
 }
 
 async function smtpSentTodayCount() {
   const client = await db();
   if (!client) {
     const since = Date.now() - 24 * 60 * 60 * 1000;
-    return memory.sends.filter(
-      (row) => row.status === "sent" && new Date(row.created_at).getTime() >= since,
-    ).length;
+    return memory.sends
+      .filter((row) => row.status === "sent" && new Date(row.created_at).getTime() >= since)
+      .reduce((sum, row) => sum + (row.recipientCount || 1), 0);
   }
   const result = await client.query(
-    `SELECT COUNT(*)::int AS count FROM cg_sends
+    `SELECT COALESCE(SUM(COALESCE(recipient_count, 1)), 0)::int AS count FROM cg_sends
      WHERE status = 'sent'
        AND created_at >= NOW() - INTERVAL '24 hours'`,
   );
@@ -302,10 +331,33 @@ async function deliver({ to, subject, text, html, kind, cc }) {
   }
   const bulkKinds = new Set(["outreach", "followup", "nurture"]);
   const isBulk = bulkKinds.has(String(kind || ""));
-  const sentToday = await smtpSentTodayCount();
+  const useCc = cc === true;
+  const recipientCount = 1 + (useCc ? ccList(to).length : 0);
+  let sentToday = 0;
+  try {
+    sentToday = await smtpSentTodayCount();
+  } catch {
+    if (isBulk) {
+      await recordSend({
+        id,
+        email: to,
+        kind,
+        subject,
+        status: "queued",
+        error: "SMTP send log could not be read",
+        recipientCount,
+      });
+      return { sent: false, queued: true, error: "SMTP send log could not be read" };
+    }
+  }
   const limit = smtpDailyLimit();
   const reserve = smtpReserve();
-  if (sentToday >= limit || (isBulk && sentToday >= Math.max(0, limit - reserve))) {
+  const paused = isBulk ? await smtpPaused().catch(() => false) : false;
+  if (
+    paused ||
+    sentToday + recipientCount > limit ||
+    (isBulk && sentToday + recipientCount > Math.max(0, limit - reserve))
+  ) {
     await recordSend({
       id,
       email: to,
@@ -313,12 +365,12 @@ async function deliver({ to, subject, text, html, kind, cc }) {
       subject,
       status: "queued",
       error: `SMTP daily limit (${sentToday}/${limit})`,
+      recipientCount,
     });
     return { sent: false, queued: true, error: "SMTP daily limit reached" };
   }
   try {
     // Never CC sales on every prospect email — Hostinger counts each copy.
-    const useCc = cc === true;
     await transporter().sendMail({
       from: process.env.MAIL_FROM || `CloudGen Technologies <${process.env.SMTP_USER}>`,
       to,
@@ -327,18 +379,23 @@ async function deliver({ to, subject, text, html, kind, cc }) {
       text,
       html,
     });
-    await recordSend({ id, email: to, kind, subject, status: "sent" });
+    await recordSend({ id, email: to, kind, subject, status: "sent", recipientCount });
     return { sent: true };
   } catch (error) {
+    const message = error instanceof Error ? error.message : "send failed";
+    if (/ratelimit|rate limit|sending limit|daily (?:sending )?limit|450|451|452|552|554/i.test(message)) {
+      await markSmtpPaused().catch(() => null);
+    }
     await recordSend({
       id,
       email: to,
       kind,
       subject,
       status: "failed",
-      error: error instanceof Error ? error.message : "send failed",
+      error: message,
+      recipientCount,
     });
-    return { sent: false, error: error instanceof Error ? error.message : "send failed" };
+    return { sent: false, error: message };
   }
 }
 

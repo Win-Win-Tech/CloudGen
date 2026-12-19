@@ -70,9 +70,9 @@ export function outreachSendEnabled() {
 
 /** Hostinger free/trial ≈ 100/day — keep outreach well under SMTP_DAILY_LIMIT. */
 export function outreachDailyLimit() {
-  const raw = Number(process.env.OUTREACH_DAILY_LIMIT || "20");
-  if (!Number.isFinite(raw) || raw < 0) return 20;
-  return Math.min(40, Math.floor(raw));
+  const raw = Number(process.env.OUTREACH_DAILY_LIMIT || "10");
+  if (!Number.isFinite(raw) || raw < 0) return 10;
+  return Math.min(20, Math.floor(raw));
 }
 
 function firstName(fullName: string) {
@@ -345,7 +345,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     <p style="font-size:13px;color:#5c6b7a">
       Catalog auto-find is on by default. Keep <code>OUTREACH_SEND_ENABLED=true</code>.
-      Daily volume defaults to 20 new addresses (OUTREACH_DAILY_LIMIT, max 40)
+      Daily volume defaults to 10 new addresses (OUTREACH_DAILY_LIMIT, max 20)
       so Hostinger SMTP stays under the plan cap. Add more with
       <code>POST /api/outreach/prospects</code>.
     </p>

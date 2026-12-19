@@ -22,7 +22,7 @@ function authorized(req: Request) {
  * - Sends to approved prospects when OUTREACH_SEND_ENABLED=true (daily cap)
  *
  * Invoked from seo-daily at 8:00 AM IST, then continued later the same day
- * until OUTREACH_DAILY_LIMIT (default 20) new addresses have been accepted.
+ * until OUTREACH_DAILY_LIMIT (default 10) new addresses have been accepted.
  */
 export async function GET(req: Request) {
   if (!authorized(req)) {
