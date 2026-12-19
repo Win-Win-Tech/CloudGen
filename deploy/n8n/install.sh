@@ -95,6 +95,15 @@ WHATSAPP_DEMO_TEMPLATE_PARAMS=${WHATSAPP_DEMO_TEMPLATE_PARAMS:-4}
 WHATSAPP_TEMPLATE_LANG=${WHATSAPP_TEMPLATE_LANG:-en_US}
 WHATSAPP_OUTREACH_DAILY_LIMIT=${WHATSAPP_OUTREACH_DAILY_LIMIT:-20}
 WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN:-}
+OPENAI_API_KEY=${OPENAI_API_KEY:-}
+OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+VIDEO_AI_PROVIDER=${VIDEO_AI_PROVIDER:-auto}
+RUNWAY_API_KEY=${RUNWAY_API_KEY:-}
+RUNWAY_MODEL=${RUNWAY_MODEL:-gen4.5}
+LUMA_API_KEY=${LUMA_API_KEY:-}
+LUMA_MODEL=${LUMA_MODEL:-ray-flash-2}
+AI_VIDEO_DIR=/data/ai-videos
+AI_VIDEO_FILE_SECRET=${AI_VIDEO_FILE_SECRET:-}
 COMPOSE_PROFILES=${PROFILE}
 EOF
   chmod 600 .env
@@ -160,7 +169,7 @@ for file in /tmp/cloudgen-workflows/*.json; do
 done
 docker compose --profile "$PROFILE" exec -T n8n n8n import:workflow --separate --input=/tmp/cloudgen-workflows
 
-for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe cgWhatsAppDaily cgWhatsAppReminders cgWhatsAppInbound cgWhatsAppVerify cgWhatsAppStatus cgSeoPipeline cgSeoIndexRecover cgSeoMonitor; do
+for id in cgDailyOutreach cgDailyReport cgFollowups cgLeadIntake cgLeadStatus cgProspectIntake cgUnsubscribe cgWhatsAppDaily cgWhatsAppReminders cgWhatsAppInbound cgWhatsAppVerify cgWhatsAppStatus cgSeoPipeline cgSeoIndexRecover cgSeoMonitor cgAiVideoDaily cgAiVideoPoll cgAiVideoStatus; do
   docker compose --profile "$PROFILE" exec -T n8n n8n publish:workflow --id="$id"
 done
 

@@ -36,6 +36,26 @@ async function run(req: Request) {
         ...report.objectives.content,
         strikingDistance: report.objectives.content.strikingDistance.slice(0, 10),
       },
+      competitors: {
+        ...report.objectives.competitors,
+        pages: report.objectives.competitors.pages.map((page) => ({
+          name: page.name,
+          url: page.url,
+          ok: page.ok,
+          title: page.title,
+          gaps: page.gaps,
+          overlap: page.overlap,
+          error: page.error,
+        })),
+      },
+      ranks: {
+        ...report.objectives.ranks,
+        rows: report.objectives.ranks.rows.slice(0, 20),
+      },
+      aiVisibility: {
+        ...report.objectives.aiVisibility,
+        rows: report.objectives.aiVisibility.rows.slice(0, 8),
+      },
     },
   });
 }

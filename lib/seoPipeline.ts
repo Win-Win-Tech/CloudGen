@@ -3,8 +3,12 @@ import { sql } from "@/lib/db";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
 import { pingIndexNow } from "@/lib/indexNow";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { runAiVisibility } from "@/lib/seoAiVisibility";
+import { runBacklinkAnalysis } from "@/lib/seoBacklinks";
+import { runCompetitorResearch } from "@/lib/seoCompetitors";
 import { runContentOptimization } from "@/lib/seoContentOptimize";
 import { internationalCoverage } from "@/lib/seoInternational";
+import { runRankTracking } from "@/lib/seoRankTrack";
 import { collectSitemapPageUrls, runSeoIndexFix } from "@/lib/seoIndexFix";
 import { runPerformanceMonitor } from "@/lib/seoPerformance";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
@@ -73,6 +77,18 @@ async function sendDigest(report: SeoPipelineReport) {
     `- Daily blog: ${report.objectives.content.dailyBlog.slug || report.objectives.content.dailyBlog.error || "n/a"}`,
     `- GSC clicks: ${report.objectives.performance.gscClicks ?? "n/a"} · GA users yesterday: ${report.objectives.performance.yesterdayUsers ?? "n/a"}`,
     `- PageSpeed mobile: ${report.objectives.performance.pagespeed?.performance ?? report.objectives.performance.pagespeed?.error ?? "n/a"}`,
+    `- Rank visible: ${report.objectives.ranks.visible}/${report.objectives.ranks.tracked} · improved ${report.objectives.ranks.improved} · declined ${report.objectives.ranks.declined}`,
+    `- Competitor gaps: ${report.objectives.competitors.gaps.length}`,
+    `- Referral domains: ${report.objectives.backlinks.rows.length} · new ${report.objectives.backlinks.newDomains.length} · lost ${report.objectives.backlinks.lostDomains.length}`,
+    `- AI mentions: ${report.objectives.aiVisibility.mentions}/${report.objectives.aiVisibility.checked}`,
+    ...(report.objectives.competitors.gaps.length
+      ? [`- Competitor phrases: ${report.objectives.competitors.gaps.slice(0, 5).join("; ")}`]
+      : []),
+    ...(report.objectives.backlinks.dataForSeo?.referringDomains !== undefined
+      ? [
+          `- DataForSEO referring domains: ${report.objectives.backlinks.dataForSeo.referringDomains} · backlinks: ${report.objectives.backlinks.dataForSeo.backlinks ?? 0}`,
+        ]
+      : []),
     "",
     "Notes:",
     ...report.notes.map((note) => `- ${note}`),
@@ -122,6 +138,10 @@ export type SeoPipelineReport = {
     };
     content: Awaited<ReturnType<typeof runContentOptimization>>;
     performance: Awaited<ReturnType<typeof runPerformanceMonitor>>;
+    competitors: Awaited<ReturnType<typeof runCompetitorResearch>>;
+    backlinks: Awaited<ReturnType<typeof runBacklinkAnalysis>>;
+    ranks: Awaited<ReturnType<typeof runRankTracking>>;
+    aiVisibility: Awaited<ReturnType<typeof runAiVisibility>>;
   };
 };
 
@@ -232,6 +252,64 @@ export async function runSeoPipeline(
     notes.push(`PageSpeed: ${performance.pagespeed.error}`);
   }
 
+  const emptyCompetitors = {
+    checked: 0,
+    pages: [],
+    gaps: [],
+    notes: ["Index mode skipped competitor keyword research."],
+  };
+  const emptyBacklinks = {
+    configured: false,
+    rows: [],
+    newDomains: [],
+    lostDomains: [],
+    notes: ["Index mode skipped backlink analysis."],
+  };
+  const emptyRanks = {
+    tracked: 0,
+    visible: 0,
+    improved: 0,
+    declined: 0,
+    byRegion: {},
+    rows: [],
+    notes: ["Index mode skipped rank tracking."],
+  };
+  const emptyAi = {
+    configured: false,
+    checked: 0,
+    mentions: 0,
+    rows: [],
+    notes: ["Index mode skipped AI visibility."],
+  };
+
+  const [competitors, backlinks, ranks, aiVisibility] =
+    mode === "index"
+      ? [emptyCompetitors, emptyBacklinks, emptyRanks, emptyAi]
+      : await Promise.all([
+          runCompetitorResearch(),
+          runBacklinkAnalysis(),
+          runRankTracking(gsc),
+          runAiVisibility(),
+        ]);
+  notes.push(...competitors.notes, ...backlinks.notes, ...ranks.notes, ...aiVisibility.notes);
+  if (competitors.gaps.length && "suggestions" in content) {
+    content.suggestions.push(
+      `Competitor phrases to cover: ${competitors.gaps.slice(0, 4).join("; ")}`,
+    );
+  }
+  const rankDrops = ranks.rows.filter((item) => (item.change || 0) < -3);
+  if (rankDrops.length) {
+    notes.push(
+      `Rank drops: ${rankDrops
+        .slice(0, 4)
+        .map((row) => `${row.keyword} ${row.previousPosition} → ${row.position}`)
+        .join("; ")}`,
+    );
+  }
+  if (aiVisibility.configured && aiVisibility.checked && aiVisibility.mentions === 0) {
+    notes.push("OpenAI answers for the tracked buyer questions did not name CloudGen or SmartPatrol.");
+  }
+
   const fixTargets = [
     ...new Set(
       issues.filter(autoFixable).map((issue) => {
@@ -308,6 +386,10 @@ export async function runSeoPipeline(
       },
       content,
       performance,
+      competitors,
+      backlinks,
+      ranks,
+      aiVisibility,
     },
   };
 

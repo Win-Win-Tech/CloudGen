@@ -1,4 +1,9 @@
 {$N8N_HOST} {
   encode gzip
-  reverse_proxy n8n:5678
+  handle /ai-video-files/* {
+    reverse_proxy leads:8787
+  }
+  handle {
+    reverse_proxy n8n:5678
+  }
 }
