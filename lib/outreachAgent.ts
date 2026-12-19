@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { sql } from "@/lib/db";
 import { dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
+import { canSendSmtp, smtpBudgetStatus } from "@/lib/smtpBudget";
 import {
   outreachEmailSignatureHtml,
   outreachEmailSignatureText,
@@ -412,9 +413,13 @@ export async function runOutreachDailyAgent(date = new Date()) {
   );
   const countUnknownLater =
     history.mailboxRequired && !history.todayCountKnown && istHour >= 9;
+  const budget = await smtpBudgetStatus().catch(() => null);
   const remainingToday = countUnknownLater
     ? 0
-    : Math.max(0, limit - alreadyToday);
+    : Math.max(
+        0,
+        Math.min(limit - alreadyToday, budget?.bulkRemaining ?? limit),
+      );
   const discover = await findNewOutreachTargets({
     segment,
     sent: history.sent,
@@ -488,6 +493,17 @@ export async function runOutreachDailyAgent(date = new Date()) {
         continue;
       }
       const pack = buildOutreachEmail({ prospect, segment });
+      const smtpOk = await canSendSmtp("bulk");
+      if (!smtpOk.ok) {
+        skipped += 1;
+        rateLimited = true;
+        results.push({
+          email: prospect.email,
+          status: "skipped",
+          error: smtpOk.reason,
+        });
+        break;
+      }
       try {
         const mail = await sendSimpleEmail({
           to: prospect.email,

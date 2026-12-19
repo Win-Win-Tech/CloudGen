@@ -1,5 +1,5 @@
 /**
- * Hostinger free/trial mailboxes are capped at ~100 outbound messages / day.
+ * Hostinger free/trial mailboxes are capped at ~100 outbound messages / rolling day.
  * Keep bulk outreach under a soft budget and reserve headroom for lead alerts.
  */
 
@@ -9,8 +9,8 @@ export type MailPriority = "transactional" | "bulk";
 
 /** Soft ceiling for all SMTP sends (Hostinger free/trial = 100). */
 export function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "90");
-  if (!Number.isFinite(raw) || raw < 1) return 90;
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "70");
+  if (!Number.isFinite(raw) || raw < 1) return 70;
   return Math.min(500, Math.floor(raw));
 }
 
@@ -21,31 +21,18 @@ export function smtpTransactionalReserve() {
   return Math.min(smtpDailyLimit(), Math.floor(raw));
 }
 
-function istDayStartIso(date = new Date()) {
-  const day = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-  // Asia/Kolkata is UTC+5:30 with no DST.
-  return `${day}T00:00:00+05:30`;
+function rollingWindowStartIso() {
+  return new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 }
 
 let memoryCount = 0;
-let memoryDay = "";
+let memoryWindowStart = Date.now() - 24 * 60 * 60 * 1000;
 let rateLimitedUntilMs = 0;
 
-function memoryDayKey() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
-}
-
-function refreshMemoryDay() {
-  const day = memoryDayKey();
-  if (memoryDay !== day) {
-    memoryDay = day;
+function refreshMemoryWindow() {
+  const start = Date.now() - 24 * 60 * 60 * 1000;
+  if (memoryWindowStart < start - 60 * 60 * 1000) {
+    memoryWindowStart = start;
     memoryCount = 0;
   }
 }
@@ -59,10 +46,10 @@ export function markSmtpRateLimited(errorMessage?: string) {
   ) {
     return false;
   }
-  // Pause bulk until the next IST midnight.
-  const start = new Date(istDayStartIso());
-  rateLimitedUntilMs = start.getTime() + 24 * 60 * 60 * 1000;
-  console.warn("[smtp-budget] Hostinger/daily limit detected — pausing bulk sends until IST reset");
+  rateLimitedUntilMs = Date.now() + 24 * 60 * 60 * 1000;
+  console.warn(
+    "[smtp-budget] Hostinger/daily limit detected — pausing bulk sends for 24 hours",
+  );
   return true;
 }
 
@@ -70,24 +57,43 @@ export function smtpBudgetPaused() {
   return Date.now() < rateLimitedUntilMs;
 }
 
-export async function smtpSentToday(): Promise<number> {
-  refreshMemoryDay();
+async function countQuery(text: string, params: unknown[] = []) {
   try {
-    const rows = await sql<{ c: string }>(
-      `SELECT COALESCE(SUM(recipient_count), 0)::text AS c
-       FROM smtp_send_log
-       WHERE created_at >= $1::timestamptz`,
-      [istDayStartIso()],
-    );
-    const dbCount = Number(rows[0]?.c || 0);
-    if (Number.isFinite(dbCount)) {
-      memoryCount = Math.max(memoryCount, dbCount);
-      return memoryCount;
-    }
+    const rows = await sql<{ c: string }>(text, params);
+    const n = Number(rows[0]?.c || 0);
+    return Number.isFinite(n) ? n : 0;
   } catch {
-    // DB optional — fall back to process memory.
+    return 0;
   }
-  return memoryCount;
+}
+
+export async function smtpSentToday(): Promise<number> {
+  refreshMemoryWindow();
+  const since = rollingWindowStartIso();
+  const logged = await countQuery(
+    `SELECT COALESCE(SUM(recipient_count), 0)::text AS c
+     FROM smtp_send_log
+     WHERE created_at >= $1::timestamptz`,
+    [since],
+  );
+  const outreach = await countQuery(
+    `SELECT COUNT(*)::text AS c
+     FROM outreach_sends
+     WHERE status = 'sent' AND created_at >= $1::timestamptz`,
+    [since],
+  );
+  const crm = await countQuery(
+    `SELECT COUNT(*)::text AS c
+     FROM crm_sequence_sends
+     WHERE status = 'sent' AND sent_at >= $1::timestamptz`,
+    [since],
+  );
+  // Before this budget existed, outreach/CRM also CC'd sales@, so each send
+  // often consumed two Hostinger messages. Use that estimate when the log is empty.
+  const legacyEstimate = logged > 0 ? outreach + crm : outreach * 2 + crm * 2;
+  const sent = Math.max(memoryCount, logged, legacyEstimate);
+  memoryCount = sent;
+  return sent;
 }
 
 export async function smtpBudgetStatus() {
@@ -109,7 +115,7 @@ export async function canSendSmtp(priority: MailPriority = "bulk") {
   if (smtpBudgetPaused() && priority !== "transactional") {
     return {
       ok: false as const,
-      reason: "SMTP daily sending limit reached — bulk paused until IST reset",
+      reason: "SMTP daily sending limit reached — bulk paused for 24 hours",
     };
   }
   const status = await smtpBudgetStatus();
@@ -135,7 +141,7 @@ export async function recordSmtpSend(opts: {
   recipientCount?: number;
 }) {
   const count = Math.max(1, opts.recipientCount || 1);
-  refreshMemoryDay();
+  refreshMemoryWindow();
   memoryCount += count;
   try {
     await sql(
@@ -150,6 +156,6 @@ export async function recordSmtpSend(opts: {
       ],
     );
   } catch {
-    // Logging is best-effort; memory counter still protects this process.
+    // Logging is best-effort; reconstructed outreach/CRM counts still protect the mailbox.
   }
 }

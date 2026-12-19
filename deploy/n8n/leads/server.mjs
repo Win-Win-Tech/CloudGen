@@ -267,8 +267,8 @@ async function recordSend(row) {
 }
 
 function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "90");
-  if (!Number.isFinite(raw) || raw < 1) return 90;
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "70");
+  if (!Number.isFinite(raw) || raw < 1) return 70;
   return Math.min(500, Math.floor(raw));
 }
 
@@ -281,15 +281,15 @@ function smtpReserve() {
 async function smtpSentTodayCount() {
   const client = await db();
   if (!client) {
+    const since = Date.now() - 24 * 60 * 60 * 1000;
     return memory.sends.filter(
-      (row) => row.status === "sent" && istDateKey(new Date(row.created_at)) === istDateKey(),
+      (row) => row.status === "sent" && new Date(row.created_at).getTime() >= since,
     ).length;
   }
   const result = await client.query(
     `SELECT COUNT(*)::int AS count FROM cg_sends
      WHERE status = 'sent'
-       AND created_at >= ($1::date AT TIME ZONE 'Asia/Kolkata')`,
-    [istDateKey()],
+       AND created_at >= NOW() - INTERVAL '24 hours'`,
   );
   return result.rows[0]?.count || 0;
 }
