@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           "/register",
           "/demo/test",
           "/crm",
+          "/seo-dashboard",
           "/api/",
           "/seo-keyword-checklist.txt",
         ],
