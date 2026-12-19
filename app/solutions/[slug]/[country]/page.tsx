@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CountryIndexCopy } from "@/components/CountryIndexCopy";
 import { CountryPricingTable } from "@/components/CountryPricingTable";
-import { SolutionsSummaryTable, solutionCountryPath } from "@/components/SolutionsSummaryTable";
+import { solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import { countryStartingPrice } from "@/lib/countryPricing";
 import { absoluteUrl, getProductPillar, PRODUCT_PILLARS } from "@/lib/seo";
 import {
+  countryFaqs,
   getSeoCountry,
   regionLabel,
   SEO_COUNTRIES,
@@ -226,6 +228,8 @@ export default async function SolutionCountryPage({ params }: Props) {
             <section key={section.heading}>
               <h2 className="display text-xl font-extrabold">
                 {localizeCountryCopy(section.heading, country.name, country.slug, pillar.slug)}
+                {" · "}
+                {country.hubs[0] || country.shortName}
               </h2>
               <div className="mt-2 space-y-2 text-sm leading-relaxed text-[var(--steel)]">
                 {section.body.map((paragraph) => (
@@ -233,22 +237,61 @@ export default async function SolutionCountryPage({ params }: Props) {
                     {localizeCountryCopy(paragraph, country.name, country.slug, pillar.slug)}
                   </p>
                 ))}
+                <p>
+                  {country.shortName} teams usually prove this on a {country.hubs[0] || country.name}{" "}
+                  site first, then extend the same workflow to{" "}
+                  {country.hubs.slice(1, 4).join(", ") || country.name}.
+                </p>
               </div>
             </section>
           ))}
         </div>
       </section>
 
+      <CountryIndexCopy
+        country={country}
+        topic={countrySolutionName(pillar.title)}
+        pillarSlug={pillar.slug}
+      />
+
       <section className="shell py-8">
         <CountryPricingTable countrySlug={country.slug} />
       </section>
 
       <section className="shell py-8">
-        <SolutionsSummaryTable
-          heading={`Solutions for ${country.shortName}`}
-          intro={`Compare SmartPatrol solutions available for sites in ${countryDisplayName(country.name)}.`}
-          countrySlug={country.slug}
-        />
+        <h2 className="display text-xl font-extrabold">
+          Other SmartPatrol modules in {country.shortName}
+        </h2>
+        <p className="mt-2 text-sm text-[var(--steel)]">
+          After the {country.hubs[0] || country.name} pilot, sites in{" "}
+          {country.hubs.slice(0, 3).join(", ")} usually add the next module.
+        </p>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {PRODUCT_PILLARS.filter((item) => item.slug !== pillar.slug).map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={solutionCountryPath(item.slug, country.slug)}
+                className="font-semibold text-[var(--teal-deep)] hover:underline"
+              >
+                {countrySolutionName(item.title)} in {country.shortName}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="shell py-8">
+        <h2 className="display text-xl font-extrabold">
+          {countrySolutionName(pillar.title)} questions in {country.shortName}
+        </h2>
+        <div className="mt-4 space-y-4">
+          {countryFaqs(country).map((faq) => (
+            <div key={faq.q}>
+              <h3 className="font-bold text-[var(--ink)]">{faq.q}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--steel)]">{faq.a}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="border-t border-[var(--line)] bg-[#f7fafc] py-8">
@@ -257,7 +300,7 @@ export default async function SolutionCountryPage({ params }: Props) {
             {countrySolutionName(pillar.title)} in nearby markets
           </h2>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
-            {SEO_COUNTRIES.map((item) => (
+            {nearby.map((item) => (
               <li key={item.slug}>
                 <Link
                   href={solutionCountryPath(pillar.slug, item.slug)}
@@ -267,12 +310,12 @@ export default async function SolutionCountryPage({ params }: Props) {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/regions" className="text-[var(--teal-deep)] hover:underline">
+                All regions →
+              </Link>
+            </li>
           </ul>
-          {nearby.length ? (
-            <p className="mt-3 text-sm text-[var(--steel)]">
-              Nearby: {nearby.map((item) => item.shortName).join(", ")}
-            </p>
-          ) : null}
         </div>
       </section>
     </div>

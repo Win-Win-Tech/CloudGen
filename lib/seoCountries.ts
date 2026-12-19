@@ -782,54 +782,58 @@ export function countryPageDescription(country: SeoCountry) {
 
 export function countrySections(country: SeoCountry) {
   const hubs = country.hubs.join(", ");
+  const primary = country.hubs[0] || country.name;
+  const secondary = country.hubs[1] || primary;
   return [
     {
       heading: `Security operations buyers in ${country.name}`,
       body: [
         `Agencies and facility teams across ${hubs} still lose time to paper patrol books, shared attendance tablets and clipboard visitor logs.`,
-        `${site.product} by ${site.company} digitizes face attendance, QR guard tours, visitor passes and ANPR vehicle gates — with Ticket Complaints Tracking included on every package.`,
+        `${site.product} by ${site.company} digitizes face attendance, QR guard tours, visitor passes and ANPR vehicle gates for ${country.name} — with Ticket Complaints Tracking included on every package.`,
       ],
     },
     {
-      heading: "Four modules that match local search intent",
+      heading: `Attendance, patrol and gate modules for ${primary}`,
       body: [
-        `Face biometric attendance with geofence checks for ${country.shortName} multi-site crews.`,
-        `QR checkpoint guard tour with time and location proof for night-shift compliance.`,
-        `QR visitor pass management for lobbies, compounds and campuses.`,
-        `CCTV / mobile ANPR with boom barrier open/close, overstay alerts and blacklist / whitelist SOS.`,
+        `Face biometric attendance with geofence checks for ${country.shortName} crews moving between ${primary} and ${secondary}.`,
+        `QR checkpoint guard tour with time and location proof for night-shift rounds in ${primary}.`,
+        `QR visitor pass management for lobbies, compounds and campuses in ${country.hubs.slice(0, 3).join(", ")}.`,
+        `CCTV / mobile ANPR with boom barrier open/close, overstay alerts and blacklist / whitelist SOS on ${country.shortName} gates.`,
       ],
     },
     {
       heading: `CCTV AI surveillance and SOS alerts in ${country.shortName}`,
       body: [
-        `People shouting, fighting or falling detection with SOS alerts for ${country.name}.`,
-        `People count, gender count and age segregation with occupancy SOS alerts.`,
-        `Vehicle count, overspeed detection and ANPR plate extract with gate SOS alerts.`,
-        `Restaurant table cleanliness and waiter-response monitoring with service SOS alerts.`,
+        `People shouting, fighting or falling detection with SOS alerts for cameras covering ${primary}.`,
+        `People count, gender count and age segregation with occupancy SOS alerts for busy ${secondary} sites.`,
+        `Vehicle count, overspeed detection and ANPR plate extract with gate SOS alerts across ${country.name}.`,
+        `Restaurant table cleanliness and waiter-response monitoring with service SOS alerts for hospitality sites in ${country.hubs.slice(0, 2).join(" and ")}.`,
       ],
     },
     {
       heading: `Why ${country.shortName} teams evaluate SmartPatrol`,
       body: [
-        `Published monthly and annual prices in ${country.currencyHint} for ${country.name}, with the last 2 months free on annual billing, Android Guards workflows for field connectivity, and regional demos mapped to your SOPs.`,
-        `Start with one module on a pilot site in ${country.hubs[0] || country.name}, then expand to Workforce Duo, Gate Duo or Site Ops Suite.`,
+        `Published monthly and annual prices in ${country.currencyHint} for ${country.name}, with the last 2 months free on annual billing, Android Guards workflows for field connectivity, and regional demos mapped to ${primary} SOPs.`,
+        `Start with one module on a pilot site in ${primary}, then expand to Workforce Duo, Gate Duo or Site Ops Suite across ${hubs}.`,
       ],
     },
   ];
 }
 
 export function countryFaqs(country: SeoCountry) {
+  const primary = country.hubs[0] || country.name;
+  const hubs = country.hubs.slice(0, 3).join(", ");
   return [
     {
       q: `Does SmartPatrol support deployments in ${country.name}?`,
-      a: `Yes. ${site.company} deploys ${site.product} internationally, including ${country.name}. Book a demo to map geofences, checkpoints, visitor flows, ANPR lanes or CCTV AI surveillance for your sites.`,
+      a: `Yes. ${site.company} deploys ${site.product} in ${country.name}, starting with sites in ${hubs}. Book a demo to map geofences, checkpoints, visitor flows, ANPR lanes or CCTV AI surveillance for those locations.`,
     },
     {
       q: `Which modules do ${country.shortName} buyers start with?`,
-      a: "Most teams start with QR Checkpoint or Face Attendance, then add Visitor and ANPR Vehicle when gates need digital passes and boom control.",
+      a: `Most ${country.shortName} teams start with QR Checkpoint or Face Attendance on a ${primary} pilot, then add Visitor and ANPR Vehicle when gates need digital passes and boom control.`,
     },
     {
-      q: "How is pricing shown for international buyers?",
+      q: `How is ${country.shortName} pricing shown?`,
       a: `Packages for ${country.name} are published in ${country.currencyHint}, with monthly billing and annual billing at 10 times the monthly price so the last 2 months are free. Domestic India checkout can use INR + GST where applicable.`,
     },
   ];

@@ -128,6 +128,22 @@ function parseSitemapLocs(xml: string) {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]!);
 }
 
+async function collectSitemapPageUrls(sitemapUrl: string) {
+  const sitemap = await fetchText(sitemapUrl);
+  if (sitemap.res.status !== 200) {
+    return { status: sitemap.res.status, urls: [] as string[] };
+  }
+  const locs = parseSitemapLocs(sitemap.text);
+  const nested = locs.filter((url) => /\/sitemap\/[^/]+\.xml$/i.test(url));
+  if (!nested.length) return { status: 200, urls: locs };
+  const pages: string[] = [];
+  for (const child of nested) {
+    const part = await fetchText(child);
+    if (part.res.status === 200) pages.push(...parseSitemapLocs(part.text));
+  }
+  return { status: 200, urls: pages };
+}
+
 function robotsAllowsSitemap(robotsTxt: string, sitemapUrl: string) {
   return robotsTxt.toLowerCase().includes(sitemapUrl.toLowerCase()) ||
     /sitemap:\s*\S*sitemap\.xml/i.test(robotsTxt);
@@ -299,16 +315,16 @@ export async function runSeoIndexFix(): Promise<IndexFixReport> {
       });
     }
 
-    const sitemap = await fetchText(sitemapUrl);
-    if (sitemap.res.status !== 200) {
+    const sitemap = await collectSitemapPageUrls(sitemapUrl);
+    if (sitemap.status !== 200) {
       issues.push({
         url: sitemapUrl,
         code: "sitemap_missing",
-        detail: `sitemap.xml returned ${sitemap.res.status}`,
+        detail: `sitemap.xml returned ${sitemap.status}`,
         autoFixed: false,
       });
     } else {
-      sitemapLocs = parseSitemapLocs(sitemap.text);
+      sitemapLocs = sitemap.urls;
       if (!sitemapLocs.length) {
         issues.push({
           url: sitemapUrl,

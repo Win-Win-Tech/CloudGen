@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CountryIndexCopy } from "@/components/CountryIndexCopy";
 import { CountryPricingTable } from "@/components/CountryPricingTable";
-import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
   SeoFaq,
@@ -133,19 +133,16 @@ export default async function CountryRegionPage({ params }: Props) {
         }
       />
 
+      <CountryIndexCopy
+        country={country}
+        topic={`${site.product} security operations`}
+      />
+
       <section className="shell max-w-3xl py-8">
         <SeoSections sections={countrySections(country)} />
 
         <div className="mt-8">
           <CountryPricingTable countrySlug={country.slug} />
-        </div>
-
-        <div className="mt-8">
-          <SolutionsSummaryTable
-            heading={`Solutions for ${country.shortName}`}
-            intro={`SmartPatrol solutions for sites in ${country.name}, with country pages for local search.`}
-            countrySlug={country.slug}
-          />
         </div>
 
         <div className="mt-8">
@@ -179,15 +176,6 @@ export default async function CountryRegionPage({ params }: Props) {
         </div>
 
         <div className="mt-8">
-          <SolutionsSummaryTable
-            heading={`CCTV AI surveillance solutions in ${country.shortName}`}
-            intro={`Camera solutions for ${country.name}. Each one triggers SOS alerts.`}
-            scope="cctv"
-            countrySlug={country.slug}
-          />
-        </div>
-
-        <div className="mt-8">
           <h2 className="display text-2xl font-extrabold">
             CCTV AI surveillance campaigns in {country.shortName}
           </h2>
@@ -203,7 +191,10 @@ export default async function CountryRegionPage({ params }: Props) {
                 >
                   {campaign.shortTitle} in {country.shortName}
                 </Link>
-                <p className="mt-1 text-sm text-[var(--steel)]">{campaign.flow}</p>
+                <p className="mt-1 text-sm text-[var(--steel)]">
+                  {campaign.flow} First {country.shortName} camera usually covers{" "}
+                  {country.hubs[0] || country.name}.
+                </p>
               </li>
             ))}
           </ul>
