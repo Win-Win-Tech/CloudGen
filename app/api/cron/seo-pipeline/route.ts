@@ -9,7 +9,9 @@ function authorized(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
   if (!secret) return false;
   const header = req.headers.get("authorization") || "";
-  return header === `Bearer ${secret}`;
+  if (header === `Bearer ${secret}`) return true;
+  const key = new URL(req.url).searchParams.get("key")?.trim();
+  return Boolean(key && key === secret);
 }
 
 function asMode(value: unknown): SeoPipelineMode | null {
@@ -64,6 +66,7 @@ async function run(req: Request) {
  * Complete SEO pipeline for n8n or manual runs.
  * GET/POST /api/cron/seo-pipeline?mode=full|index|monitor
  * Authorization: Bearer <CRON_SECRET>
+ * Browser: /api/cron/seo-pipeline?mode=monitor&key=<CRON_SECRET>
  */
 export async function GET(req: Request) {
   return run(req);
