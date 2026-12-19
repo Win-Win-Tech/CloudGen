@@ -313,7 +313,11 @@ export async function runSeoPipeline(
 
   await persist(mode, report);
   const remaining = issues.filter((issue) => !issue.autoFixed);
-  if (mode === "full" && remaining.length) {
+  if (
+    mode === "full" &&
+    remaining.length &&
+    process.env.SEO_PIPELINE_DIGEST?.trim().toLowerCase() === "true"
+  ) {
     await sendDigest(report).catch(() => null);
   }
   return report;

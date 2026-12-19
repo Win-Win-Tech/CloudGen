@@ -1,28 +1,36 @@
 /**
  * Hostinger free/trial mailboxes are capped at ~100 outbound messages / rolling day.
- * Keep bulk outreach under a soft budget and reserve headroom for lead alerts.
+ * Website and n8n share that mailbox, so each side keeps a lower soft cap.
  */
 
 import { sql } from "@/lib/db";
 
 export type MailPriority = "transactional" | "bulk";
 
-/** Soft ceiling for all SMTP sends (Hostinger free/trial = 100). */
+/** Website share of the Hostinger 100/day mailbox. n8n keeps its own smaller cap. */
 export function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "70");
-  if (!Number.isFinite(raw) || raw < 1) return 70;
-  return Math.min(500, Math.floor(raw));
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "40");
+  if (!Number.isFinite(raw) || raw < 1) return 40;
+  // Never let a leftover SMTP_DAILY_LIMIT=70 plus n8n exceed Hostinger's 100/day.
+  return Math.min(45, Math.floor(raw));
 }
 
 /** Messages held back from bulk so leads/demo alerts still deliver. */
 export function smtpTransactionalReserve() {
-  const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "15");
-  if (!Number.isFinite(raw) || raw < 0) return 15;
+  const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "12");
+  if (!Number.isFinite(raw) || raw < 0) return 12;
   return Math.min(smtpDailyLimit(), Math.floor(raw));
 }
 
 function rollingWindowStartIso() {
   return new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+}
+
+/** Serverless PGlite resets every cold start, so it cannot enforce a 24h Hostinger window. */
+export function smtpBudgetStoreReliable() {
+  if (process.env.DATABASE_URL?.trim()) return true;
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) return false;
+  return true;
 }
 
 let memoryCount = 0;
@@ -50,21 +58,46 @@ export function markSmtpRateLimited(errorMessage?: string) {
   console.warn(
     "[smtp-budget] Hostinger/daily limit detected — pausing bulk sends for 24 hours",
   );
+  void persistPause(rateLimitedUntilMs);
   return true;
 }
 
-export function smtpBudgetPaused() {
-  return Date.now() < rateLimitedUntilMs;
+async function persistPause(untilMs: number) {
+  try {
+    await sql(
+      `INSERT INTO smtp_budget_state (id, paused_until)
+       VALUES ('default', $1::timestamptz)
+       ON CONFLICT (id) DO UPDATE SET paused_until = EXCLUDED.paused_until`,
+      [new Date(untilMs).toISOString()],
+    );
+  } catch {
+    // Pause still applies in this process even if the row cannot be written.
+  }
+}
+
+export async function smtpBudgetPaused() {
+  if (Date.now() < rateLimitedUntilMs) return true;
+  try {
+    const rows = await sql<{ paused_until: string | Date | null }>(
+      `SELECT paused_until FROM smtp_budget_state WHERE id = 'default'`,
+    );
+    const raw = rows[0]?.paused_until;
+    if (!raw) return false;
+    const until = new Date(raw).getTime();
+    if (Number.isFinite(until) && until > Date.now()) {
+      rateLimitedUntilMs = until;
+      return true;
+    }
+  } catch {
+    // If pause state cannot be read, keep going and rely on the send counter.
+  }
+  return false;
 }
 
 async function countQuery(text: string, params: unknown[] = []) {
-  try {
-    const rows = await sql<{ c: string }>(text, params);
-    const n = Number(rows[0]?.c || 0);
-    return Number.isFinite(n) ? n : 0;
-  } catch {
-    return 0;
-  }
+  const rows = await sql<{ c: string }>(text, params);
+  const n = Number(rows[0]?.c || 0);
+  return Number.isFinite(n) ? n : 0;
 }
 
 export async function smtpSentToday(): Promise<number> {
@@ -107,18 +140,45 @@ export async function smtpBudgetStatus() {
     reserve,
     remaining,
     bulkRemaining: Math.max(0, remaining - reserve),
-    paused: smtpBudgetPaused(),
+    paused: await smtpBudgetPaused(),
+    storeReliable: smtpBudgetStoreReliable(),
   };
 }
 
 export async function canSendSmtp(priority: MailPriority = "bulk") {
-  if (smtpBudgetPaused() && priority !== "transactional") {
+  if (!smtpBudgetStoreReliable() && priority === "bulk") {
+    return {
+      ok: false as const,
+      reason:
+        "SMTP budget store is unavailable on this host — bulk paused to protect the Hostinger 100/day cap",
+    };
+  }
+  if ((await smtpBudgetPaused()) && priority !== "transactional") {
     return {
       ok: false as const,
       reason: "SMTP daily sending limit reached — bulk paused for 24 hours",
     };
   }
-  const status = await smtpBudgetStatus();
+  let status;
+  try {
+    status = await smtpBudgetStatus();
+  } catch {
+    if (priority === "bulk") {
+      return {
+        ok: false as const,
+        reason: "SMTP send log could not be read — bulk paused",
+      };
+    }
+    status = {
+      sent: memoryCount,
+      limit: smtpDailyLimit(),
+      reserve: smtpTransactionalReserve(),
+      remaining: Math.max(0, smtpDailyLimit() - memoryCount),
+      bulkRemaining: 0,
+      paused: await smtpBudgetPaused(),
+      storeReliable: smtpBudgetStoreReliable(),
+    };
+  }
   if (status.sent >= status.limit) {
     return {
       ok: false as const,
