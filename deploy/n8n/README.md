@@ -41,6 +41,26 @@ sudo bash /opt/cloudgen-n8n/update-whatsapp.sh
 
 n8n outreach sending stays off while the website daily outreach agent is sending. Set `OUTREACH_SEND_ENABLED=true` only when n8n should send those emails itself.
 
+## SEO pipeline
+
+n8n on this VPS orchestrates the website SEO engine. The website keeps Search Console, GA4 and mail credentials. n8n only needs `CLOUDGEN_SITE_URL` and `CLOUDGEN_CRON_SECRET`.
+
+- **CloudGen complete SEO pipeline** runs at 8:30 AM IST. It checks technical health, recovers indexing, verifies India / APAC / EMEA / US sitemap coverage, publishes the daily guide, reviews striking-distance keywords, monitors GA/GSC/PageSpeed, revalidates broken paths, resubmits the sitemap, pings IndexNow, and emails sales only when unfixed issues remain.
+- **CloudGen SEO index recovery** runs every 6 hours. It rescans crawl and canonical issues, revalidates, and resubmits the sitemap.
+- **CloudGen SEO performance monitor** runs at 6:00 PM IST.
+
+Google still decides indexing and rankings. The pipeline auto-fixes what the site controls and reports everything else.
+
+On the website / Vercel, set `CRON_SECRET`, Search Console credentials, and optionally `INDEXNOW_KEY`, `OPENAI_API_KEY` and `PAGESPEED_API_KEY`.
+
+Copy the updated `deploy/n8n` folder to the VPS, then add the SEO workflows without replacing `.env`:
+
+```bash
+sudo bash /opt/cloudgen-n8n/update-seo.sh
+```
+
+`CLOUDGEN_CRON_SECRET` on the VPS must match the website `CRON_SECRET`. Deploy the website pipeline to Vercel before the first n8n run.
+
 ## Install on the VPS
 
 Copy this folder to the VPS, then run:
