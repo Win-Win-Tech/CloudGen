@@ -1,3 +1,18 @@
+function canonicalSiteUrl() {
+  const fallback = "https://www.cloudgentechnologies.com";
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || fallback).replace(/\/$/, "");
+  try {
+    const url = new URL(raw);
+    if (url.hostname === "cloudgentechnologies.com") {
+      url.hostname = "www.cloudgentechnologies.com";
+    }
+    url.protocol = "https:";
+    return url.origin;
+  } catch {
+    return fallback;
+  }
+}
+
 export const site = {
   name: "CloudGen Technologies",
   product: "SmartPatrol",
@@ -6,7 +21,7 @@ export const site = {
   tagline: "Smarter Solutions. Safer Communities.",
   description:
     "SmartPatrol by CloudGen Technologies — guard tour system and security operations software with QR checkpoint patrol, face biometric attendance, visitor management, vehicle ANPR with boom-barrier control and SOS alerts, CCTV Vision AI and CCTV AI surveillance SOS solutions for teams across India and worldwide.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.cloudgentechnologies.com",
+  url: canonicalSiteUrl(),
   /** Primary public contact + automated lead inbox (sales). */
   email: "sales@cloudgentechnologies.com",
   /**

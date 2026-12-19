@@ -58,7 +58,6 @@ export const metadata: Metadata = {
       "en_NL",
       "en_DE",
     ],
-    url: site.url,
     siteName: site.company,
     title: `Guard Tour System & Face Attendance Software | ${site.product}`,
     description: site.description,
@@ -78,9 +77,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
       "max-video-preview": -1,
     },
-  },
-  alternates: {
-    canonical: site.url,
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,

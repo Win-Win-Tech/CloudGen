@@ -266,17 +266,63 @@ async function recordSend(row) {
   );
 }
 
+function smtpDailyLimit() {
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "70");
+  if (!Number.isFinite(raw) || raw < 1) return 70;
+  return Math.min(500, Math.floor(raw));
+}
+
+function smtpReserve() {
+  const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "15");
+  if (!Number.isFinite(raw) || raw < 0) return 15;
+  return Math.min(smtpDailyLimit(), Math.floor(raw));
+}
+
+async function smtpSentTodayCount() {
+  const client = await db();
+  if (!client) {
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+    return memory.sends.filter(
+      (row) => row.status === "sent" && new Date(row.created_at).getTime() >= since,
+    ).length;
+  }
+  const result = await client.query(
+    `SELECT COUNT(*)::int AS count FROM cg_sends
+     WHERE status = 'sent'
+       AND created_at >= NOW() - INTERVAL '24 hours'`,
+  );
+  return result.rows[0]?.count || 0;
+}
+
 async function deliver({ to, subject, text, html, kind, cc }) {
   const id = randomUUID();
   if (!mailReady()) {
     await recordSend({ id, email: to, kind, subject, status: "queued", error: "SMTP is not configured" });
     return { sent: false, queued: true };
   }
+  const bulkKinds = new Set(["outreach", "followup", "nurture"]);
+  const isBulk = bulkKinds.has(String(kind || ""));
+  const sentToday = await smtpSentTodayCount();
+  const limit = smtpDailyLimit();
+  const reserve = smtpReserve();
+  if (sentToday >= limit || (isBulk && sentToday >= Math.max(0, limit - reserve))) {
+    await recordSend({
+      id,
+      email: to,
+      kind,
+      subject,
+      status: "queued",
+      error: `SMTP daily limit (${sentToday}/${limit})`,
+    });
+    return { sent: false, queued: true, error: "SMTP daily limit reached" };
+  }
   try {
+    // Never CC sales on every prospect email — Hostinger counts each copy.
+    const useCc = cc === true;
     await transporter().sendMail({
       from: process.env.MAIL_FROM || `CloudGen Technologies <${process.env.SMTP_USER}>`,
       to,
-      cc: cc === false ? undefined : ccList(to),
+      cc: useCc ? ccList(to) : undefined,
       subject,
       text,
       html,
@@ -900,7 +946,7 @@ async function generatedLeadEmails() {
 
 async function generateLeads() {
   const segment = segmentForDay();
-  const limit = Math.min(50, Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 25));
+  const limit = Math.min(40, Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 15));
   const markets = [
     "India",
     "Singapore",

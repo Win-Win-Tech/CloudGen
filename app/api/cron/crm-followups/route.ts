@@ -30,7 +30,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const run = await processDueFollowups(50);
+  const run = await processDueFollowups(15);
   const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
     processed: 0,
     sent: 0,

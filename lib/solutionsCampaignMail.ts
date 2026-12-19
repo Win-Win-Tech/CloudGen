@@ -122,5 +122,13 @@ export async function sendSolutionsCampaignDigest(
       process.env.ANPR_CAMPAIGN_TO?.trim() ||
       process.env.SOCIAL_DIGEST_TO,
   );
-  return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
+  return sendSimpleEmail({
+    to,
+    cc: dailyEmailCc(),
+    subject,
+    text,
+    html,
+    priority: "bulk",
+    kind: "solutions-campaign",
+  });
 }

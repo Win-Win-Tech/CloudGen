@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CountryIndexCopy } from "@/components/CountryIndexCopy";
+import { countryCctvFaqs } from "@/lib/countryLocalCopy";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   CCTV_AI_CAMPAIGNS,
@@ -37,6 +39,7 @@ export function CctvAiCampaignView({
         (c) => c.region === country.region && c.slug !== country.slug,
       ).slice(0, 8)
     : [];
+  const faqs = country ? countryCctvFaqs(country, campaign.faqs) : campaign.faqs;
 
   const videoPath = cctvAiVideoPath(campaign.slug);
   const posterPath = cctvAiPosterPath(campaign.slug);
@@ -113,7 +116,7 @@ export function CctvAiCampaignView({
       },
       {
         "@type": "FAQPage",
-        mainEntity: campaign.faqs.map((faq) => ({
+        mainEntity: faqs.map((faq) => ({
           "@type": "Question",
           name: faq.q,
           acceptedAnswer: { "@type": "Answer", text: faq.a },
@@ -186,20 +189,39 @@ export function CctvAiCampaignView({
         </div>
       </section>
 
-      <section className="shell py-8">
-        <SolutionsSummaryTable
-          heading="CCTV AI surveillance solutions"
-          intro="Compare the camera solutions. Each one triggers SOS alerts."
-          scope="cctv"
-          countrySlug={country?.slug}
-        />
-      </section>
+      {country ? (
+        <CountryIndexCopy country={country} topic={campaign.shortTitle} />
+      ) : null}
+
+      {country ? (
+        <section className="shell py-8">
+          <h2 className="display text-2xl font-extrabold">
+            Other camera alerts for {country.shortName}
+          </h2>
+          <p className="mt-2 text-sm text-[var(--steel)]">
+            After the {country.hubs[0] || country.name} SOS test, {country.name}{" "}
+            sites usually add the next camera rule.
+          </p>
+        </section>
+      ) : (
+        <section className="shell py-8">
+          <SolutionsSummaryTable
+            heading="CCTV AI surveillance solutions"
+            intro="Compare the camera solutions. Each one triggers SOS alerts."
+            scope="cctv"
+          />
+        </section>
+      )}
 
       <section className="shell py-8">
         <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
           How the SOS flow works
         </h2>
-        <p className="mt-2 max-w-2xl text-[var(--steel)]">{campaign.audience}.</p>
+        <p className="mt-2 max-w-2xl text-[var(--steel)]">
+          {country
+            ? `${campaign.audience}. In ${country.name}, the first SOS test is usually a live camera in ${country.hubs[0] || country.name}.`
+            : `${campaign.audience}.`}
+        </p>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {campaign.steps.map((step, index) => (
             <li key={step.title} className="border-t border-[var(--line)] pt-4">
@@ -239,7 +261,7 @@ export function CctvAiCampaignView({
       <section className="shell pb-8">
         <h2 className="display text-2xl font-extrabold">Questions</h2>
         <div className="mt-5 space-y-4">
-          {campaign.faqs.map((faq) => (
+          {faqs.map((faq) => (
             <div key={faq.q}>
               <h3 className="font-bold text-[var(--ink)]">{faq.q}</h3>
               <p className="mt-1 text-sm leading-relaxed text-[var(--steel)]">

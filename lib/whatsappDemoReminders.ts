@@ -169,6 +169,8 @@ async function notifySales(row: ReminderRow, reason: string) {
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")}</pre>`,
+    priority: "transactional",
+    kind: "whatsapp-reminder-fallback",
   }).catch((error: unknown) => {
     console.error("[whatsapp-reminder-mail]", error);
   });

@@ -5,6 +5,7 @@ import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { OpenTawkButton } from "@/components/OpenTawkButton";
 import { WhatsAppLink } from "@/components/WhatsAppChat";
 import { SocialLinks } from "@/components/SocialLinks";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
     "SmartPatrol demo",
     "guard tour system demo India",
   ],
+  alternates: { canonical: absoluteUrl("/contact") },
+  openGraph: { url: absoluteUrl("/contact") },
 };
 
 export default async function ContactPage({

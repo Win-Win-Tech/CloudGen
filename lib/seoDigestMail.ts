@@ -14,6 +14,7 @@ import {
 } from "@/lib/gscReport";
 import { SEO_DIGEST_FOCUS_SEEDS } from "@/lib/seoKeywords";
 import type { SeoDailyReport } from "@/lib/seoDaily";
+import type { IndexFixReport } from "@/lib/seoIndexFix";
 import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
@@ -363,6 +364,7 @@ export function formatSeoDigest(
   report: SeoDailyReport,
   ga?: GaDailyReport | null,
   gsc?: GscDailyReport | null,
+  indexFix?: IndexFixReport | null,
 ) {
   const date = report.checkedAt.slice(0, 10);
   const statusLabel =
@@ -399,6 +401,22 @@ export function formatSeoDigest(
     "",
     "Failing URLs:",
     ...failLines,
+    "",
+    "Google index auto-fix:",
+    ...(indexFix
+      ? [
+          `- Scanned ${indexFix.scanned} URLs (${indexFix.sitemapUrlCount} in sitemap)`,
+          `- Issues: ${indexFix.issues.length} · repaired on recheck: ${indexFix.fixed}`,
+          `- Sitemap submitted to Search Console: ${indexFix.sitemapSubmitted ? "yes" : "no"}`,
+          ...(indexFix.sitemapSubmitError
+            ? [`- Sitemap submit error: ${indexFix.sitemapSubmitError}`]
+            : []),
+          ...indexFix.issues.slice(0, 12).map(
+            (issue) =>
+              `- ${issue.code}: ${issue.url} — ${issue.detail}${issue.autoFixed ? " (repaired)" : ""}`,
+          ),
+        ]
+      : ["- Index scan did not run"]),
     "",
     ...gscTextBlock(gsc),
     "",
@@ -439,6 +457,23 @@ export function formatSeoDigest(
          <strong>Primary page:</strong> <code>${escapeHtml(report.focus.primaryUrl)}</code></p>
       <h3 style="margin:20px 0 8px">Failing URLs</h3>
       ${failHtml}
+      <h3 style="margin:20px 0 8px">Google index auto-fix</h3>
+      ${
+        indexFix
+          ? `<p>Scanned ${indexFix.scanned} URLs · ${indexFix.issues.length} issue(s) · ${indexFix.fixed} repaired on recheck · sitemap submitted: ${indexFix.sitemapSubmitted ? "yes" : "no"}</p>
+      ${
+        indexFix.issues.length
+          ? `<ul>${indexFix.issues
+              .slice(0, 12)
+              .map(
+                (issue) =>
+                  `<li><code>${escapeHtml(issue.code)}</code> ${escapeHtml(issue.url)} — ${escapeHtml(issue.detail)}</li>`,
+              )
+              .join("")}</ul>`
+          : `<p style="color:#0f7b3a">No index blockers found on scanned URLs.</p>`
+      }`
+          : `<p>Index scan did not run.</p>`
+      }
       <h3 style="margin:20px 0 8px">Google Search keywords</h3>
       ${gscHtmlBlock(gsc)}
       <h3 style="margin:20px 0 8px">Google Analytics</h3>
@@ -463,9 +498,18 @@ export async function sendSeoDailyDigest(
   report: SeoDailyReport,
   ga?: GaDailyReport | null,
   gsc?: GscDailyReport | null,
+  indexFix?: IndexFixReport | null,
 ) {
-  const { subject, text, html } = formatSeoDigest(report, ga, gsc);
+  const { subject, text, html } = formatSeoDigest(report, ga, gsc, indexFix);
   // Prefer explicit SEO_DIGEST_TO; otherwise sales@ only (never auto-CC founder).
   const to = dailyDigestRecipients(process.env.SEO_DIGEST_TO);
-  return sendSimpleEmail({ to, cc: dailyEmailCc(), subject, text, html });
+  return sendSimpleEmail({
+    to,
+    cc: dailyEmailCc(),
+    subject,
+    text,
+    html,
+    priority: "bulk",
+    kind: "seo-digest",
+  });
 }

@@ -377,7 +377,8 @@ export function istDateKey(date = new Date()) {
 }
 
 export function dailyLimit(raw) {
-  const n = Number(raw || "5");
-  if (!Number.isFinite(n) || n < 0) return 5;
-  return Math.min(50, Math.floor(n));
+  const n = Number(raw || "15");
+  if (!Number.isFinite(n) || n < 0) return 15;
+  // Cap under Hostinger free/trial (~100/day) when SMTP_DAILY_LIMIT is unset.
+  return Math.min(40, Math.floor(n));
 }

@@ -19,5 +19,5 @@ export async function GET(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, mail: mailConfigStatus() });
+  return NextResponse.json({ ok: true, mail: await mailConfigStatus() });
 }

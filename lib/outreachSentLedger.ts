@@ -491,6 +491,8 @@ export async function saveOutreachSentLedger(
       subject: smartPatrolPricingSubject("outreach ledger"),
       text,
       html,
+      priority: "bulk",
+      kind: "outreach-ledger",
     }).catch(() => undefined);
   }
 

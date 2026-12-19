@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { WhatsAppLink } from "@/components/WhatsAppChat";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
+import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { SOLUTIONS, type Solution } from "@/lib/solutions";
 
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
     "security software Madurai",
     "guard management Tamil Nadu",
   ],
+  alternates: { canonical: absoluteUrl("/about") },
+  openGraph: { url: absoluteUrl("/about") },
 };
 
 const CATEGORY_LABELS: Record<Solution["category"], string> = {
