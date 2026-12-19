@@ -2216,16 +2216,6 @@ export const OUTREACH_PUBLIC_POOL: OutreachPublicContact[] = [
     contactName: "Team",
   },
   {
-    email: "example@sfc-net.co.jp",
-    organization: "株式会社サトウファシリティーズコンサルタンツ（SFC）___お問い合わせ",
-    companyType: "security-consultant",
-    industry: "manufacturing",
-    region: "apac",
-    country: "Japan",
-    website: "https://www.sfc-net.co.jp/contact",
-    contactName: "Team",
-  },
-  {
     email: "enquiries@pcsgroup.com.pg",
     organization: "Home",
     companyType: "security-consultant",

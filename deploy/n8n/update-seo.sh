@@ -40,6 +40,14 @@ append_env() {
 
 append_env CLOUDGEN_SITE_URL "https://www.cloudgentechnologies.com"
 append_env CLOUDGEN_CRON_SECRET ""
+append_env WHATSAPP_TOKEN ""
+append_env WHATSAPP_PHONE_NUMBER_ID ""
+append_env WHATSAPP_SEND_ENABLED "false"
+append_env WHATSAPP_OUTREACH_TEMPLATE ""
+append_env WHATSAPP_DEMO_TEMPLATE ""
+append_env WHATSAPP_OUTREACH_TEMPLATE_PARAMS "3"
+append_env WHATSAPP_DEMO_TEMPLATE_PARAMS "4"
+append_env WHATSAPP_TEMPLATE_LANG "en_US"
 
 set -a
 # shellcheck disable=SC1091

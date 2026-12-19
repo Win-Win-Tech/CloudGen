@@ -282,12 +282,12 @@
   },
   {
     "email": "Bdindia.IN.APAC@sodexo.com",
-    "organization": "Sodexo India \u2014 Corporate Campus Ops",
+    "organization": "Sodexo India — Corporate Campus Ops",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
     "website": "https://www.sodexo.in",
-    "notes": "Campus FM partner desk \u2014 useful for corporate security stack intros",
+    "notes": "Campus FM partner desk — useful for corporate security stack intros",
     "industries": [
       "it-software",
       "healthcare",
@@ -296,7 +296,7 @@
   },
   {
     "email": "corporatesales@sisindia.com",
-    "organization": "SIS Limited \u2014 Corporate Guarding Desk",
+    "organization": "SIS Limited — Corporate Guarding Desk",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -310,7 +310,7 @@
   },
   {
     "email": "enquiries@in.g4s.com",
-    "organization": "G4S India \u2014 Enterprise Risk Desk",
+    "organization": "G4S India — Enterprise Risk Desk",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -323,7 +323,7 @@
   },
   {
     "email": "info@peregrine-security.com",
-    "organization": "Peregrine Guarding \u2014 Corporate Accounts",
+    "organization": "Peregrine Guarding — Corporate Accounts",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -336,7 +336,7 @@
   },
   {
     "email": "bd@cadmanifms.com",
-    "organization": "Cadman \u2014 Corporate & Industrial Sites",
+    "organization": "Cadman — Corporate & Industrial Sites",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -349,7 +349,7 @@
   },
   {
     "email": "sales@ipfchennai.com",
-    "organization": "IPF Chennai \u2014 Corporate Security Solutions",
+    "organization": "IPF Chennai — Corporate Security Solutions",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -362,7 +362,7 @@
   },
   {
     "email": "sales@s3fm.co.in",
-    "organization": "S3FM \u2014 Corporate & Retail Security",
+    "organization": "S3FM — Corporate & Retail Security",
     "companyType": "corporate-security",
     "region": "india",
     "country": "India",
@@ -375,7 +375,7 @@
   },
   {
     "email": "contact@checkmateservices.com",
-    "organization": "Checkmate \u2014 Security Advisory & Solutions",
+    "organization": "Checkmate — Security Advisory & Solutions",
     "companyType": "security-consultant",
     "region": "india",
     "country": "India",
@@ -389,7 +389,7 @@
   },
   {
     "email": "info@peregrine-security.com",
-    "organization": "Peregrine \u2014 Integrated Security Advisory",
+    "organization": "Peregrine — Integrated Security Advisory",
     "companyType": "security-consultant",
     "region": "india",
     "country": "India",
@@ -402,7 +402,7 @@
   },
   {
     "email": "sales@cissindia.co.in",
-    "organization": "CISS \u2014 Security Consultancy Desk",
+    "organization": "CISS — Security Consultancy Desk",
     "companyType": "security-consultant",
     "region": "india",
     "country": "India",
@@ -415,7 +415,7 @@
   },
   {
     "email": "info@zauca.in",
-    "organization": "Zauca \u2014 Property & Soft Services",
+    "organization": "Zauca — Property & Soft Services",
     "companyType": "property-management",
     "region": "india",
     "country": "India",
@@ -429,7 +429,7 @@
   },
   {
     "email": "ifmsales@quesscorp.com",
-    "organization": "Quess IFMS \u2014 Property Ops Partners",
+    "organization": "Quess IFMS — Property Ops Partners",
     "companyType": "property-management",
     "region": "india",
     "country": "India",
@@ -443,7 +443,7 @@
   },
   {
     "email": "issin-info@in.issworld.com",
-    "organization": "ISS India \u2014 Property & Workplace",
+    "organization": "ISS India — Property & Workplace",
     "companyType": "property-management",
     "region": "india",
     "country": "India",
@@ -456,7 +456,7 @@
   },
   {
     "email": "Bdindia.IN.APAC@sodexo.com",
-    "organization": "Sodexo India \u2014 Workplace & Property Experience",
+    "organization": "Sodexo India — Workplace & Property Experience",
     "companyType": "property-management",
     "region": "india",
     "country": "India",
@@ -465,6 +465,250 @@
       "commercial-real-estate",
       "hospitality",
       "campus-education"
+    ]
+  },
+  {
+    "email": "sunstatesinfo@sunstatessecurity.com",
+    "organization": "Sunstates Security",
+    "companyType": "security-management",
+    "region": "us",
+    "country": "United States",
+    "website": "https://www.sunstatessecurity.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "sales@knightfm.com",
+    "organization": "Knight Facility Management",
+    "companyType": "facility-management",
+    "region": "us",
+    "country": "United States",
+    "website": "https://knightfm.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
+    ]
+  },
+  {
+    "email": "info@buildingsecurity.com",
+    "organization": "Building Security Services",
+    "companyType": "security-management",
+    "region": "us",
+    "country": "United States",
+    "website": "https://www.buildingsecurity.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@regionssecurity.us",
+    "organization": "Regions Security Services",
+    "companyType": "security-management",
+    "region": "us",
+    "country": "United States",
+    "website": "https://www.regionssecurity.us",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@canadiansecurityservices.ca",
+    "organization": "Canadian Security Services",
+    "companyType": "security-management",
+    "region": "us",
+    "country": "Canada",
+    "website": "https://canadiansecurityservices.ca",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@nationalfacilityservices.com.au",
+    "organization": "National Facility Services",
+    "companyType": "facility-management",
+    "region": "apac",
+    "country": "Australia",
+    "website": "https://www.nationalfacilityservices.com.au",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
+    ]
+  },
+  {
+    "email": "enquiries@protectcorp.com.au",
+    "organization": "Protectcorp",
+    "companyType": "security-management",
+    "region": "apac",
+    "country": "Australia",
+    "website": "https://www.protectcorp.com.au",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@atlassecurity.co.nz",
+    "organization": "Atlas Security",
+    "companyType": "security-management",
+    "region": "apac",
+    "country": "New Zealand",
+    "website": "https://www.atlassecurity.co.nz",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@kamisec.com.my",
+    "organization": "Kami Security Services",
+    "companyType": "security-management",
+    "region": "apac",
+    "country": "Malaysia",
+    "website": "https://kamisecurity.com.my",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@salvussecurityagency.com",
+    "organization": "Salvus Security Agency",
+    "companyType": "security-management",
+    "region": "apac",
+    "country": "Philippines",
+    "website": "https://www.salvussecurityagency.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "sales@indoservis.com",
+    "organization": "Indoservis",
+    "companyType": "facility-management",
+    "region": "apac",
+    "country": "Indonesia",
+    "website": "https://www.indoservis.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
+    ]
+  },
+  {
+    "email": "info@securallgroup.com",
+    "organization": "Securall Group",
+    "companyType": "security-management",
+    "region": "apac",
+    "country": "Hong Kong",
+    "website": "https://securallgroup.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@mitie.com",
+    "organization": "Mitie",
+    "companyType": "facility-management",
+    "region": "emea",
+    "country": "United Kingdom",
+    "website": "https://www.mitie.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
+    ]
+  },
+  {
+    "email": "info@sparksec.ae",
+    "organization": "Spark Security",
+    "companyType": "security-management",
+    "region": "emea",
+    "country": "United Arab Emirates",
+    "website": "https://www.sparksec.ae",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@falconssecurity.com",
+    "organization": "Falcons Security",
+    "companyType": "security-management",
+    "region": "emea",
+    "country": "Saudi Arabia",
+    "website": "https://falconssecurity.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality"
+    ]
+  },
+  {
+    "email": "info@fabtechqatar.com",
+    "organization": "Fabtech Qatar",
+    "companyType": "facility-management",
+    "region": "emea",
+    "country": "Qatar",
+    "website": "https://www.fabtechqatar.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
+    ]
+  },
+  {
+    "email": "info@arkanalkuwait.com",
+    "organization": "Arkan Facility Management",
+    "companyType": "facility-management",
+    "region": "emea",
+    "country": "Kuwait",
+    "website": "https://arkanalkuwait.com",
+    "contactName": "Team",
+    "industries": [
+      "multi-site-agency",
+      "commercial-real-estate",
+      "hospitality",
+      "facility-management"
     ]
   }
 ]

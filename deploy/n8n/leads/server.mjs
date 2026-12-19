@@ -837,7 +837,7 @@ function usableBusinessEmail(email, pageHost) {
   if (/^(gmail\.com|yahoo\.com|yahoo\.co\.in|hotmail\.com|outlook\.com|live\.com|icloud\.com|rediffmail\.com)$/i.test(domain)) {
     return false;
   }
-  if (/^(noreply|no-reply|donotreply|do-not-reply|privacy|abuse|postmaster|webmaster|hr|jobs|careers|billing|invoice|press|media|mediarelations|investor|investorrelations|ir)$/i.test(local)) {
+  if (/^(noreply|no-reply|donotreply|do-not-reply|privacy|abuse|postmaster|webmaster|hr|jobs|careers|billing|invoice|press|media|mediarelations|investor|investorrelations|ir|example)$/i.test(local)) {
     return false;
   }
   if (/(cloudgentechnologies\.com|example\.|sentry\.io|schema\.org)$/i.test(domain)) return false;
@@ -947,7 +947,7 @@ async function searchPublicLeads(segment, limit, market, found = [], seen = new 
           : organizationFrom("", candidate.email.split("@")[1]),
         companyType: segment.companyType,
         industry: segment.industry,
-        region: /india/i.test(market) ? "india" : "global",
+        region: regionForMarket(market),
         country: market,
         website: candidate.website,
         contactName: "Team",
@@ -1001,6 +1001,34 @@ async function generatedLeadEmails() {
   return emails;
 }
 
+function regionForMarket(market) {
+  const value = String(market || "").toLowerCase();
+  if (value.includes("india")) return "india";
+  if (/(united states|usa|canada)/.test(value)) return "us";
+  if (/(united kingdom|united arab|uae|saudi|qatar|bahrain|kuwait|germany|france|south africa|netherlands)/.test(value)) {
+    return "emea";
+  }
+  return "apac";
+}
+
+function regionalCatalog(rows, limit) {
+  const order = ["emea", "us", "apac", "india"];
+  const buckets = order.map((region) => rows.filter((item) => (item.region || regionForMarket(item.country)) === region));
+  const selected = [];
+  let added = true;
+  while (selected.length < limit && added) {
+    added = false;
+    for (const bucket of buckets) {
+      const next = bucket.shift();
+      if (!next) continue;
+      selected.push(next);
+      added = true;
+      if (selected.length >= limit) break;
+    }
+  }
+  return selected;
+}
+
 async function generateLeads() {
   const segment = segmentForDay();
   const limit = Math.min(40, Math.max(dailyLimit(process.env.OUTREACH_DAILY_LIMIT), 15));
@@ -1008,13 +1036,21 @@ async function generateLeads() {
     "India",
     "Singapore",
     "Malaysia",
-    "United Arab Emirates",
-    "United Kingdom",
-    "United States",
     "Australia",
-    "Qatar",
+    "New Zealand",
+    "Philippines",
+    "Thailand",
+    "Indonesia",
+    "Japan",
+    "Hong Kong",
+    "United Arab Emirates",
     "Saudi Arabia",
+    "Qatar",
+    "United Kingdom",
+    "Germany",
     "South Africa",
+    "United States",
+    "Canada",
   ];
   const day = Math.floor(Date.now() / 86_400_000);
   const market = markets[day % markets.length];
@@ -1037,7 +1073,7 @@ async function generateLeads() {
         item.companyType === segment.companyType &&
         (item.industries || []).includes(segment.industry),
     );
-    const pool = [...matching, ...catalog.filter((item) => !matching.includes(item))];
+    const pool = regionalCatalog([...matching, ...catalog.filter((item) => !matching.includes(item))], catalog.length);
     for (const item of pool) {
       if (selected.length >= limit) break;
       const email = normalizeEmail(item.email);
@@ -1191,7 +1227,10 @@ async function runOutreach() {
       item.companyType === segment.companyType &&
       (item.industries || []).includes(segment.industry),
   );
-  const poolItems = matching.length ? matching : catalog.filter((item) => item.companyType === segment.companyType);
+  const poolItems = regionalCatalog(
+    matching.length ? matching : catalog.filter((item) => item.companyType === segment.companyType),
+    catalog.length,
+  );
   const selected = [];
   for (const item of poolItems) {
     if (selected.length >= Math.max(limit, 5)) break;

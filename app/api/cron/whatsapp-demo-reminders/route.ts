@@ -3,7 +3,12 @@ import {
   listWhatsAppDemoReminders,
   processDueWhatsAppDemoReminders,
 } from "@/lib/whatsappDemoReminders";
-import { whatsappBusinessConfigured, whatsappSendEnabled } from "@/lib/whatsappBusiness";
+import {
+  whatsappBusinessConfigured,
+  whatsappDemoTemplate,
+  whatsappSendBlockers,
+  whatsappSendEnabled,
+} from "@/lib/whatsappBusiness";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +36,8 @@ export async function GET(req: Request) {
     ok: run.failed === 0,
     configured: whatsappBusinessConfigured(),
     sendEnabled: whatsappSendEnabled(),
+    demoTemplateSet: Boolean(whatsappDemoTemplate()),
+    blockers: whatsappSendBlockers(),
     run,
     recent,
   });

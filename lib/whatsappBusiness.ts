@@ -20,6 +20,25 @@ export function whatsappSendEnabled() {
   return process.env.WHATSAPP_SEND_ENABLED?.trim().toLowerCase() === "true";
 }
 
+export function whatsappDemoTemplate() {
+  return process.env.WHATSAPP_DEMO_TEMPLATE?.trim() || "";
+}
+
+export function whatsappSendBlockers() {
+  const blockers: string[] = [];
+  if (!token()) blockers.push("WHATSAPP_TOKEN is missing");
+  if (!phoneNumberId()) blockers.push("WHATSAPP_PHONE_NUMBER_ID is missing");
+  if (!whatsappSendEnabled()) blockers.push("WHATSAPP_SEND_ENABLED is not true");
+  if (!whatsappDemoTemplate()) blockers.push("WHATSAPP_DEMO_TEMPLATE is missing");
+  return blockers;
+}
+
+export function whatsappReminderRetryable(error: string | null | undefined) {
+  return /template|language|translation|13200|131047|24 hour|re-engagement|not configured|turned off|required for this message|rate limit|temporar|timeout|ECONN|fetch failed/i.test(
+    String(error || ""),
+  );
+}
+
 /** Normalize a visitor phone to WhatsApp digits, defaulting 10-digit numbers to India. */
 export function whatsappRecipient(phone: string | null | undefined) {
   const digits = String(phone || "").replace(/\D/g, "");
@@ -52,48 +71,20 @@ export function parsePreferredDemoAt(value: string | undefined) {
   return date;
 }
 
-type SendResult = { ok: true; id: string | null } | { ok: false; error: string };
+type SendResult = { ok: true; id: string | null } | { ok: false; error: string; queued?: boolean };
 
-export async function sendWhatsAppBusinessMessage(input: {
-  to: string;
-  text: string;
-  templateParams?: string[];
-}): Promise<SendResult> {
-  if (!whatsappBusinessConfigured()) {
-    return { ok: false, error: "WhatsApp Business API is not configured" };
-  }
-  if (!whatsappSendEnabled()) {
-    return { ok: false, error: "WhatsApp sending is turned off" };
-  }
+function templateLanguages() {
+  const primary = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en_US";
+  return [...new Set([primary, "en_US", "en", "en_IN", "en_GB"])];
+}
 
-  const template = process.env.WHATSAPP_DEMO_TEMPLATE?.trim();
-  const language = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en";
-  const payload = template
-    ? {
-        messaging_product: "whatsapp",
-        to: input.to,
-        type: "template",
-        template: {
-          name: template,
-          language: { code: language },
-          components: [
-            {
-              type: "body",
-              parameters: (input.templateParams || []).map((text) => ({
-                type: "text",
-                text: text.slice(0, 120) || "-",
-              })),
-            },
-          ],
-        },
-      }
-    : {
-        messaging_product: "whatsapp",
-        to: input.to,
-        type: "text",
-        text: { preview_url: false, body: input.text },
-      };
+function templateParamCount() {
+  const raw = Number(process.env.WHATSAPP_DEMO_TEMPLATE_PARAMS || 4);
+  if (!Number.isFinite(raw)) return 4;
+  return Math.min(10, Math.max(0, Math.round(raw)));
+}
 
+async function postWhatsApp(payload: unknown) {
   const response = await fetch(
     `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId()}/messages`,
     {
@@ -103,16 +94,85 @@ export async function sendWhatsAppBusinessMessage(input: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000),
     },
   );
   const body = (await response.json().catch(() => null)) as
-    | { messages?: { id?: string }[]; error?: { message?: string } }
+    | {
+        messages?: { id?: string }[];
+        error?: { message?: string; error_data?: { details?: string } };
+      }
     | null;
   if (!response.ok) {
     return {
-      ok: false,
-      error: body?.error?.message || `WhatsApp send failed (${response.status})`,
+      ok: false as const,
+      error:
+        body?.error?.error_data?.details ||
+        body?.error?.message ||
+        `WhatsApp send failed (${response.status})`,
     };
   }
-  return { ok: true, id: body?.messages?.[0]?.id || null };
+  return { ok: true as const, id: body?.messages?.[0]?.id || null };
+}
+
+export async function sendWhatsAppBusinessMessage(input: {
+  to: string;
+  text: string;
+  templateParams?: string[];
+}): Promise<SendResult> {
+  if (!whatsappBusinessConfigured()) {
+    return { ok: false, queued: true, error: "WhatsApp Business API is not configured" };
+  }
+  if (!whatsappSendEnabled()) {
+    return { ok: false, queued: true, error: "WhatsApp sending is turned off" };
+  }
+
+  const template = whatsappDemoTemplate();
+  if (!template) {
+    return {
+      ok: false,
+      queued: true,
+      error: "Approved WhatsApp template is required for this message",
+    };
+  }
+
+  const recipient = whatsappRecipient(input.to) || String(input.to || "").replace(/\D/g, "");
+  if (!recipient) return { ok: false, error: "WhatsApp recipient phone is invalid" };
+
+  const params = (input.templateParams || [])
+    .slice(0, templateParamCount())
+    .map((text) => text.slice(0, 120) || "-");
+  let lastError = "WhatsApp template send failed";
+  for (const language of templateLanguages()) {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: recipient,
+      type: "template",
+      template: {
+        name: template,
+        language: { code: language },
+        ...(params.length
+          ? {
+              components: [
+                {
+                  type: "body",
+                  parameters: params.map((text) => ({
+                    type: "text",
+                    text,
+                  })),
+                },
+              ],
+            }
+          : {}),
+      },
+    };
+    const result = await postWhatsApp(payload);
+    if (result.ok) return result;
+    lastError = result.error;
+    if (!/does not exist|translation|132001|language/i.test(result.error)) {
+      return { ok: false, error: result.error };
+    }
+  }
+  return { ok: false, error: lastError };
 }
