@@ -1,20 +1,24 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 let pool: pg.Pool | undefined;
 let local: Promise<PGlite> | undefined;
 let migrationsReady: Promise<void> | undefined;
+
+function databaseUrl() {
+  return process.env.DATABASE_URL?.trim() ?? "";
+}
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
   await ensureMigrations();
-  if (databaseUrl !== "") {
-    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  const url = databaseUrl();
+  if (url !== "") {
+    pool ??= new pg.Pool({ connectionString: url, max: 5 });
     return (await pool.query(text, params)).rows as T[];
   }
   local ??= startLocal().catch((error: unknown) => {
@@ -43,8 +47,9 @@ async function runMigrations() {
   const files = await migrationFiles();
   if (!files.length) return;
 
-  if (databaseUrl !== "") {
-    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  const url = databaseUrl();
+  if (url !== "") {
+    pool ??= new pg.Pool({ connectionString: url, max: 5 });
     await pool.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id TEXT PRIMARY KEY,
@@ -84,6 +89,7 @@ async function runMigrations() {
 }
 
 async function startLocal(): Promise<PGlite> {
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite();
   const files = await migrationFiles();
   for (const file of files) {
