@@ -65,7 +65,7 @@ export const PRODUCT_PILLARS: ProductPillar[] = [
         heading: "Built for Indian security and facility operations",
         body: [
           "Use it for factories, campuses, societies, hospitals and multi-site agencies. Supervisors get clearer attendance trails; finance gets cleaner payroll inputs.",
-          "Start from ₹2,500/mo for the base Attendance band (25 users), then scale users with pro-rata pricing on the published INR rate card up to 100.",
+          "Start from ₹1,699/mo for the base Attendance band (25 users), then scale users with pro-rata pricing on the published INR rate card up to 100.",
         ],
       },
     ],
@@ -638,7 +638,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol fits",
         body: [
           `${site.product} by ${site.company} combines guard tour checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control and SOS lists — with Ticket Complaints Tracking included on packages.`,
-          "Agencies can start with Checkpoint alone from ₹2,500/month (25 codes), then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
+          "Agencies can start with Checkpoint alone from ₹379/month (25 codes), then add Attendance or Gate modules as sites grow. Book a demo to map your posts, or compare packages on Pricing.",
         ],
       },
       {
@@ -780,7 +780,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Why teams evaluate SmartPatrol from overseas",
         body: [
-          `${site.company} ships SmartPatrol worldwide with USD commercial packages and Android Guards workflows designed for field connectivity. Book a demo to map geofences, shift rules and payroll export needs for your Australian sites.`,
+          `${site.company} ships SmartPatrol worldwide with Australia prices in AUD and Android Guards workflows designed for field connectivity. Book a demo to map geofences, shift rules and payroll export needs for your Australian sites.`,
         ],
       },
     ],
@@ -907,7 +907,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol maps to UK operations",
         body: [
           `${site.product} packages Attendance, Checkpoint, Visitor and Vehicle as single modules or Site Ops Suite. Vision AI remains quote-only for camera-heavy sites.`,
-          "Use Pricing for USD / GBP planning estimates, then book a demo to align SOPs with your sites across England, Scotland, Wales or Northern Ireland.",
+          "Use Pricing for GBP monthly and annual prices, then book a demo to align SOPs with your sites across England, Scotland, Wales or Northern Ireland.",
         ],
       },
     ],
@@ -997,7 +997,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "How SmartPatrol fits US buyers",
         body: [
           `${site.product} by ${site.company} combines QR checkpoints, attendance, visitor management and vehicle ANPR with boom-barrier control — with Ticket Complaints Tracking included.`,
-          "Start with Checkpoint from $59/month, then add modules as posts grow. Book a demo to map your sites, or compare packages on Pricing.",
+          "Start with Checkpoint from $249/month, then add modules as posts grow. Book a demo to map your sites, or compare packages on Pricing.",
         ],
       },
       {

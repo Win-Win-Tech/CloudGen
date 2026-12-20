@@ -109,6 +109,9 @@ export function PackagePricingCalculator({
   const [vehicleSiteIdx, setVehicleSiteIdx] = useState(0);
 
   const currency = countrySlug === "india" ? indiaCurrency : "USD";
+  const shownCountry = countries.find((country) => country.slug === countrySlug);
+  const shownCurrency =
+    countrySlug === "india" ? indiaCurrency : shownCountry?.currencyHint || "USD";
   const dims = packageDimensions(packageId);
   const qty = useMemo(
     () => ({
@@ -221,22 +224,34 @@ export function PackagePricingCalculator({
               ))}
             </select>
           </label>
+          <p className="text-xs font-semibold text-[var(--navy)]">
+            Prices in {shownCurrency}
+            {countrySlug === "india" && indiaCurrency === "INR" ? " · GST extra" : " · LUT, GST nil"}
+          </p>
           {countrySlug === "india" ? (
             <div className="flex gap-2" role="group" aria-label="India checkout currency">
-              {(["INR", "USD"] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setIndiaCurrency(code)}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition ${
-                    indiaCurrency === code
-                      ? "border-[var(--teal-deep)] bg-[var(--teal-deep)] text-white"
-                      : "border-[var(--line)] bg-white text-[var(--steel)]"
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setIndiaCurrency("INR")}
+                className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition ${
+                  indiaCurrency === "INR"
+                    ? "border-[var(--teal-deep)] bg-[var(--teal-deep)] text-white"
+                    : "border-[var(--line)] bg-white text-[var(--steel)]"
+                }`}
+              >
+                INR · GST
+              </button>
+              <button
+                type="button"
+                onClick={() => setIndiaCurrency("USD")}
+                className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition ${
+                  indiaCurrency === "USD"
+                    ? "border-[var(--teal-deep)] bg-[var(--teal-deep)] text-white"
+                    : "border-[var(--line)] bg-white text-[var(--steel)]"
+                }`}
+              >
+                USD export · LUT
+              </button>
             </div>
           ) : null}
         </div>

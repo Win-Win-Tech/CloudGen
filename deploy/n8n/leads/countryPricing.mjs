@@ -495,14 +495,28 @@ const THREE_DECIMAL = new Set(["KWD", "BHD", "OMR"]);
 const LARGE_UNIT = new Set(["JPY", "KRW", "IDR", "VND", "MMK", "LAK", "MNT", "NGN", "KES", "LKR", "PKR", "NPR", "BDT", "HUF"]);
 
 const US_MONTHLY = {
-  face: 49,
-  "qr-patrol": 59,
-  visitor: 79,
-  vehicle: 89,
-  "workforce-duo": 99,
-  "gate-duo": 149,
-  "site-ops": 249,
+  face: 57,
+  "qr-patrol": 249,
+  visitor: 359,
+  vehicle: 43,
+  "workforce-duo": 279,
+  "gate-duo": 355,
+  "site-ops": 629,
 };
+
+const LOCAL_MONTHLY_OVERRIDE = {
+  "united-kingdom": { visitor: 41, vehicle: 37 },
+  "united-arab-emirates": { vehicle: 29 },
+  "saudi-arabia": { vehicle: 30 },
+  qatar: { vehicle: 29 },
+  kuwait: { vehicle: 2 },
+  bahrain: { vehicle: 2.5 },
+  oman: { vehicle: 2.5 },
+};
+
+const WORKFORCE_RATIO = 279 / (57 + 249);
+const GATE_RATIO = 355 / (359 + 43);
+const SITE_RATIO = 629 / (57 + 249 + 359 + 43);
 
 const US_SETUP = {
   face: 29,
@@ -515,13 +529,13 @@ const US_SETUP = {
 };
 
 const INDIA_MONTHLY = {
-  face: 2500,
-  "qr-patrol": 2500,
-  visitor: 3000,
-  vehicle: 3000,
-  "workforce-duo": 4500,
-  "gate-duo": 5300,
-  "site-ops": 8500,
+  face: 1699,
+  "qr-patrol": 379,
+  visitor: 899,
+  vehicle: 1149,
+  "workforce-duo": 1870,
+  "gate-duo": 1790,
+  "site-ops": 3190,
 };
 
 const INDIA_SETUP = {
@@ -723,6 +737,16 @@ export function packagePricesForCountry(countryValue) {
     }
   }
   if (!india) {
+    const override = LOCAL_MONTHLY_OVERRIDE[country.slug];
+    if (override) {
+      for (const [id, amount] of Object.entries(override)) monthly[id] = amount;
+      monthly["workforce-duo"] = roundLocalAmount((monthly.face + monthly["qr-patrol"]) * WORKFORCE_RATIO, currency);
+      monthly["gate-duo"] = roundLocalAmount((monthly.visitor + monthly.vehicle) * GATE_RATIO, currency);
+      monthly["site-ops"] = roundLocalAmount(
+        (monthly.face + monthly["qr-patrol"] + monthly.visitor + monthly.vehicle) * SITE_RATIO,
+        currency,
+      );
+    }
     const step = bundleStep(currency);
     const workforceCap = monthly.face + monthly["qr-patrol"] - step;
     const gateCap = monthly.visitor + monthly.vehicle - step;

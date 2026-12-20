@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Pricing | Guard Tour & Attendance Packages India",
-  description: `${site.product} pricing — Attendance & Checkpoint from ₹2,500/mo in India, with APAC, EMEA and US monthly and annual prices for each market. Annual = 10× monthly, so the last 2 months are free. Ticket Complaints Tracking included.`,
+  description: `${site.product} pricing — Attendance from ₹1,699/mo and Checkpoint from ₹379/mo in India, with APAC, EMEA and US monthly and annual prices for each market. Annual = 10× monthly, so the last 2 months are free. Ticket Complaints Tracking included.`,
   keywords: [
     "SmartPatrol pricing",
     "Smart Patrol packages",
@@ -33,8 +33,9 @@ export default async function PricingPage({
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
             Choose Monthly or Annual (2 months free). Drag the capacity slider —
             amounts recalculate from the sheet slabs (25→100 users/codes, per-site
-            gate modules). Select a country to see monthly and annual prices set
-            for that market. India stays on the INR rate card. USD uses the US list.
+            gate modules). India prices are in INR. United States prices are in USD.
+            Every other country shows its own currency, converted from the US list
+            by market and exchange rate. Razorpay collects the INR equivalent.
           </p>
         </div>
       </section>

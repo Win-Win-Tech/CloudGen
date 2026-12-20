@@ -165,6 +165,9 @@ export function productPackText(prospect) {
     solutions,
     "",
     `Subscription model and cost (${prices.currency}) for ${place}. Annual price is 10× monthly, so two months are free.`,
+    prices.currency === "INR"
+      ? "Domestic checkout adds 18% GST, and Razorpay collects INR."
+      : "Online payment is collected in INR by Razorpay. Checkout shows this country price first, then the INR amount.",
     "Ticket Complaints Tracking is included on every package.",
     packages,
     "",
@@ -188,7 +191,7 @@ export function productPackHtml(prospect) {
         `<tr><td style="padding:6px 0;border-bottom:1px solid #e8eef4"><strong>${escapeHtml(item.name)}</strong><br/>${escapeHtml(item.monthly)} · Annual ${escapeHtml(item.annual)} · ${escapeHtml(item.setup)}</td></tr>`,
     )
     .join("");
-  return `<h3 style="margin:18px 0 6px;font-size:15px">Solutions</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${solutions}</table><h3 style="margin:18px 0 6px;font-size:15px">Subscription model and cost</h3><p style="margin:0 0 6px;color:#5c6b7a;font-size:13px">${escapeHtml(prices.currency)} prices for ${escapeHtml(place)}. Annual price is 10× monthly. Ticket Complaints Tracking is included.</p><table style="width:100%;border-collapse:collapse;font-size:13px">${packages}</table><p style="margin:12px 0 0;font-size:13px">Vision AI, Industry Suite and Custom Build are quote-only. <a href="https://www.cloudgentechnologies.com/demo">Book a free demo</a> · <a href="${escapeHtml(prices.pricingUrl)}">See pricing</a></p>`;
+  return `<h3 style="margin:18px 0 6px;font-size:15px">Solutions</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${solutions}</table><h3 style="margin:18px 0 6px;font-size:15px">Subscription model and cost</h3><p style="margin:0 0 6px;color:#5c6b7a;font-size:13px">${escapeHtml(prices.currency)} prices for ${escapeHtml(place)}. Annual price is 10× monthly. ${prices.currency === "INR" ? "Domestic checkout adds 18% GST, and Razorpay collects INR." : "Online payment is collected in INR by Razorpay. Checkout shows this country price first, then the INR amount."} Ticket Complaints Tracking is included.</p><table style="width:100%;border-collapse:collapse;font-size:13px">${packages}</table><p style="margin:12px 0 0;font-size:13px">Vision AI, Industry Suite and Custom Build are quote-only. <a href="https://www.cloudgentechnologies.com/demo">Book a free demo</a> · <a href="${escapeHtml(prices.pricingUrl)}">See pricing</a></p>`;
 }
 
 export function outreachCopy(prospect, unsubscribeUrl) {

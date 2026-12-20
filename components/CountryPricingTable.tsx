@@ -18,8 +18,11 @@ export function CountryPricingTable({ countrySlug }: { countrySlug: string }) {
         Package pricing for {country.shortName}
       </h2>
       <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--steel)]">
-        Monthly and annual prices for {country.name}, set against local software rates.
+        Monthly and annual prices for {country.name} in {currency}.
         Annual billing charges 10 months, so the last 2 months are free.
+        {country.slug === "india"
+          ? " Domestic checkout adds 18% GST, and Razorpay collects INR."
+          : " Razorpay collects the INR equivalent."}
       </p>
       <ul className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-xl border border-[var(--line)] bg-white md:hidden">
         {rows.map((row) => (
