@@ -39,8 +39,8 @@ function ownAddress(email: string) {
 }
 
 function addEmail(target: Set<string>, email: string) {
-  const addr = normalizeOutreachEmail(email);
-  if (!addr.includes("@") || ownAddress(addr)) return;
+  const addr = normalizeOutreachEmail(email).replace(/^%20/i, "");
+  if (!addr.includes("@") || addr.includes("%") || ownAddress(addr)) return;
   target.add(addr);
 }
 
@@ -165,17 +165,33 @@ function quoteImap(value: string) {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-async function fetchMailboxText(client: ImapClient, mailbox: string) {
-  await client.command(`SELECT ${quoteImap(mailbox)}`);
-  const search = await client.command("SEARCH ALL");
-  const ids = (search.match(/\* SEARCH([^\r\n]*)/i)?.[1] || "")
+function searchIds(payload: string) {
+  return (payload.match(/\* SEARCH([^\r\n]*)/i)?.[1] || "")
     .trim()
     .split(/\s+/)
-    .filter(Boolean)
-    .slice(-220);
+    .filter(Boolean);
+}
+
+async function fetchMailboxText(client: ImapClient, mailbox: string) {
+  await client.command(`SELECT ${quoteImap(mailbox)}`);
+  const since = imapSinceDate(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000));
+  const recent = searchIds(await client.command(`SEARCH SINCE ${since}`));
+  const ledgerSearch = searchIds(await client.command('SEARCH SUBJECT "outreach ledger"'));
+  const reportSearch = searchIds(await client.command('SEARCH SUBJECT "daily report"'));
+  const fallback = ledgerSearch.length
+    ? []
+    : searchIds(await client.command("SEARCH ALL")).slice(-220);
+  const ids = [
+    ...new Set([
+      ...recent.slice(-80),
+      ...ledgerSearch.slice(-2),
+      ...reportSearch.slice(-3),
+      ...fallback,
+    ]),
+  ];
   if (!ids.length) return "";
   return client.command(
-    `FETCH ${ids.join(",")} (INTERNALDATE BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)] BODY.PEEK[TEXT]<0.3000>)`,
+    `FETCH ${ids.join(",")} (INTERNALDATE BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)] BODY.PEEK[TEXT]<0.8000>)`,
   );
 }
 
@@ -183,6 +199,57 @@ function istDateKey(date: Date) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
   }).format(date);
+}
+
+function imapSinceDate(date: Date) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${date.getUTCDate()}-${months[date.getUTCMonth()]}-${date.getUTCFullYear()}`;
+}
+
+function decodeQuotedPrintable(value: string) {
+  const binary = value
+    .replace(/=\r?\n/g, "")
+    .replace(/=([0-9A-F]{2})/gi, (_match, hex: string) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+  try {
+    return Buffer.from(binary, "latin1").toString("utf8");
+  } catch {
+    return binary;
+  }
+}
+
+function collectTodayFromReport(today: Set<string>, sent: Set<string>, payload: string, todayKey: string) {
+  const text = decodeQuotedPrintable(payload);
+  if (!text.includes(`daily report ${todayKey}`) && !text.includes(`Date (IST): ${todayKey}`)) {
+    return 0;
+  }
+  let added = 0;
+  for (const line of text.split(/\r?\n|•/)) {
+    if (/already sent/i.test(line)) continue;
+    if (!/\bsent\b/i.test(line) || !line.includes("@")) continue;
+    if (/follow-up|daily report|outreach ledger/i.test(line)) continue;
+    for (const email of extractEmails(line)) {
+      const before = today.size;
+      addEmail(today, email);
+      addEmail(sent, email);
+      if (today.size > before) added += 1;
+    }
+  }
+  const declared = Number(text.match(/Initial outreach sent:\s*(\d+)/i)?.[1] || "");
+  if (!added && Number.isFinite(declared) && declared > 0) return declared;
+  return added;
+}
+
+function collectTodayMarker(today: Set<string>, sent: Set<string>, payload: string, todayKey: string) {
+  const text = decodeQuotedPrintable(payload);
+  const marker = `OUTREACH_TODAY ${todayKey}`;
+  if (!text.includes(marker)) return;
+  const block = text.split(marker)[1]?.split("--TODAY-END--")[0] || "";
+  for (const email of extractEmails(block)) {
+    addEmail(today, email);
+    addEmail(sent, email);
+  }
 }
 
 function unfoldHeader(header: string) {
@@ -264,7 +331,7 @@ function collectTodayOutreach(
   for (const block of blocks) {
     const header = unfoldHeader(block.slice(0, 3_500));
     const subject = decodeMimeWords(
-      header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || "",
+      unfoldHeader(header.match(/^Subject:\s*(.+)$/im)?.[1]?.trim() || ""),
     );
     const body = block.slice(0, 6_000);
     const outreachSubject =
@@ -332,6 +399,13 @@ function collectFromMailbox(sent: Set<string>, payload: string) {
   }
 }
 
+async function fetchLatestBody(client: ImapClient, subject: string) {
+  const ids = searchIds(await client.command(`SEARCH SUBJECT ${quoteImap(subject)}`));
+  const latest = ids.slice(-1);
+  if (!latest.length) return "";
+  return client.command(`FETCH ${latest[0]} (BODY.PEEK[TEXT]<0.12000>)`);
+}
+
 async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
   const { user, pass } = smtpLogin();
   let client: ImapClient | undefined;
@@ -340,55 +414,25 @@ async function readMailboxHistory(sent: Set<string>, today: Set<string>) {
     client = new ImapClient(socket);
     await client.greeting();
     await client.command(`LOGIN ${quoteImap(user)} ${quoteImap(pass)}`);
-    const boxes = ["INBOX", "INBOX.Sent", "Sent", "INBOX.Sent Messages"];
-    let readAny = false;
+    await client.command(`SELECT ${quoteImap("INBOX")}`);
     const todayKey = istDateKey(new Date());
-    todayDebug.boxes = [];
-    todayDebug.sampleDates = [];
-    todayDebug.sampleSubjects = [];
-    todayDebug.samples = [];
-    for (const box of boxes) {
-      try {
-        const payload = await fetchMailboxText(client, box);
-        collectFromMailbox(sent, payload);
-        collectTodayOutreach(today, payload, todayKey, box);
-        if ((todayDebug.samples?.length || 0) < 6) {
-          const subjects = [...payload.matchAll(/^Subject:\s*(.+)$/gim)]
-            .slice(-4)
-            .map((match) => {
-              const raw = match[1].trim();
-              const decoded = decodeMimeWords(unfoldHeader(raw));
-              return `${decoded.slice(0, 70)} | match=${/smartpatrol/i.test(decoded) && /free demo/i.test(decoded)}`;
-            });
-          todayDebug.samples?.push({
-            box,
-            length: payload.length,
-            smartPatrol: /smartpatrol/i.test(payload),
-            freeDemo: /free demo/i.test(payload),
-            unsubscribe: /unsubscribe/i.test(payload),
-            ledger: payload.includes(LEDGER_MARK),
-            base64: /base64/i.test(payload),
-            quotedPrintable: /quoted-printable/i.test(payload),
-            subjects: subjects.join(" || "),
-          });
-        }
-        readAny = true;
-      } catch {
-        // Folder may not exist on this mailbox.
-      }
+    const ledger = await fetchLatestBody(client, "outreach ledger");
+    const report = await fetchLatestBody(client, `daily report ${todayKey}`);
+    collectFromMailbox(sent, ledger);
+    collectTodayMarker(today, sent, ledger, todayKey);
+    collectFromMailbox(sent, report);
+    collectTodayFromReport(today, sent, report, todayKey);
+    const since = imapSinceDate(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
+    const recentIds = searchIds(await client.command(`SEARCH SINCE ${since}`)).slice(-40);
+    if (recentIds.length) {
+      const recent = await client.command(
+        `FETCH ${recentIds.join(",")} (INTERNALDATE BODY.PEEK[HEADER.FIELDS (TO CC SUBJECT DATE)])`,
+      );
+      collectFromMailbox(sent, recent);
+      collectTodayOutreach(today, recent, todayKey, "INBOX");
     }
     await client.command("LOGOUT").catch(() => undefined);
     client.end();
-    if (!readAny) {
-      return {
-        sent,
-        today,
-        mailboxRead: false,
-        mailboxRequired: true,
-        todayCountKnown: false,
-        error: "Sales mailbox history could not be read",
-      };
-    }
     return {
       sent,
       today,
@@ -420,6 +464,8 @@ export async function loadOutreachSentLedger() {
     `SELECT DISTINCT lower(email) AS email
      FROM outreach_sends
      WHERE status = 'sent'
+       AND COALESCE(segment_key, '') <> 'ledger'
+       AND COALESCE(subject, '') <> 'already sent'
        AND created_at >= date_trunc('day', NOW() AT TIME ZONE 'Asia/Kolkata')`,
   ).catch(() => [] as Array<{ email: string }>);
   for (const row of todayRows) {
@@ -459,7 +505,7 @@ export async function loadOutreachSentLedger() {
           todayCountKnown: false,
           error: "Sales mailbox history read timed out",
         });
-      }, 20_000);
+      }, 25_000);
     }),
   ]).then((result) => ({
     ...result,
@@ -469,9 +515,11 @@ export async function loadOutreachSentLedger() {
 
 export async function saveOutreachSentLedger(
   sent: Set<string>,
-  opts?: { notify?: boolean },
+  opts?: { notify?: boolean; today?: Set<string> },
 ) {
   const emails = [...sent].sort();
+  const todayKey = istDateKey(new Date());
+  const todayEmails = [...(opts?.today || [])].sort();
   const text = [
     LEDGER_MARK,
     "Addresses that have already received SmartPatrol outreach.",
@@ -479,6 +527,10 @@ export async function saveOutreachSentLedger(
     "",
     ...emails,
     "--LEDGER-END--",
+    "",
+    `OUTREACH_TODAY ${todayKey}`,
+    ...todayEmails,
+    "--TODAY-END--",
   ].join("\n");
   const html = `<pre>${text
     .replaceAll("&", "&amp;")

@@ -178,6 +178,8 @@ export async function todaysEmailActivity() {
      FROM outreach_sends
      WHERE created_at >= date_trunc('day', NOW() AT TIME ZONE 'Asia/Kolkata')
        AT TIME ZONE 'Asia/Kolkata'
+       AND COALESCE(segment_key, '') <> 'ledger'
+       AND COALESCE(subject, '') <> 'already sent'
      ORDER BY created_at ASC`,
   ).catch(() => []);
 

@@ -4,7 +4,8 @@ import {
   LEAD_NURTURE_SEQUENCE_KEY,
   LEAD_NURTURE_STEPS,
 } from "@/lib/followupSequence";
-import { sendSimpleEmail } from "@/lib/mail";
+import { dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
+import { crmFollowupDailyLimit } from "@/lib/smtpBudget";
 import { site } from "@/lib/site";
 import { isUnsafeOutboundRecipient } from "@/lib/spamGuard";
 
@@ -298,8 +299,9 @@ export type FollowupRunResult = {
  * Process due nurture emails (cron). Sends at most one step per enrollment per run.
  */
 export async function processDueFollowups(
-  limit = 40,
+  limit = crmFollowupDailyLimit(),
 ): Promise<FollowupRunResult> {
+  const capped = Math.min(Math.max(0, limit), crmFollowupDailyLimit());
   const due = await sql<DueEnrollment>(
     `SELECT e.id AS enrollment_id, e.contact_id, e.current_step, e.enrolled_at,
             c.email, c.full_name, c.organization, c.interest, c.unsubscribed_at, c.stage
@@ -311,7 +313,7 @@ export async function processDueFollowups(
        AND e.next_send_at <= NOW()
      ORDER BY e.next_send_at ASC
      LIMIT $2`,
-    [LEAD_NURTURE_SEQUENCE_KEY, limit],
+    [LEAD_NURTURE_SEQUENCE_KEY, capped],
   );
 
   const result: FollowupRunResult = {
@@ -428,13 +430,13 @@ export async function processDueFollowups(
     try {
       const mail = await sendSimpleEmail({
         to: row.email,
+        cc: dailyEmailCc(),
         subject: step.subject(row.full_name),
         text: step.text(args),
         html: step.html(args),
         priority: "bulk",
         kind: `crm:${step.key}`,
       });
-      // No per-message sales CC/copy — that doubled Hostinger quota. Daily CRM digest covers ops.
 
       if (!mail.sent) {
         await sql(

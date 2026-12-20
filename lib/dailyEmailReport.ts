@@ -57,7 +57,9 @@ export async function buildDailyEmailReport(opts?: {
     }).format(new Date());
 
   const recordedInitial = activity.outreachToday.filter(
-    (r) => (r.kind || "initial") !== "followup",
+    (r) =>
+      (r.kind || "initial") !== "followup" &&
+      (r.subject || "") !== "already sent",
   );
   const deliveryRows = (opts?.deliveries || [])
     .filter((row) => row.email.includes("@"))
@@ -71,7 +73,7 @@ export async function buildDailyEmailReport(opts?: {
       step_key: "day0_initial",
       created_at: new Date().toISOString(),
     }));
-  const initialRows = recordedInitial.length ? recordedInitial : deliveryRows;
+  const initialRows = deliveryRows.length ? deliveryRows : recordedInitial;
   const followupRows = activity.outreachToday.filter(
     (r) => (r.kind || "") === "followup",
   );

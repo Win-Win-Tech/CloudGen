@@ -1,18 +1,24 @@
 /**
  * Hostinger free/trial mailboxes are capped at ~100 outbound messages / rolling day.
- * Website and n8n share that mailbox, so each side keeps a lower soft cap.
+ * Website and n8n share sales@, and every automated customer email also copies sales@.
+ *
+ * Operating ceiling is 90 so the mailbox stays under 100:
+ * - website outreach: 10 customers + 10 sales copies = 20
+ * - n8n generated leads: 15 customers + 15 sales copies = 30
+ * - n8n follow-ups: 5 customers + 5 sales copies = 10
+ * - website CRM follow-ups: 5 customers + 5 sales copies = 10
+ * - other automatic mail and lead alerts: 20
  */
 
 import { sql } from "@/lib/db";
+import { countMailboxSendsLastDay } from "@/lib/smtpMailbox";
 
 export type MailPriority = "transactional" | "bulk";
 
-/** Website share of the Hostinger 100/day mailbox. n8n keeps its own smaller cap. */
+/** Shared sales@ ceiling. Vercel counts the mailbox, so this includes n8n sends. */
 export function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "40");
-  if (!Number.isFinite(raw) || raw < 1) return 40;
-  // Never let a leftover SMTP_DAILY_LIMIT=70 plus n8n exceed Hostinger's 100/day.
-  return Math.min(45, Math.floor(raw));
+  // Always 90. A leftover website-only SMTP_DAILY_LIMIT would block digests after n8n sends.
+  return 90;
 }
 
 /** Messages held back from bulk so leads/demo alerts still deliver. */
@@ -20,6 +26,13 @@ export function smtpTransactionalReserve() {
   const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "12");
   if (!Number.isFinite(raw) || raw < 0) return 12;
   return Math.min(smtpDailyLimit(), Math.floor(raw));
+}
+
+/** Website CRM follow-ups, counted with the sales copy. */
+export function crmFollowupDailyLimit() {
+  const raw = Number(process.env.CRM_FOLLOWUP_DAILY_LIMIT || "5");
+  if (!Number.isFinite(raw) || raw < 0) return 5;
+  return Math.min(5, Math.floor(raw));
 }
 
 function rollingWindowStartIso() {
@@ -102,6 +115,13 @@ async function countQuery(text: string, params: unknown[] = []) {
 
 export async function smtpSentToday(): Promise<number> {
   refreshMemoryWindow();
+  if (!smtpBudgetStoreReliable()) {
+    const mailbox = await countMailboxSendsLastDay();
+    if (mailbox == null) return smtpDailyLimit();
+    const sent = Math.max(memoryCount, mailbox);
+    memoryCount = sent;
+    return sent;
+  }
   const since = rollingWindowStartIso();
   const logged = await countQuery(
     `SELECT COALESCE(SUM(recipient_count), 0)::text AS c
@@ -147,11 +167,14 @@ export async function smtpBudgetStatus() {
 
 export async function canSendSmtp(priority: MailPriority = "bulk") {
   if (!smtpBudgetStoreReliable() && priority === "bulk") {
-    return {
-      ok: false as const,
-      reason:
-        "SMTP budget store is unavailable on this host — bulk paused to protect the Hostinger 100/day cap",
-    };
+    const mailbox = await countMailboxSendsLastDay();
+    if (mailbox == null) {
+      return {
+        ok: false as const,
+        reason:
+          "Sales mailbox send count could not be read — bulk paused to protect the Hostinger 100/day cap",
+      };
+    }
   }
   if ((await smtpBudgetPaused()) && priority !== "transactional") {
     return {

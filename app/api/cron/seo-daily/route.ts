@@ -6,6 +6,7 @@ import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runOutreachDailyAgent } from "@/lib/outreachAgent";
+import { crmFollowupDailyLimit } from "@/lib/smtpBudget";
 import { runSeoHealthCheck } from "@/lib/seoDaily";
 import { runSeoIndexFix } from "@/lib/seoIndexFix";
 import { sendSeoDailyDigest } from "@/lib/seoDigestMail";
@@ -63,7 +64,7 @@ export async function GET(req: Request) {
     gscReportConfigured()
       ? fetchGscDailyReport()
       : Promise.resolve(null),
-    processDueFollowups(15).catch((err: unknown) => ({
+    processDueFollowups(crmFollowupDailyLimit()).catch((err: unknown) => ({
       processed: 0,
       sent: 0,
       failed: 0,
