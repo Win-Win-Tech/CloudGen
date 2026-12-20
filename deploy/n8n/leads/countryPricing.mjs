@@ -529,13 +529,13 @@ const US_SETUP = {
 };
 
 const INDIA_MONTHLY = {
-  face: 1699,
-  "qr-patrol": 379,
-  visitor: 899,
-  vehicle: 1149,
-  "workforce-duo": 1870,
-  "gate-duo": 1790,
-  "site-ops": 3190,
+  face: 2500,
+  "qr-patrol": 2500,
+  visitor: 3000,
+  vehicle: 3000,
+  "workforce-duo": 4500,
+  "gate-duo": 5300,
+  "site-ops": 8500,
 };
 
 const INDIA_SETUP = {
