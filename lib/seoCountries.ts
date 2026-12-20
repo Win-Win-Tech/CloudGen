@@ -834,7 +834,10 @@ export function countryFaqs(country: SeoCountry) {
     },
     {
       q: `How is ${country.shortName} pricing shown?`,
-      a: `Packages for ${country.name} are published in ${country.currencyHint}, with monthly billing and annual billing at 10 times the monthly price so the last 2 months are free. Domestic India checkout can use INR + GST where applicable.`,
+      a:
+        country.slug === "india"
+          ? "Packages for India are published in INR. Domestic checkout adds 18% GST, and Razorpay collects INR. Annual billing charges 10 months, so the last 2 months are free."
+          : `Packages for ${country.name} are published in ${country.currencyHint}, with monthly billing and annual billing at 10 times the monthly price so the last 2 months are free. Online payment is collected in INR by Razorpay.`,
     },
   ];
 }

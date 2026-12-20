@@ -425,7 +425,7 @@ export function CheckoutClient({
               </>
             ) : (
               <p className="mt-2 text-xs text-[var(--steel)]">
-                {getSeoCountry(countrySlug)?.name || countrySlug} pricing is billed in the local list and collected in INR under LUT.
+                {getSeoCountry(countrySlug)?.name || countrySlug} prices are shown in {getSeoCountry(countrySlug)?.currencyHint || "the local currency"}. Razorpay collects the INR equivalent under LUT.
               </p>
             )}
           </div>

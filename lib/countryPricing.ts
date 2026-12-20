@@ -25,14 +25,32 @@ export type PaidPackageId = Exclude<
 
 /** US competitive monthly list price for the published starter capacity. */
 export const US_PACKAGE_MONTHLY_USD: Record<PaidPackageId, number> = {
-  face: 49,
-  "qr-patrol": 59,
-  visitor: 79,
-  vehicle: 89,
-  "workforce-duo": 99,
-  "gate-duo": 149,
-  "site-ops": 249,
+  face: 57,
+  "qr-patrol": 249,
+  visitor: 359,
+  vehicle: 43,
+  "workforce-duo": 279,
+  "gate-duo": 355,
+  "site-ops": 629,
 };
+
+/**
+ * Local monthly prices where a competitor publishes that country's currency.
+ * Other packages in these countries stay on the US list converted by market factor and FX.
+ */
+const LOCAL_MONTHLY_OVERRIDE: Record<string, Partial<Record<PaidPackageId, number>>> = {
+  "united-kingdom": { visitor: 41, vehicle: 37 },
+  "united-arab-emirates": { vehicle: 29 },
+  "saudi-arabia": { vehicle: 30 },
+  qatar: { vehicle: 29 },
+  kuwait: { vehicle: 2 },
+  bahrain: { vehicle: 2.5 },
+  oman: { vehicle: 2.5 },
+};
+
+const WORKFORCE_RATIO = 279 / (57 + 249);
+const GATE_RATIO = 355 / (359 + 43);
+const SITE_RATIO = 629 / (57 + 249 + 359 + 43);
 
 export const US_PACKAGE_SETUP_USD: Record<PaidPackageId, number> = {
   face: 29,
@@ -243,6 +261,21 @@ function monthlyMap(countrySlug: string) {
     "site-ops": countryMonthlyPrice(countrySlug, "site-ops"),
   };
   if (!country || country.slug === "india") return prices;
+  const override = LOCAL_MONTHLY_OVERRIDE[country.slug];
+  if (override) {
+    for (const [id, amount] of Object.entries(override) as [PaidPackageId, number][]) {
+      prices[id] = amount;
+    }
+    prices["workforce-duo"] = roundLocalAmount(
+      (prices.face + prices["qr-patrol"]) * WORKFORCE_RATIO,
+      currency,
+    );
+    prices["gate-duo"] = roundLocalAmount((prices.visitor + prices.vehicle) * GATE_RATIO, currency);
+    prices["site-ops"] = roundLocalAmount(
+      (prices.face + prices["qr-patrol"] + prices.visitor + prices.vehicle) * SITE_RATIO,
+      currency,
+    );
+  }
   const step = bundleStep(currency);
   const workforceCap = prices.face + prices["qr-patrol"] - step;
   const gateCap = prices.visitor + prices.vehicle - step;

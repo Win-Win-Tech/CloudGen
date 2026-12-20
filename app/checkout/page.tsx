@@ -35,7 +35,11 @@ export default async function CheckoutPage({
 }) {
   const params = await searchParams;
   const billing = (params.billing === "annual" ? "annual" : "monthly") as BillingCycle;
-  const currency = normalizePackageCurrency(params.currency);
+  const country = params.country || "india";
+  const currency =
+    country === "india" && params.currency?.toUpperCase() !== "USD"
+      ? "INR"
+      : normalizePackageCurrency(params.currency || (country === "india" ? "INR" : "USD"));
   const packageId = PACKAGE_IDS.includes(params.package as SolutionPackageId)
     ? (params.package as SolutionPackageId)
     : null;
@@ -68,7 +72,7 @@ export default async function CheckoutPage({
         initialVehicleSites={vehicleSites}
         initialBilling={billing}
         initialCurrency={currency}
-        initialCountry={params.country || "india"}
+        initialCountry={country}
         razorpayKeyId={getRazorpayKeyId()}
         razorpayReady={razorpayConfigured()}
       />

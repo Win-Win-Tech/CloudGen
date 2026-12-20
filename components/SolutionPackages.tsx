@@ -29,8 +29,9 @@ export function SolutionPackages({ showCatalogHint = true }: Props) {
           <p className="mt-3 text-[var(--steel)]">
             Buy a single Smart Patrol module, combine Face + QR, or take Site Ops Suite.
             Ticket Complaints Tracking is included on every package. Vision AI, Industry
-            Suite and Custom Build are quote-only. Choose INR (+GST) or USD (LUT) on Pricing /
-            Checkout; Razorpay always collects INR.
+            Suite and Custom Build are quote-only. India prices below are INR.
+            United States prices are USD. Other countries show their own currency on Pricing.
+            Razorpay always collects INR.
           </p>
         </div>
       ) : null}
