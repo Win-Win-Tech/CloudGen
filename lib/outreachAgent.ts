@@ -68,11 +68,11 @@ export function outreachSendEnabled() {
   return process.env.OUTREACH_SEND_ENABLED?.trim().toLowerCase() === "true";
 }
 
-/** Hostinger free/trial ≈ 100/day — keep outreach well under SMTP_DAILY_LIMIT. */
+/** Website share: 10 customers/day. Each send also copies sales@, using 20 of the 90 mailbox messages. */
 export function outreachDailyLimit() {
   const raw = Number(process.env.OUTREACH_DAILY_LIMIT || "10");
   if (!Number.isFinite(raw) || raw < 0) return 10;
-  return Math.min(20, Math.floor(raw));
+  return Math.min(10, Math.floor(raw));
 }
 
 function firstName(fullName: string) {
@@ -345,7 +345,7 @@ export function buildSegmentSuggestionEmail(segment: OutreachSegment) {
     <ul>${segment.searchHints.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     <p style="font-size:13px;color:#5c6b7a">
       Catalog auto-find is on by default. Keep <code>OUTREACH_SEND_ENABLED=true</code>.
-      Daily volume defaults to 10 new addresses (OUTREACH_DAILY_LIMIT, max 20)
+      Daily volume defaults to 10 new addresses (OUTREACH_DAILY_LIMIT, max 10)
       so Hostinger SMTP stays under the plan cap. Add more with
       <code>POST /api/outreach/prospects</code>.
     </p>
@@ -414,6 +414,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
   const countUnknownLater =
     history.mailboxRequired && !history.todayCountKnown && istHour >= 9;
   const budget = await smtpBudgetStatus().catch(() => null);
+  const budgetBlocked = Boolean(budget && budget.bulkRemaining <= 0);
   const remainingToday = countUnknownLater
     ? 0
     : Math.max(
@@ -507,6 +508,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
       try {
         const mail = await sendSimpleEmail({
           to: prospect.email,
+          cc: dailyEmailCc(),
           subject: pack.subject,
           text: pack.text,
           html: pack.html,
@@ -534,6 +536,7 @@ export async function runOutreachDailyAgent(date = new Date()) {
             fullName: prospect.full_name,
           });
           history.sent.add(normalizeOutreachEmail(prospect.email));
+          history.today.add(normalizeOutreachEmail(prospect.email));
           results.push({ email: prospect.email, status: "sent" });
         } else {
           failed += 1;
@@ -586,7 +589,9 @@ export async function runOutreachDailyAgent(date = new Date()) {
       status: "skipped",
       error: countUnknownLater
         ? "Today's outreach count could not be confirmed, so this later run did not send another batch"
-        : `Today's ${limit} outreach addresses have already been emailed`,
+        : budgetBlocked
+          ? "SMTP bulk budget has no room left for more outreach today"
+          : `Today's ${limit} outreach addresses have already been emailed`,
     });
   } else if (!sendEnabled) {
     skipped += 1;
@@ -597,7 +602,10 @@ export async function runOutreachDailyAgent(date = new Date()) {
     });
   }
 
-  await saveOutreachSentLedger(history.sent, { notify: sent > 0 && !rateLimited });
+  await saveOutreachSentLedger(history.sent, {
+    notify: sent > 0 && !rateLimited,
+    today: history.today,
+  });
 
   const followups = await processDueOutreachFollowups(
     Math.max(limit, 5),

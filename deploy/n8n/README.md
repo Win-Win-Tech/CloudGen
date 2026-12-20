@@ -10,7 +10,13 @@ This package installs n8n, Postgres, and the CloudGen lead service on a Hostinge
 - Outreach, follow-up, and inbound emails quote subscription prices in the recipient country's currency and package amounts. India stays on the INR rate card. A Singapore lead receives SGD prices, and the same rule applies to the other published countries.
 - The same generation can be started from **CloudGen daily lead generation** with Execute workflow
 - Optional handoff of the generated leads to the website outreach list when `CLOUDGEN_CRON_SECRET` is set
-- Generated contacts are emailed by n8n only when `OUTREACH_SEND_ENABLED=true`. Each generated lead in that day's list is emailed, and a later run also emails generated leads that were stored earlier but never contacted. The daily generated list is not cut off at 5. `OUTREACH_DAILY_LIMIT` still caps the separate catalog outreach pass, and a value above 25 raises how many leads are generated, up to 50.
+- Generated contacts are emailed by n8n when `OUTREACH_SEND_ENABLED=true`. Each send copies `sales@`. The daily generated send stops at `N8N_GENERATED_DAILY_LIMIT` (default 15). A later run can email generated leads that were stored earlier but never contacted, still inside that day's cap. Catalog outreach stays on the website, so the same prospect is not emailed by both sides.
+- Hostinger allows about 100 emails a day on `sales@`. The shared operating ceiling is 90, and a sales copy counts as its own message:
+  - website outreach: 10 customers, 20 messages
+  - n8n generated leads: 15 customers, 30 messages
+  - n8n follow-ups: 5 customers, 10 messages
+  - website CRM follow-ups: 5 customers, 10 messages
+  - other automatic mail and lead alerts: 20 messages
 - Follow-up checks every 15 minutes, with day-3 and day-7 messages when n8n sending is enabled
 - Reply detection through Hostinger IMAP, which stops further follow-ups
 - Unsubscribe links
@@ -43,7 +49,13 @@ sudo bash /opt/cloudgen-n8n/update-whatsapp.sh
 
 Then edit `/opt/cloudgen-n8n/.env`, set the WhatsApp values, and rerun the same update command so the leads container reloads them.
 
-n8n outreach sending stays off while the website daily outreach agent is sending. Set `OUTREACH_SEND_ENABLED=true` only when n8n should send those emails itself.
+n8n sends the leads it generated, up to 15 customers a day, and copies `sales@`. The website keeps a separate outreach list of 10 customers a day. Both stop before the shared mailbox passes 90.
+
+To turn that split on for an existing VPS install without replacing the rest of `.env`:
+
+```bash
+sudo bash /opt/cloudgen-n8n/update-outreach.sh
+```
 
 ## SEO pipeline
 

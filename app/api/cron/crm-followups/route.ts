@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { crmSnapshot, processDueFollowups } from "@/lib/crm";
+import { crmFollowupDailyLimit } from "@/lib/smtpBudget";
 import { processDueWhatsAppDemoReminders } from "@/lib/whatsappDemoReminders";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const run = await processDueFollowups(15);
+  const run = await processDueFollowups(crmFollowupDailyLimit());
   const whatsappReminders = await processDueWhatsAppDemoReminders(40).catch((err: unknown) => ({
     processed: 0,
     sent: 0,

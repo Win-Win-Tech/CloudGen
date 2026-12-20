@@ -283,16 +283,159 @@ async function recordSend(row) {
   );
 }
 
+/** n8n's own slice. The counter sees only n8n sends, so this stays below the shared 90. */
 function smtpDailyLimit() {
-  const raw = Number(process.env.SMTP_DAILY_LIMIT || "25");
-  if (!Number.isFinite(raw) || raw < 1) return 25;
-  return Math.min(30, Math.floor(raw));
+  const raw = Number(process.env.SMTP_DAILY_LIMIT || "48");
+  if (!Number.isFinite(raw) || raw < 1) return 48;
+  return Math.min(50, Math.floor(raw));
 }
 
 function smtpReserve() {
   const raw = Number(process.env.SMTP_RESERVE_TRANSACTIONAL || "8");
   if (!Number.isFinite(raw) || raw < 0) return 8;
   return Math.min(smtpDailyLimit(), Math.floor(raw));
+}
+
+/** Shared sales@ operating ceiling. Hostinger itself is about 100/day. */
+function mailboxCeiling() {
+  const raw = Number(process.env.SMTP_MAILBOX_CEILING || "90");
+  if (!Number.isFinite(raw) || raw < 1) return 90;
+  return Math.min(90, Math.floor(raw));
+}
+
+function mailboxBulkCeiling() {
+  return Math.max(0, mailboxCeiling() - 12);
+}
+
+function generatedDailyLimit() {
+  const raw = Number(process.env.N8N_GENERATED_DAILY_LIMIT || "15");
+  if (!Number.isFinite(raw) || raw < 0) return 15;
+  return Math.min(15, Math.floor(raw));
+}
+
+function followupDailyLimit() {
+  const raw = Number(process.env.N8N_FOLLOWUP_DAILY_LIMIT || "5");
+  if (!Number.isFinite(raw) || raw < 0) return 5;
+  return Math.min(5, Math.floor(raw));
+}
+
+let mailboxCache = { at: 0, count: null, outreachToday: new Set() };
+
+function envelopeAddresses(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((item) => String(item?.address || "").trim().toLowerCase())
+    .filter((item) => item.includes("@"));
+}
+
+function salesMailboxAddress() {
+  return String(process.env.SMTP_USER || "sales@cloudgentechnologies.com")
+    .trim()
+    .toLowerCase();
+}
+
+async function readSharedMailbox() {
+  if (Date.now() - mailboxCache.at < 45_000 && mailboxCache.checked) return mailboxCache;
+  const empty = { at: Date.now(), checked: true, count: null, outreachToday: new Set() };
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS || process.env.IMAP_ENABLED === "false") {
+    mailboxCache = empty;
+    return mailboxCache;
+  }
+  try {
+    const { ImapFlow } = await import("imapflow");
+    const client = new ImapFlow({
+      host: process.env.IMAP_HOST || "imap.hostinger.com",
+      port: Number(process.env.IMAP_PORT || 993),
+      secure: true,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      logger: false,
+    });
+    const since = new Date(Date.now() - 36 * 60 * 60 * 1000);
+    const windowStart = Date.now() - 24 * 60 * 60 * 1000;
+    const today = istDateKey();
+    const sales = salesMailboxAddress();
+    const seen = new Set();
+    const outreachToday = new Set();
+    let count = 0;
+    let readAny = false;
+    let sentRead = false;
+    await client.connect();
+    try {
+      for (const box of ["INBOX.Sent", "Sent", "INBOX.Sent Messages", "INBOX"]) {
+        if (box !== "INBOX" && sentRead) continue;
+        let lock;
+        try {
+          lock = await client.getMailboxLock(box);
+        } catch {
+          continue;
+        }
+        try {
+          readAny = true;
+          if (box !== "INBOX") sentRead = true;
+          const uids = await client.search({ since }, { uid: true });
+          const recent = (uids || []).slice(-150);
+          if (!recent.length) continue;
+          for await (const msg of client.fetch(recent, { uid: true, envelope: true, internalDate: true }, { uid: true })) {
+            const when = msg.internalDate ? new Date(msg.internalDate).getTime() : 0;
+            if (when && when < windowStart) continue;
+            const from = envelopeAddresses(msg.envelope?.from);
+            if (box === "INBOX" && !from.includes(sales)) continue;
+            const id = msg.envelope?.messageId || `${box}:${msg.uid}`;
+            const recipients = [
+              ...new Set([
+                ...envelopeAddresses(msg.envelope?.to),
+                ...envelopeAddresses(msg.envelope?.cc),
+                ...envelopeAddresses(msg.envelope?.bcc),
+              ]),
+            ];
+            if (!seen.has(id)) {
+              seen.add(id);
+              count += Math.max(1, recipients.length);
+            }
+            const subject = String(msg.envelope?.subject || "");
+            const sentAt = when ? new Date(when) : new Date();
+            if (
+              /smartpatrol/i.test(subject) &&
+              /free demo/i.test(subject) &&
+              istDateKey(sentAt) === today
+            ) {
+              for (const addr of envelopeAddresses(msg.envelope?.to)) {
+                if (addr !== sales) outreachToday.add(addr);
+              }
+            }
+          }
+        } finally {
+          lock.release();
+        }
+      }
+    } finally {
+      await client.logout().catch(() => null);
+    }
+    mailboxCache = {
+      at: Date.now(),
+      checked: true,
+      count: readAny ? count : null,
+      outreachToday,
+    };
+    return mailboxCache;
+  } catch {
+    mailboxCache = empty;
+    return mailboxCache;
+  }
+}
+
+async function sentKindToday(kind) {
+  const today = istDateKey();
+  const client = await db();
+  const rows = client
+    ? (
+        await client.query(
+          `SELECT created_at FROM cg_sends WHERE kind = $1 AND status = 'sent'`,
+          [kind],
+        )
+      ).rows
+    : memory.sends.filter((item) => item.kind === kind && item.status === "sent");
+  return rows.filter((item) => istDateKey(new Date(item.created_at)) === today).length;
 }
 
 async function smtpPaused() {
@@ -361,10 +504,14 @@ async function deliver({ to, subject, text, html, kind, cc }) {
   const limit = smtpDailyLimit();
   const reserve = smtpReserve();
   const paused = isBulk ? await smtpPaused().catch(() => false) : false;
+  const mailbox = await readSharedMailbox().catch(() => ({ count: null }));
+  const mailboxCount = mailbox.count;
+  const mailboxLimit = isBulk ? mailboxBulkCeiling() : mailboxCeiling();
   if (
     paused ||
     sentToday + recipientCount > limit ||
-    (isBulk && sentToday + recipientCount > Math.max(0, limit - reserve))
+    (isBulk && sentToday + recipientCount > Math.max(0, limit - reserve)) ||
+    (mailboxCount != null && mailboxCount + recipientCount > mailboxLimit)
   ) {
     await recordSend({
       id,
@@ -372,13 +519,13 @@ async function deliver({ to, subject, text, html, kind, cc }) {
       kind,
       subject,
       status: "queued",
-      error: `SMTP daily limit (${sentToday}/${limit})`,
+      error: `SMTP daily limit (${sentToday}/${limit}, mailbox ${mailboxCount ?? "unread"}/${mailboxLimit})`,
       recipientCount,
     });
     return { sent: false, queued: true, error: "SMTP daily limit reached" };
   }
   try {
-    // Never CC sales on every prospect email — Hostinger counts each copy.
+    // CC sales@ so the sales inbox keeps a copy of each automated daily email.
     await transporter().sendMail({
       from: process.env.MAIL_FROM || `CloudGen Technologies <${process.env.SMTP_USER}>`,
       to,
@@ -388,6 +535,7 @@ async function deliver({ to, subject, text, html, kind, cc }) {
       html,
     });
     await recordSend({ id, email: to, kind, subject, status: "sent", recipientCount });
+    if (mailboxCache.count != null) mailboxCache.count += recipientCount;
     return { sent: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : "send failed";
@@ -1167,6 +1315,8 @@ async function queueGeneratedLeads() {
 
   const sends = [];
   const skipped = [];
+  const sendLimit = generatedDailyLimit();
+  let sentCustomers = await sentKindToday("outreach");
   if (process.env.OUTREACH_SEND_ENABLED === "true") {
     const latestEmails = new Set(leads.map((lead) => normalizeEmail(lead.email)));
     const pending = [];
@@ -1176,8 +1326,13 @@ async function queueGeneratedLeads() {
       const prospect = prospects.find((item) => item.email === email);
       if (prospect && !prospect.last_contacted_at) pending.push(email);
     }
+    const mailbox = await readSharedMailbox().catch(() => ({ outreachToday: new Set() }));
 
     for (const email of pending) {
+      if (sentCustomers >= sendLimit) {
+        skipped.push({ email, reason: "daily-generated-cap" });
+        continue;
+      }
       const prospect = prospects.find((item) => item.email === email);
       if (!prospect) {
         skipped.push({ email, reason: "missing" });
@@ -1189,6 +1344,10 @@ async function queueGeneratedLeads() {
       }
       if (await sentToday(prospect.email)) {
         skipped.push({ email, reason: "already-sent-today" });
+        continue;
+      }
+      if (mailbox.outreachToday?.has(normalizeEmail(prospect.email))) {
+        skipped.push({ email, reason: "already-emailed-from-sales" });
         continue;
       }
       if (prospect.last_contacted_at && istDateKey(new Date(prospect.last_contacted_at)) === istDateKey()) {
@@ -1203,12 +1362,18 @@ async function queueGeneratedLeads() {
         text: copy.text,
         html: copy.html,
         kind: "outreach",
+        cc: true,
       });
       sends.push({ email: prospect.email, ...result });
-      if (result.sent || result.queued) {
+      if (result.sent) {
+        sentCustomers += 1;
+        mailbox.outreachToday?.add(normalizeEmail(prospect.email));
         await markContacted(prospect.email);
         await scheduleFollowup(prospect.email, "outreach", "day3", 3);
         await scheduleFollowup(prospect.email, "outreach", "day7", 7);
+      } else if (result.queued) {
+        skipped.push({ email: prospect.email, reason: result.error || "queued" });
+        break;
       }
     }
   }
@@ -1220,6 +1385,8 @@ async function queueGeneratedLeads() {
     handoffs,
     sends,
     skipped,
+    sendLimit,
+    sentCustomers,
     sendEnabled: process.env.OUTREACH_SEND_ENABLED === "true",
   };
 }
@@ -1266,35 +1433,9 @@ async function runOutreach() {
     handoffs.push({ email: prospect.email, ...(await handoffProspect(prospect)) });
   }
 
+  // Catalog outreach stays on the website. n8n emails only the leads it generated,
+  // inside N8N_GENERATED_DAILY_LIMIT, so the shared mailbox is not sent twice.
   const sends = [];
-  if (process.env.OUTREACH_SEND_ENABLED === "true") {
-    let sentCount = 0;
-    const prospects = await listProspects();
-    for (const prospect of prospects) {
-      if (sentCount >= limit) break;
-      if (await isUnsubscribed(prospect.email)) continue;
-      if (await sentToday(prospect.email)) continue;
-      if (prospect.last_contacted_at) {
-        const age = Date.now() - new Date(prospect.last_contacted_at).getTime();
-        if (age < 14 * 86_400_000) continue;
-      }
-      const copy = outreachCopy(prospect, unsubUrl(prospect.email));
-      const result = await deliver({
-        to: prospect.email,
-        subject: copy.subject,
-        text: copy.text,
-        html: copy.html,
-        kind: "outreach",
-      });
-      sends.push({ email: prospect.email, ...result });
-      if (result.sent || result.queued) {
-        await markContacted(prospect.email);
-        await scheduleFollowup(prospect.email, "outreach", "day3", 3);
-        await scheduleFollowup(prospect.email, "outreach", "day7", 7);
-        sentCount += 1;
-      }
-    }
-  }
 
   return {
     ok: true,
@@ -1399,6 +1540,9 @@ async function runFollowups() {
   const replies = await markReplies();
   const due = await dueFollowups();
   const results = [];
+  let followupsSent = await sentKindToday("followup");
+  const followupCap = followupDailyLimit();
+  const mailbox = await readSharedMailbox().catch(() => ({ outreachToday: new Set() }));
   for (const item of due) {
     if (await isUnsubscribed(item.email)) {
       await setFollowupStatus(item.id, "unsubscribed");
@@ -1415,6 +1559,14 @@ async function runFollowups() {
     }
     if (await sentToday(item.email)) {
       results.push({ email: item.email, step: item.step, status: "deferred" });
+      continue;
+    }
+    if (item.audience === "outreach" && followupsSent >= followupCap) {
+      results.push({ email: item.email, step: item.step, status: "deferred", reason: "daily-followup-cap" });
+      continue;
+    }
+    if (mailbox.outreachToday?.has(normalizeEmail(item.email))) {
+      results.push({ email: item.email, step: item.step, status: "deferred", reason: "already-emailed-from-sales" });
       continue;
     }
     const prospect = (await findProspect(item.email)) || (await findRecentLead(item.email));
@@ -1436,8 +1588,14 @@ async function runFollowups() {
       text: copy.text,
       html: copy.html,
       kind: "followup",
+      cc: true,
     });
-    await setFollowupStatus(item.id, sent.sent ? "sent" : sent.queued ? "queued" : "failed");
+    if (sent.sent && item.audience === "outreach") followupsSent += 1;
+    if (sent.queued) {
+      results.push({ email: item.email, step: item.step, status: "deferred", ...sent });
+      break;
+    }
+    await setFollowupStatus(item.id, sent.sent ? "sent" : "failed");
     results.push({ email: item.email, step: item.step, ...sent });
   }
   return { ok: true, replies, processed: results };
@@ -1552,6 +1710,7 @@ async function addProspect(payload) {
 }
 
 async function status() {
+  const mailbox = await readSharedMailbox().catch(() => ({ count: null }));
   return {
     ok: true,
     mailConfigured: mailReady(),
@@ -1559,6 +1718,16 @@ async function status() {
     inboundNurtureEnabled: process.env.INBOUND_NURTURE_ENABLED === "true",
     counts: await counts(),
     segment: segmentForDay(),
+    quota: {
+      mailboxCeiling: mailboxCeiling(),
+      mailboxSent: mailbox.count,
+      n8nSmtpLimit: smtpDailyLimit(),
+      n8nSent: await smtpSentTodayCount().catch(() => null),
+      generatedDailyLimit: generatedDailyLimit(),
+      generatedSentToday: await sentKindToday("outreach").catch(() => null),
+      followupDailyLimit: followupDailyLimit(),
+      followupsSentToday: await sentKindToday("followup").catch(() => null),
+    },
   };
 }
 

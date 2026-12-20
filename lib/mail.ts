@@ -125,7 +125,7 @@ export async function mailConfigStatus() {
       smtpAddr === founder
         ? "Outbound as ravit@ is allowed, but prefer SMTP_USER=sales@ for website mail to avoid MailChannels spam locks. Keep SPF/DKIM enabled in Hostinger."
         : budget && budget.limit <= 100
-          ? "Hostinger free/trial is ~100 emails/day. Bulk outreach stays under SMTP_DAILY_LIMIT with SMTP_RESERVE_TRANSACTIONAL held for leads. Upgrade Hostinger Business Email or set RESEND_API_KEY for higher volume."
+          ? "Hostinger free/trial is ~100 emails/day. Shared sales@ mail stops at 90, with website outreach, n8n generated leads, follow-ups, and other automatic mail each kept to their share. Sales copies count toward that cap."
           : "Using sales@ (recommended for website automation).",
   };
 }
@@ -279,7 +279,7 @@ export function mailConfigured() {
 
 export type SimpleMail = {
   to?: string | string[];
-  /** Optional CC list (daily digests only — do not CC sales on every prospect email). */
+  /** Optional CC list. Automated sends also copy sales@ when sales@ is not already a recipient. */
   cc?: string | string[];
   /** Optional BCC list. */
   bcc?: string | string[];
@@ -369,20 +369,17 @@ export async function sendSalesCopy(mail: SimpleMail, originalTo: string) {
 
 function resolveCc(mail: SimpleMail, to: string[]) {
   const toSet = new Set(to.map((a) => a.toLowerCase()));
-  const smtpAddr = smtpAuthUser() ? extractEmail(smtpAuthUser()!) : "";
-  // Never CC the sending mailbox — Hostinger still counts it and Sent already keeps a copy.
-  return filterOutboundRecipients(mail.cc).filter(
-    (addr) => !toSet.has(addr) && addr !== smtpAddr,
-  );
+  const sales = site.email.trim().toLowerCase();
+  const copied = new Set(filterOutboundRecipients(mail.cc));
+  // Hostinger does not file customer-only SMTP sends into the sales inbox.
+  // CC sales@ so every automated daily email leaves a copy there.
+  if (!toSet.has(sales)) copied.add(sales);
+  return [...copied].filter((addr) => !toSet.has(addr));
 }
 
 function resolveBcc(mail: SimpleMail, to: string[]) {
   const toSet = new Set(to.map((a) => a.toLowerCase()));
-  const smtpAddr = smtpAuthUser() ? extractEmail(smtpAuthUser()!) : "";
-  // Do not auto-BCC sales@ on every message — that doubles daily quota usage.
-  return filterOutboundRecipients(mail.bcc).filter(
-    (addr) => !toSet.has(addr) && addr !== smtpAddr,
-  );
+  return filterOutboundRecipients(mail.bcc).filter((addr) => !toSet.has(addr));
 }
 
 async function sendSimpleWithResend(mail: SimpleMail) {
