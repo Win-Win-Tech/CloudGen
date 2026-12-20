@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "SmartPatrol Pricing | Guard Tour & Attendance Packages India",
-  description: `${site.product} pricing — Attendance from ₹1,699/mo and Checkpoint from ₹379/mo in India, with APAC, EMEA and US monthly and annual prices for each market. Annual = 10× monthly, so the last 2 months are free. Ticket Complaints Tracking included.`,
+  description: `${site.product} pricing — Attendance & Checkpoint from ₹2,500/mo in India, with APAC, EMEA and US monthly and annual prices for each market. Annual = 10× monthly, so the last 2 months are free. Ticket Complaints Tracking included.`,
   keywords: [
     "SmartPatrol pricing",
     "Smart Patrol packages",
