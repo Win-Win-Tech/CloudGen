@@ -320,6 +320,167 @@ export async function fetchGaDailyReport(): Promise<GaDailyReport> {
   }
 }
 
+export type GaTotals = {
+  activeUsers: number;
+  sessions: number;
+  screenPageViews: number;
+  engagedSessions: number;
+  averageSessionDurationSec: number;
+  bounceRate: number;
+};
+
+export type GaDayPoint = {
+  date: string;
+  activeUsers: number;
+  sessions: number;
+  pageViews: number;
+};
+
+export type GaVisitorReport = {
+  configured: boolean;
+  propertyId: string | null;
+  error?: string;
+  today: GaTotals | null;
+  yesterday: GaTotals | null;
+  daily: GaDayPoint[];
+  countries: GaRow[];
+  cities: GaRow[];
+  pages: GaRow[];
+  channels: GaRow[];
+  devices: GaRow[];
+};
+
+function emptyVisitorReport(
+  partial?: Partial<GaVisitorReport>,
+): GaVisitorReport {
+  return {
+    configured: false,
+    propertyId: propertyId(),
+    today: null,
+    yesterday: null,
+    daily: [],
+    countries: [],
+    cities: [],
+    pages: [],
+    channels: [],
+    devices: [],
+    ...partial,
+  };
+}
+
+function formatGaDate(raw: string) {
+  if (!/^\d{8}$/.test(raw)) return raw;
+  return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
+}
+
+async function dailySeries(
+  client: BetaAnalyticsDataClient,
+  property: string,
+): Promise<GaDayPoint[]> {
+  const [response] = await client.runReport({
+    property,
+    dateRanges: [{ startDate: "6daysAgo", endDate: "today" }],
+    dimensions: [{ name: "date" }],
+    metrics: [
+      { name: "activeUsers" },
+      { name: "sessions" },
+      { name: "screenPageViews" },
+    ],
+    orderBys: [{ dimension: { dimensionName: "date" } }],
+  });
+
+  return (response.rows || []).map((row) => ({
+    date: formatGaDate(row.dimensionValues?.[0]?.value || ""),
+    activeUsers: metricNumber(row, 0),
+    sessions: metricNumber(row, 1),
+    pageViews: metricNumber(row, 2),
+  }));
+}
+
+async function cityReport(
+  client: BetaAnalyticsDataClient,
+  property: string,
+  limit = 8,
+): Promise<GaRow[]> {
+  const [response] = await client.runReport({
+    property,
+    dateRanges: [{ startDate: "today", endDate: "today" }],
+    dimensions: [{ name: "city" }, { name: "country" }],
+    metrics: [{ name: "activeUsers" }],
+    orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+    limit,
+  });
+
+  return (response.rows || []).map((row) => {
+    const city = row.dimensionValues?.[0]?.value || "(not set)";
+    const country = row.dimensionValues?.[1]?.value || "";
+    return {
+      label: country && country !== "(not set)" ? `${city}, ${country}` : city,
+      value: metricNumber(row, 0),
+    };
+  });
+}
+
+/**
+ * Visitor snapshot for the 2:30 PM IST sales email.
+ * "today" is the Google Analytics property day, and includes visits still in progress.
+ */
+export async function fetchGaVisitorReport(): Promise<GaVisitorReport> {
+  const id = propertyId();
+  const client = clientOrNull();
+  if (!id || !client) {
+    return emptyVisitorReport({
+      configured: false,
+      error: !id
+        ? "Missing GA4_PROPERTY_ID"
+        : "Missing or invalid GA_SERVICE_ACCOUNT_JSON",
+    });
+  }
+
+  const property = `properties/${id}`;
+
+  try {
+    const [today, yesterday, daily, countries, cities, pages, channels, devices] =
+      await Promise.all([
+        totals(client, property, "today", "today"),
+        totals(client, property, "yesterday", "yesterday"),
+        dailySeries(client, property),
+        dimensionReport(client, property, "country", "activeUsers", "today", "today", 15),
+        cityReport(client, property, 8),
+        dimensionReport(client, property, "pagePath", "screenPageViews", "today", "today", 10),
+        dimensionReport(
+          client,
+          property,
+          "sessionDefaultChannelGrouping",
+          "sessions",
+          "today",
+          "today",
+          8,
+        ),
+        dimensionReport(client, property, "deviceCategory", "activeUsers", "today", "today", 5),
+      ]);
+
+    return {
+      configured: true,
+      propertyId: id,
+      today,
+      yesterday,
+      daily,
+      countries,
+      cities,
+      pages,
+      channels,
+      devices,
+    };
+  } catch (err) {
+    return emptyVisitorReport({
+      configured: true,
+      propertyId: id,
+      error: err instanceof Error ? err.message : "GA4 visitor report failed",
+    });
+  }
+}
+
 export function formatDuration(seconds: number) {
   if (!seconds || seconds < 0) return "0s";
   const m = Math.floor(seconds / 60);
