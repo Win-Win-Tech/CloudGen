@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
 import { TESTIMONIALS, testimonialInitials } from "@/lib/testimonials";
 
@@ -66,10 +65,6 @@ export default function TestimonialsPage() {
             attendance, patrols, gate control and reporting.
           </p>
         </div>
-      </section>
-
-      <section className="shell py-8">
-        <SolutionsSummaryTable heading="Solutions summary" />
       </section>
 
       <section className="shell grid gap-6 py-8 lg:grid-cols-2">

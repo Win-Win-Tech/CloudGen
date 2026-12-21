@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   CCTV_AI_CAMPAIGNS,
   cctvAiCampaignPath,
-  cctvAiPosterPath,
+  cctvAiImagePath,
 } from "@/lib/cctvAiCampaigns";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
@@ -58,12 +59,13 @@ export default function CctvAiCampaignsIndexPage() {
               key={campaign.slug}
               className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white"
             >
-              <Link href={cctvAiCampaignPath(campaign.slug)} className="block bg-black">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cctvAiPosterPath(campaign.slug)}
-                  alt=""
-                  className="aspect-video w-full object-cover"
+              <Link href={cctvAiCampaignPath(campaign.slug)} className="relative block aspect-video bg-[#10283a]">
+                <Image
+                  src={cctvAiImagePath(campaign.slug)}
+                  alt={campaign.imageAlt}
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-contain object-center"
                 />
               </Link>
               <div className="p-5">
@@ -78,11 +80,11 @@ export default function CctvAiCampaignsIndexPage() {
                   {campaign.title}
                 </Link>
               </h2>
-              <p className="mt-2 text-sm font-semibold text-[var(--navy)]">
-                {campaign.flow}
+              <p className="mt-3 text-sm font-semibold leading-snug text-[var(--navy)]">
+                {campaign.problem}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
-                {campaign.summary}
+                {campaign.solution}
               </p>
               <Link
                 href={cctvAiCampaignPath(campaign.slug)}

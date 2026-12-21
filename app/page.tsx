@@ -51,19 +51,24 @@ const pillars = [
     href: "/solutions/face-biometric-attendance",
   },
   {
-    title: "Patrol checkpoints",
+    title: "QR code checkpoint scan",
     body: "Guards scan QR points on route. Time and location are logged automatically.",
     href: "/solutions/qr-checkpoint-guard-tour",
   },
   {
-    title: "QR Visitor Pass gate",
+    title: "Visitor management",
     body: "QR visitor passes (mobile app), host approval, and a clear entry trail.",
     href: "/solutions/visitor-management-system",
   },
   {
-    title: "Vehicle gate (ANPR)",
+    title: "Vehicle management",
     body: "CCTV ANPR → plate match → barrier open, overstay and SOS lists.",
     href: "/solutions/vehicle-management-system",
+  },
+  {
+    title: "Incident management",
+    body: "Guards report site incidents and complaints, then track each ticket to close.",
+    href: "/app",
   },
 ] as const;
 
@@ -93,34 +98,30 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-[linear-gradient(125deg,#0d1c2e_0%,#14364a_45%,#0c5c66_100%)] text-white">
-        <div className="shell home-fade flex flex-col gap-4 py-6 sm:flex-row sm:items-end sm:justify-between sm:py-7">
-          <div className="max-w-2xl">
-            <p className="display text-xs font-bold uppercase tracking-[0.18em] text-[#9be7ee] sm:text-sm">
-              {site.company}
-            </p>
-            <h1 className="display mt-2 text-4xl font-extrabold uppercase leading-none sm:text-5xl">
+        <div className="shell home-fade flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3">
+          <div className="min-w-0">
+            <h1 className="display text-3xl font-extrabold uppercase leading-none sm:text-4xl">
               {site.product}
             </h1>
-            <p className="mt-3 max-w-xl text-lg font-medium leading-snug text-white/90">
-              Guard tour system and security operations software for attendance,
-              patrols, visitors, ANPR vehicle gates and CCTV AI surveillance.
-            </p>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">
-              Built in India for security firms and site teams that need clear
-              proof of work.
+            <p className="mt-1 max-w-xl text-sm font-medium leading-snug text-white/90 sm:text-base">
+              Guard tour software for attendance, checkpoints, visitors, vehicles,
+              incidents and CCTV AI.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/demo" className="btn-primary">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/demo" className="btn-primary px-3 py-2">
               Book a demo
             </Link>
             <Link
               href="/pricing"
-              className="btn border border-white/35 bg-transparent text-white hover:bg-white/10"
+              className="btn border border-white/35 bg-transparent px-3 py-2 text-white hover:bg-white/10"
             >
               See pricing
             </Link>
-            <Link href="/about" className="btn border border-white/35 bg-transparent text-white hover:bg-white/10">
+            <Link
+              href="/about"
+              className="btn border border-white/35 bg-transparent px-3 py-2 text-white hover:bg-white/10"
+            >
               About
             </Link>
           </div>
@@ -147,7 +148,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {pillars.map((item, index) => (
               <Link
                 key={item.title}
@@ -178,11 +179,11 @@ export default function HomePage() {
           </div>
           <p className="text-base leading-relaxed text-[var(--steel)]">
             SmartPatrol is a guard tour and workforce security platform from{" "}
-            {site.company}. It digitizes face biometric attendance, QR checkpoint
-            patrols, visitor management and vehicle ANPR (CCTV or mobile) with
-            boom-barrier control, overstay and SOS lists, and CCTV AI surveillance
-            that raises SOS alerts — so supervisors get a live picture of the site
-            without spreadsheets or paper registers.
+            {site.company}. It digitizes face biometric attendance, QR code
+            checkpoint scans, visitor management, vehicle ANPR with boom-barrier
+            control, and incident management, then CCTV AI surveillance that raises
+            SOS alerts — so supervisors get a live picture of the site without
+            spreadsheets or paper registers.
           </p>
         </div>
       </section>
@@ -237,19 +238,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="shell py-8 sm:py-10">
-        <SolutionsSummaryTable
-          heading="CCTV AI surveillance solutions"
-          intro="Each camera solution detects a site event and triggers an SOS alert. Open a row for the full solution."
-          scope="cctv"
-        />
-      </section>
-
       <section className="border-y border-[var(--line)] bg-white/70 py-8 sm:py-10">
         <div className="shell">
           <SolutionsSummaryTable
             heading="All SmartPatrol solutions"
-            intro="Attendance, patrol, visitors, vehicle gates, Vision AI and CCTV AI surveillance, listed for a quick comparison."
+            intro="Attendance, QR code checkpoint scan, visitor management, vehicle management and incident management, followed by CCTV AI solutions."
           />
         </div>
       </section>
@@ -289,8 +282,9 @@ export default function HomePage() {
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--steel)]">
               Book a short demo with CloudGen, or check package pricing first. We
-              will match Attendance, Checkpoint, Visitor, Vehicle or CCTV AI
-              surveillance to how you operate today.
+              will match attendance, QR code checkpoint scan, visitor management,
+              vehicle management, incident management or CCTV AI surveillance to
+              how you operate today.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary">

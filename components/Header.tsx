@@ -17,8 +17,8 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[4.25rem] w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={`${site.company} home`}>
+      <div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${site.company} home`}>
           <Image
             src={site.logo}
             alt="Smart Patrol logo"
@@ -28,11 +28,11 @@ export function Header() {
             priority
           />
           <span className="min-w-0">
-            <span className="display block whitespace-nowrap text-sm font-extrabold tracking-wide text-[var(--ink)] sm:text-[15px]">
+            <span className="display block text-sm font-extrabold tracking-wide text-[var(--ink)] sm:text-[15px]">
               {site.company}
             </span>
-            <span className="block whitespace-nowrap text-[11px] font-medium text-[var(--steel)]">
-              {site.product}
+            <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold leading-none tracking-tight text-[var(--navy)] sm:text-[11px] lg:text-xs">
+              {site.productLine}
             </span>
           </span>
         </Link>

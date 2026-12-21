@@ -6,12 +6,14 @@ import { site } from "@/lib/site";
 declare global {
   interface Window {
     Tawk_API?: {
-      maximize?: () => void;
-      toggle?: () => void;
-      hideWidget?: () => void;
-      showWidget?: () => void;
-      onLoad?: () => void;
-      visitor?: Record<string, string>;
+    maximize?: () => void;
+    toggle?: () => void;
+    hideWidget?: () => void;
+    showWidget?: () => void;
+    onLoad?: () => void;
+    onChatMinimized?: () => void;
+    onChatHidden?: () => void;
+    visitor?: Record<string, string>;
     };
     Tawk_LoadStart?: Date;
     __tawkLoading?: boolean;
@@ -65,6 +67,7 @@ export function loadTawk(): Promise<void> {
   window.__tawkLoading = true;
   window.Tawk_API = window.Tawk_API || {};
   window.Tawk_LoadStart = window.Tawk_LoadStart || new Date();
+  keepTawkBubbleHidden();
 
   return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
@@ -75,11 +78,7 @@ export function loadTawk(): Promise<void> {
       window.__tawkLoaded = true;
       window.__tawkLoading = false;
       window.__tawkFailed = false;
-      try {
-        window.Tawk_API?.showWidget?.();
-      } catch {
-        // ignore
-      }
+      hideTawkBubble();
       resolve();
     };
 
@@ -129,6 +128,21 @@ export function loadTawk(): Promise<void> {
       document.body.appendChild(script);
     }
   });
+}
+
+function hideTawkBubble() {
+  try {
+    window.Tawk_API?.hideWidget?.();
+  } catch {
+    // The bubble can be hidden again after the chat is closed.
+  }
+}
+
+function keepTawkBubbleHidden() {
+  if (!window.Tawk_API) return;
+  window.Tawk_API.onLoad = hideTawkBubble;
+  window.Tawk_API.onChatMinimized = hideTawkBubble;
+  window.Tawk_API.onChatHidden = hideTawkBubble;
 }
 
 export async function openTawkChat() {

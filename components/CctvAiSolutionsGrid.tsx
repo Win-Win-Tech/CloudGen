@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   CCTV_AI_CAMPAIGNS,
   cctvAiCampaignPath,
-  cctvAiPosterPath,
+  cctvAiImagePath,
 } from "@/lib/cctvAiCampaigns";
 
 export function CctvAiSolutionsGrid({
@@ -32,16 +33,13 @@ export function CctvAiSolutionsGrid({
       >
         {CCTV_AI_CAMPAIGNS.map((campaign) => (
           <li key={campaign.slug} className="card-panel overflow-hidden">
-            <Link href={cctvAiCampaignPath(campaign.slug)} className="block bg-black">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={cctvAiPosterPath(campaign.slug)}
-                alt={`${campaign.shortTitle} — ${campaign.flow}`}
-                className={
-                  compact
-                    ? "aspect-[2/1] w-full object-cover"
-                    : "aspect-video w-full object-cover"
-                }
+            <Link href={cctvAiCampaignPath(campaign.slug)} className="relative block aspect-[16/10] bg-[#10283a]">
+              <Image
+                src={cctvAiImagePath(campaign.slug)}
+                alt={campaign.imageAlt}
+                fill
+                sizes={compact ? "(min-width: 1280px) 280px, (min-width: 640px) 45vw, 100vw" : "(min-width: 1280px) 360px, (min-width: 640px) 45vw, 100vw"}
+                className="object-contain object-center"
               />
             </Link>
             <div className={compact ? "p-3.5" : "p-5"}>
@@ -56,14 +54,12 @@ export function CctvAiSolutionsGrid({
                   {campaign.shortTitle}
                 </Link>
               </h3>
-              <p className="mt-1.5 text-sm font-semibold leading-snug text-[var(--navy)]">
-                {campaign.flow}
+              <p className="mt-2 text-sm font-semibold leading-snug text-[var(--navy)]">
+                {campaign.problem}
               </p>
-              {compact ? null : (
-                <p className="mt-2 text-sm leading-relaxed text-[var(--steel)]">
-                  {campaign.summary}
-                </p>
-              )}
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--steel)]">
+                {campaign.solution}
+              </p>
               <Link
                 href={cctvAiCampaignPath(campaign.slug)}
                 className="mt-2 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"

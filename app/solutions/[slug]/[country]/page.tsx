@@ -6,6 +6,7 @@ import { CountryPricingTable } from "@/components/CountryPricingTable";
 import { solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import { countryStartingPrice } from "@/lib/countryPricing";
 import { absoluteUrl, getProductPillar, PRODUCT_PILLARS } from "@/lib/seo";
+import { CORE_SOLUTION_LINKS } from "@/lib/solutions";
 import {
   countryFaqs,
   getSeoCountry,
@@ -267,16 +268,42 @@ export default async function SolutionCountryPage({ params }: Props) {
           {country.hubs.slice(0, 3).join(", ")} usually add the next module.
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {PRODUCT_PILLARS.filter((item) => item.slug !== pillar.slug).map((item) => (
-            <li key={item.slug}>
+          {CORE_SOLUTION_LINKS.filter(
+            (item) => item.href !== `/solutions/${pillar.slug}`,
+          ).map((item) => (
+            <li key={item.href}>
               <Link
-                href={solutionCountryPath(item.slug, country.slug)}
+                href={
+                  item.href.startsWith("/solutions/")
+                    ? solutionCountryPath(item.href.replace("/solutions/", ""), country.slug)
+                    : item.href
+                }
                 className="font-semibold text-[var(--teal-deep)] hover:underline"
               >
-                {countrySolutionName(item.title)} in {country.shortName}
+                {item.href.startsWith("/solutions/")
+                  ? `${item.label} in ${country.shortName}`
+                  : item.label}
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href="/campaigns/cctv-ai"
+              className="font-semibold text-[var(--teal-deep)] hover:underline"
+            >
+              CCTV AI solutions
+            </Link>
+          </li>
+          {pillar.slug !== "vision-ai-cctv" ? (
+            <li>
+              <Link
+                href={solutionCountryPath("vision-ai-cctv", country.slug)}
+                className="font-semibold text-[var(--teal-deep)] hover:underline"
+              >
+                Vision AI CCTV in {country.shortName}
+              </Link>
+            </li>
+          ) : null}
         </ul>
       </section>
 

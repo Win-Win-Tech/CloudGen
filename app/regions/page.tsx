@@ -37,9 +37,9 @@ export default function RegionsIndexPage() {
             SmartPatrol across APAC, EMEA & the US
           </h1>
           <p className="mt-4 text-lg text-[var(--steel)]">
-            Country and market landing pages for face biometric attendance, QR
-            checkpoint patrol, visitor pass management, ANPR boom-barrier
-            vehicle control and CCTV AI surveillance SOS campaigns — built for
+            Country and market landing pages for attendance, QR code checkpoint
+            scan, visitor management and vehicle management, with incident
+            management and CCTV AI surveillance SOS campaigns — built for
             buyers searching in their local market.
           </p>
         </div>
