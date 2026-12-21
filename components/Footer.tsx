@@ -41,41 +41,18 @@ export function Footer() {
           </p>
           <div className="mt-3 flex flex-col gap-2 text-sm font-semibold">
             <Link href="/">Home</Link>
-            <Link href="/about">About Us</Link>
-            <Link href="/solutions">Product</Link>
-            <Link href="/regions">Regions — APAC, EMEA & US</Link>
-            <Link href="/campaigns">Campaigns</Link>
-            <Link href="/industries">Industries</Link>
-            <Link href="/testimonials">Testimonials</Link>
+            <Link href="/solutions">Solutions</Link>
             <Link href="/pricing">Pricing</Link>
-            <Link href="/blog">Guides</Link>
-            <Link href="/regions/malaysia">Malaysia</Link>
-            <Link href="/regions/singapore">Singapore</Link>
-            <Link href="/regions/australia">Australia</Link>
-            <Link href="/regions/united-arab-emirates">UAE</Link>
-            <Link href="/regions/united-kingdom">UK</Link>
-            <Link href="/regions/united-states">USA</Link>
-            <Link href="/regions/germany">Germany</Link>
-            <Link href="/regions/canada">Canada</Link>
-            <Link href="/blog/best-guard-tour-app-india">
-              Best guard tour app India
-            </Link>
-            <Link href="/blog/security-guard-management-software-india">
-              Guard management software
-            </Link>
-            <Link href="/blog/guard-tour-system-malaysia-singapore">
-              Guard tour Malaysia & Singapore
-            </Link>
-            <Link href="/blog/guard-tour-software-uae-saudi">
-              Guard tour UAE & Saudi
-            </Link>
-            <Link href="/blog/best-guard-tour-app-usa">
-              Best guard tour app USA
-            </Link>
+            <Link href="/testimonials">Customers</Link>
+            <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>
-            <Link href="/app">Get the App</Link>
-            <Link href="/demo">Book a Demo</Link>
-            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/blog">Guides</Link>
+            <Link href="/industries">Industries</Link>
+            <Link href="/regions">Regions</Link>
+            <Link href="/campaigns/cctv-ai">CCTV AI solutions</Link>
+            <Link href="/demo">Book a demo</Link>
+            <Link href="/app">Get the app</Link>
+            <Link href="/privacy">Privacy policy</Link>
           </div>
         </div>
         <div>

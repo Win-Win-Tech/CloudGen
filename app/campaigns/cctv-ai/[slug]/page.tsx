@@ -8,7 +8,6 @@ import {
   cctvAiCampaignPath,
   cctvAiCampaignTitle,
   cctvAiPosterPath,
-  cctvAiVideoPath,
   getCctvAiCampaign,
 } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
@@ -38,14 +37,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "website",
       siteName: site.company,
-      videos: [
-        {
-          url: absoluteUrl(cctvAiVideoPath(campaign.slug)),
-          type: "video/mp4",
-          width: 1920,
-          height: 1080,
-        },
-      ],
       images: [
         {
           url: absoluteUrl(cctvAiPosterPath(campaign.slug)),

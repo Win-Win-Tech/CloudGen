@@ -58,15 +58,11 @@ export const site = {
   logo: "/brand/smartpatrol-logo.jpg",
 } as const;
 
-/** Primary nav aligned with cloudgentechnologies.com */
+/** Primary navigation for the public site. */
 export const nav = [
-  { href: "/about", label: "About Us" },
-  { href: "/solutions", label: "Product" },
-  { href: "/regions", label: "Regions" },
-  { href: "/campaigns", label: "Campaigns" },
-  { href: "/industries", label: "Industries" },
-  { href: "/testimonials", label: "Testimonials" },
+  { href: "/solutions", label: "Solutions" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/blog", label: "Guides" },
+  { href: "/testimonials", label: "Customers" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;

@@ -31,36 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: absoluteUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     {
-      url: absoluteUrl("/campaigns"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/campaigns/visitor-management"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/campaigns/anpr-boom-barrier"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: absoluteUrl("/campaigns/face-biometric-attendance"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    },
-    {
-      url: absoluteUrl("/campaigns/qr-checkpoint-patrol"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    },
-    {
       url: absoluteUrl("/campaigns/cctv-ai"),
       lastModified: now,
       changeFrequency: "weekly",

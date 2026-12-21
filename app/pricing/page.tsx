@@ -31,9 +31,9 @@ export default async function PricingPage({
         <div className="shell">
           <h1 className="display text-2xl font-extrabold sm:text-3xl">Pricing</h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
-            Choose Monthly or Annual (2 months free). Drag the capacity slider —
-            amounts recalculate from the sheet slabs (25→100 users/codes, per-site
-            gate modules). India prices are in INR. United States prices are in USD.
+            Choose Monthly or Annual (2 months free). Slide or type the capacity
+            you need — users and codes from 25 to 100, sites and cameras from 1 to
+            10 — and the price recalculates for every package and country. India prices are in INR. United States prices are in USD.
             Every other country shows its own currency, converted from the US list
             by market and exchange rate. Razorpay collects the INR equivalent.
           </p>

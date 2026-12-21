@@ -29,25 +29,25 @@ export const COUNTRY_SOLUTION_PHRASES = [
     id: "face-attendance",
     phrase: "face biometric attendance",
     pillarSlug: "face-biometric-attendance",
-    campaignPath: "/campaigns/face-biometric-attendance",
+    campaignPath: "/solutions/face-biometric-attendance",
   },
   {
     id: "qr-patrol",
     phrase: "QR checkpoint guard tour",
     pillarSlug: "qr-checkpoint-guard-tour",
-    campaignPath: "/campaigns/qr-checkpoint-patrol",
+    campaignPath: "/solutions/qr-checkpoint-guard-tour",
   },
   {
     id: "visitor",
     phrase: "visitor management system",
     pillarSlug: "visitor-management-system",
-    campaignPath: "/campaigns/visitor-management",
+    campaignPath: "/solutions/visitor-management-system",
   },
   {
     id: "vehicle",
     phrase: "ANPR boom barrier vehicle management",
     pillarSlug: "vehicle-management-system",
-    campaignPath: "/campaigns/anpr-boom-barrier",
+    campaignPath: "/solutions/vehicle-management-system",
   },
 ] as const;
 

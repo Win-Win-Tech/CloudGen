@@ -4,13 +4,11 @@ import { countryCctvFaqs } from "@/lib/countryLocalCopy";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import {
   CCTV_AI_CAMPAIGNS,
-  CCTV_AI_VIDEO_DURATION,
   cctvAiCampaignDescription,
   cctvAiCampaignPath,
   cctvAiCampaignTitle,
   cctvAiCountryPath,
   cctvAiPosterPath,
-  cctvAiVideoPath,
   type CctvAiCampaign,
 } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
@@ -41,27 +39,11 @@ export function CctvAiCampaignView({
     : [];
   const faqs = country ? countryCctvFaqs(country, campaign.faqs) : campaign.faqs;
 
-  const videoPath = cctvAiVideoPath(campaign.slug);
   const posterPath = cctvAiPosterPath(campaign.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "VideoObject",
-        name: `${campaign.shortTitle} — Campaign`,
-        description: campaign.summary,
-        thumbnailUrl: absoluteUrl(posterPath),
-        contentUrl: absoluteUrl(videoPath),
-        embedUrl: pageUrl,
-        uploadDate: "2026-12-12",
-        duration: CCTV_AI_VIDEO_DURATION[campaign.slug] ?? "PT40S",
-        publisher: {
-          "@type": "Organization",
-          name: site.company,
-          logo: absoluteUrl(site.logo),
-        },
-      },
       {
         "@type": "WebPage",
         name: title,
@@ -87,8 +69,8 @@ export function CctvAiCampaignView({
           {
             "@type": "ListItem",
             position: 2,
-            name: "Campaigns",
-            item: absoluteUrl("/campaigns"),
+            name: "Solutions",
+            item: absoluteUrl("/solutions"),
           },
           {
             "@type": "ListItem",
@@ -136,7 +118,7 @@ export function CctvAiCampaignView({
         <div className="shell grid gap-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
-              Campaign · CCTV AI Surveillance
+              CCTV AI Surveillance
               {country
                 ? ` · ${regionLabel(country.region)} · ${country.shortName}`
                 : " · APAC, EMEA & US"}
@@ -161,27 +143,16 @@ export function CctvAiCampaignView({
               >
                 Vision AI details
               </Link>
-              <a
-                href={videoPath}
-                download
-                className="btn-outline border-white/30 text-white hover:bg-white/10"
-              >
-                Download MP4
-              </a>
             </div>
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
-            <video
-              className="aspect-video w-full"
-              controls
-              playsInline
-              preload="metadata"
-              poster={posterPath}
-              aria-label={`${campaign.shortTitle} campaign video with voice-over`}
-            >
-              <source src={videoPath} type="video/mp4" />
-            </video>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={posterPath}
+              alt={`${campaign.shortTitle} — ${campaign.flow}`}
+              className="aspect-video w-full object-cover"
+            />
             <p className="bg-white/5 px-4 py-3 text-sm text-white/80">
               {campaign.flow}
             </p>
@@ -241,7 +212,7 @@ export function CctvAiCampaignView({
 
       <section className="shell pb-8">
         <h2 className="display text-3xl font-extrabold text-[var(--ink)]">
-          What this campaign covers
+          What this solution covers
         </h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {campaign.features.map((item) => (
@@ -308,7 +279,7 @@ export function CctvAiCampaignView({
 
       <section className="shell py-8">
         <h2 className="display text-2xl font-extrabold">
-          Other CCTV AI surveillance campaigns
+          Other CCTV AI surveillance solutions
         </h2>
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {CCTV_AI_CAMPAIGNS.filter((c) => c.slug !== campaign.slug).map((c) => (

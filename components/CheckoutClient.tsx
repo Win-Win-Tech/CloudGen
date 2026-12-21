@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { formatCountryMoney, quoteMarketPackage } from "@/lib/countryPricing";
 import { getSeoCountry } from "@/lib/seoCountries";
 import {
@@ -12,12 +12,72 @@ import {
 } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import {
+  clampCount,
+  CODE_COUNT,
   formatUSD,
   GST_PERCENT_LABEL,
+  packageDimensions,
   qtySummary,
+  SITE_COUNT,
   type PackageCurrency,
   SolutionPackageId,
+  USER_COUNT,
 } from "@/lib/solutions";
+
+function CountSlider({
+  label,
+  value,
+  unit,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  unit: string;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="block">
+      <div className="mb-2 flex items-end justify-between gap-3">
+        <span className="text-sm font-semibold text-[var(--navy)]">{label}</span>
+        <label className="flex items-center gap-2">
+          <input
+            className="input w-20 py-1 text-right display text-lg font-extrabold"
+            type="number"
+            min={min}
+            max={max}
+            step={1}
+            value={value}
+            onChange={(e) => onChange(clampCount(Number(e.target.value), min, max, value))}
+            aria-label={`${label} count`}
+          />
+          <span className="text-xs font-semibold text-[var(--steel)]">{unit}</span>
+        </label>
+      </div>
+      <input
+        className="range"
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(clampCount(Number(e.target.value), min, max, value))}
+        aria-label={label}
+      />
+      <div className="mt-2 flex justify-between text-[11px] font-medium text-[var(--steel)]">
+        <button type="button" className="hover:text-[var(--teal-deep)]" onClick={() => onChange(min)}>
+          {min}
+        </button>
+        <button type="button" className="hover:text-[var(--teal-deep)]" onClick={() => onChange(max)}>
+          {max}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 declare global {
   interface Window {
@@ -75,12 +135,13 @@ export function CheckoutClient({
 }: Props) {
   const [planId] = useState<PlanId>(initialPlan);
   const [packageId] = useState<SolutionPackageId>(initialPackage);
-  const [guards] = useState(initialGuards);
-  const [users] = useState(initialUsers);
-  const [codes] = useState(initialCodes);
-  const [visitorSites] = useState(initialVisitorSites);
-  const [vehicleSites] = useState(initialVehicleSites);
+  const [guards, setGuards] = useState(initialGuards);
+  const [users, setUsers] = useState(initialUsers);
+  const [codes, setCodes] = useState(initialCodes);
+  const [visitorSites, setVisitorSites] = useState(initialVisitorSites);
+  const [vehicleSites, setVehicleSites] = useState(initialVehicleSites);
   const [billing] = useState<BillingCycle>(initialBilling);
+  const dims = packageDimensions(packageId);
   const [currency, setCurrency] = useState<PackageCurrency>(initialCurrency);
   const [countrySlug] = useState(initialCountry);
   const [fullName, setFullName] = useState("");
@@ -110,6 +171,19 @@ export function CheckoutClient({
       ),
     [packageId, billing, users, codes, visitorSites, vehicleSites, currency, countrySlug],
   );
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (mode === "package") {
+      url.searchParams.set("users", String(users));
+      url.searchParams.set("codes", String(codes));
+      url.searchParams.set("visitorSites", String(visitorSites));
+      url.searchParams.set("vehicleSites", String(vehicleSites));
+    } else {
+      url.searchParams.set("guards", String(guards));
+    }
+    window.history.replaceState(null, "", url);
+  }, [mode, users, codes, visitorSites, vehicleSites, guards]);
 
   function formatLocal(amount: number | null | undefined) {
     if (amount == null) return "";
@@ -370,6 +444,72 @@ export function CheckoutClient({
             . Annual billing charges 10 months, so the last 2 months are free.
           </p>
         ) : null}
+        <div className="mt-5 space-y-4 border-t border-[var(--line)] pt-4">
+          <div>
+            <p className="text-sm font-semibold text-[var(--navy)]">Edit counts</p>
+            <p className="mt-1 text-xs text-[var(--steel)]">
+              Change the subscription counts here. The price updates before you pay.
+            </p>
+          </div>
+          {mode === "package" ? (
+            <>
+              {dims.users ? (
+                <CountSlider
+                  label="Face users"
+                  value={users}
+                  unit="users"
+                  min={USER_COUNT.min}
+                  max={USER_COUNT.max}
+                  onChange={setUsers}
+                />
+              ) : null}
+              {dims.codes ? (
+                <CountSlider
+                  label="QR checkpoint codes"
+                  value={codes}
+                  unit="codes"
+                  min={CODE_COUNT.min}
+                  max={CODE_COUNT.max}
+                  onChange={setCodes}
+                />
+              ) : null}
+              {dims.visitorSites ? (
+                <CountSlider
+                  label="Visitor sites"
+                  value={visitorSites}
+                  unit={visitorSites === 1 ? "site" : "sites"}
+                  min={SITE_COUNT.min}
+                  max={SITE_COUNT.max}
+                  onChange={setVisitorSites}
+                />
+              ) : null}
+              {dims.vehicleSites ? (
+                <CountSlider
+                  label="CCTV cameras (per site)"
+                  value={vehicleSites}
+                  unit={vehicleSites === 1 ? "camera" : "cameras"}
+                  min={SITE_COUNT.min}
+                  max={SITE_COUNT.max}
+                  onChange={setVehicleSites}
+                />
+              ) : null}
+            </>
+          ) : (
+            <label className="block text-sm font-semibold">
+              Guards
+              <input
+                className="input mt-1"
+                type="number"
+                min={1}
+                max={100}
+                value={guards}
+                onChange={(e) =>
+                  setGuards(Math.min(100, Math.max(1, Number(e.target.value) || 1)))
+                }
+              />
+            </label>
+          )}
+        </div>
         <p className="mt-4 text-xs leading-relaxed text-[var(--steel)]">
           {summary.detail} Online payments are processed securely by Razorpay for{" "}
           {site.company}.

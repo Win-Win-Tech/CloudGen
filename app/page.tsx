@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { HomeProblemSlider } from "@/components/HomeProblemSlider";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { HOME_FAQS } from "@/lib/homeSeo";
 import { absoluteUrl } from "@/lib/seo";
@@ -91,9 +92,9 @@ const audiences = [
 export default function HomePage() {
   return (
     <>
-      <section className="border-b border-[var(--line)] bg-[linear-gradient(125deg,#0d1c2e_0%,#14364a_45%,#0c5c66_100%)] text-white">
-        <div className="shell grid gap-6 py-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-10">
-          <div className="home-fade max-w-2xl">
+      <section className="bg-[linear-gradient(125deg,#0d1c2e_0%,#14364a_45%,#0c5c66_100%)] text-white">
+        <div className="shell home-fade flex flex-col gap-4 py-6 sm:flex-row sm:items-end sm:justify-between sm:py-7">
+          <div className="max-w-2xl">
             <p className="display text-xs font-bold uppercase tracking-[0.18em] text-[#9be7ee] sm:text-sm">
               {site.company}
             </p>
@@ -105,87 +106,36 @@ export default function HomePage() {
               patrols, visitors, ANPR vehicle gates and CCTV AI surveillance.
             </p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">
-              Built in India for security firms and site teams worldwide who need
-              clear proof of work — not another cluttered dashboard.
+              Built in India for security firms and site teams that need clear
+              proof of work.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/demo" className="btn-primary">
-                Book a demo
-              </Link>
-              <Link
-                href="/pricing"
-                className="btn border border-white/35 bg-transparent text-white hover:bg-white/10"
-              >
-                See pricing
-              </Link>
-              <Link href="/about" className="btn border border-white/35 bg-transparent text-white hover:bg-white/10">
-                About Us
-              </Link>
-            </div>
           </div>
-          <div className="hidden rounded-xl border border-white/15 bg-white/10 p-4 lg:block">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9be7ee]">
-              Start here
-            </p>
-            <ul className="mt-3 divide-y divide-white/10">
-              {pillars.map((item) => (
-                <li key={item.title}>
-                  <Link href={item.href} className="block py-2.5 hover:text-[#9be7ee]">
-                    <span className="block text-sm font-semibold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-white/70">
-                      {item.body}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/demo" className="btn-primary">
+              Book a demo
+            </Link>
+            <Link
+              href="/pricing"
+              className="btn border border-white/35 bg-transparent text-white hover:bg-white/10"
+            >
+              See pricing
+            </Link>
+            <Link href="/about" className="btn border border-white/35 bg-transparent text-white hover:bg-white/10">
+              About
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="shell py-8 sm:py-10">
-        <SolutionsSummaryTable
-          heading="CCTV AI surveillance solutions"
-          intro="Each camera solution detects a site event and triggers an SOS alert. Open a row for the full solution."
-          scope="cctv"
-        />
-      </section>
+      <HomeProblemSlider />
 
-      <section className="border-y border-[var(--line)] bg-white/70 py-8 sm:py-10">
-        <div className="shell">
-          <SolutionsSummaryTable
-            heading="All SmartPatrol solutions"
-            intro="Attendance, patrol, visitors, vehicle gates, Vision AI and CCTV AI surveillance, listed for a quick comparison."
-          />
-        </div>
-      </section>
-
-      <section className="shell py-8 sm:py-10">
-        <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div>
-            <p className="eyebrow">What it is</p>
-            <h2 className="display mt-1 text-2xl font-extrabold sm:text-3xl">
-              One platform for site security work
-            </h2>
-          </div>
-          <p className="text-base leading-relaxed text-[var(--steel)]">
-            SmartPatrol is a guard tour and workforce security platform from{" "}
-            {site.company}. It digitizes face biometric attendance, QR checkpoint
-            patrols, visitor management and vehicle ANPR (CCTV or mobile) with
-            boom-barrier control, overstay and SOS lists, and CCTV AI surveillance
-            that raises SOS alerts — so supervisors get a live picture of the site
-            without spreadsheets or paper registers.
-          </p>
-        </div>
-      </section>
-
-      <section className="border-y border-[var(--line)] bg-white/70 py-8 sm:py-10">
+      <section className="border-b border-[var(--line)] bg-white/70 py-8 sm:py-10">
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="max-w-2xl">
-              <p className="eyebrow">Core modules</p>
+              <p className="eyebrow">Solutions</p>
               <h2 className="display mt-1 text-2xl font-extrabold sm:text-3xl">
-                Four things SmartPatrol does
+                Core SmartPatrol solutions
               </h2>
               <p className="mt-1 text-sm text-[var(--steel)]">
                 Start with one module or run them together. Ticket tracking is included.
@@ -193,10 +143,7 @@ export default function HomePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/solutions" className="btn-outline">
-                View full product list
-              </Link>
-              <Link href="/blog" className="btn-outline">
-                Read guides
+                View all solutions
               </Link>
             </div>
           </div>
@@ -218,6 +165,25 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="shell py-8 sm:py-10">
+        <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+          <div>
+            <p className="eyebrow">What it is</p>
+            <h2 className="display mt-1 text-2xl font-extrabold sm:text-3xl">
+              One platform for site security work
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-[var(--steel)]">
+            SmartPatrol is a guard tour and workforce security platform from{" "}
+            {site.company}. It digitizes face biometric attendance, QR checkpoint
+            patrols, visitor management and vehicle ANPR (CCTV or mobile) with
+            boom-barrier control, overstay and SOS lists, and CCTV AI surveillance
+            that raises SOS alerts — so supervisors get a live picture of the site
+            without spreadsheets or paper registers.
+          </p>
         </div>
       </section>
 
@@ -268,6 +234,23 @@ export default function HomePage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="shell py-8 sm:py-10">
+        <SolutionsSummaryTable
+          heading="CCTV AI surveillance solutions"
+          intro="Each camera solution detects a site event and triggers an SOS alert. Open a row for the full solution."
+          scope="cctv"
+        />
+      </section>
+
+      <section className="border-y border-[var(--line)] bg-white/70 py-8 sm:py-10">
+        <div className="shell">
+          <SolutionsSummaryTable
+            heading="All SmartPatrol solutions"
+            intro="Attendance, patrol, visitors, vehicle gates, Vision AI and CCTV AI surveillance, listed for a quick comparison."
+          />
         </div>
       </section>
 

@@ -31,7 +31,7 @@ const CORE_URLS = [
   "/industries",
   "/testimonials",
   "/privacy",
-  "/campaigns",
+  "/campaigns/cctv-ai",
 ].map((path) => absoluteUrl(path));
 
 function autoFixable(issue: SeoIssue) {

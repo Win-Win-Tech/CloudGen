@@ -558,10 +558,15 @@ export const RATE_CARD = {
   sitesMaxOnline: 10,
 } as const;
 
-/** Discrete bands for capacity drag (index → quantity). Sheet slabs: 25 → 100. */
-export const USER_STEPS = [25, 50, 75, 100] as const;
-export const CODE_STEPS = [25, 50, 75, 100] as const;
-export const SITE_STEPS = [1, 2, 3, 5, 8, 10] as const;
+/** Online capacity range. Any whole count in this range is priced pro-rata. */
+export const USER_COUNT = { min: RATE_CARD.faceUsersBase, max: RATE_CARD.usersMaxOnline } as const;
+export const CODE_COUNT = { min: RATE_CARD.qrCodesBase, max: RATE_CARD.codesMaxOnline } as const;
+export const SITE_COUNT = { min: 1, max: RATE_CARD.sitesMaxOnline } as const;
+
+export function clampCount(value: number, min: number, max: number, fallback = min) {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
 
 export type PackageQty = {
   users: number;

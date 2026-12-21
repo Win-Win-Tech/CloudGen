@@ -120,7 +120,7 @@ function dayIndex(date = new Date()) {
 
 export function getAnprCampaignPack(date = new Date()): AnprCampaignPack {
   const pick = VARIATIONS[dayIndex(date) % VARIATIONS.length]!;
-  const pageUrl = absoluteUrl("/campaigns/anpr-boom-barrier");
+  const pageUrl = absoluteUrl("/solutions/vehicle-management-system");
   const solutionUrl = absoluteUrl("/solutions/vehicle-management-system");
   const videoUrl = absoluteUrl(pick.videoPath);
   const posterUrl = absoluteUrl(pick.posterPath);
