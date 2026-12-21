@@ -3,12 +3,14 @@ import Link from "next/link";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { SolutionPackages } from "@/components/SolutionPackages";
-import { PRODUCT_PILLARS, absoluteUrl } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/seo";
 import {
+  CORE_SOLUTION_LINKS,
   SOLUTIONS,
   VALUE_PROPS,
   type Solution,
 } from "@/lib/solutions";
+import { CCTV_AI_CAMPAIGNS, cctvAiCampaignPath } from "@/lib/cctvAiCampaigns";
 
 export const metadata: Metadata = {
   keywords: [
@@ -28,36 +30,50 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/solutions") },
 };
 
-const CATEGORY_ORDER: {
-  id: Solution["category"];
+const CATALOG_SECTIONS: {
+  id: string;
   title: string;
   subtitle: string;
+  items: Solution[];
 }[] = [
   {
     id: "workforce",
-    title: "Smart Patrol Attendance",
+    title: "Attendance",
     subtitle: "Face biometric attendance — sold as Smart Patrol Attendance.",
+    items: SOLUTIONS.filter((solution) => solution.category === "workforce"),
   },
   {
     id: "security",
-    title: "Smart Patrol Checkpoint · Visitor · Vehicle",
-    subtitle: "QR patrol and gate modules — alone or in Duo / Site Ops Suite.",
+    title: "QR code checkpoint scan · Visitor management · Vehicle management",
+    subtitle: "Checkpoint and gate modules — alone or in Duo / Site Ops Suite.",
+    items: SOLUTIONS.filter((solution) => solution.category === "security"),
   },
   {
-    id: "operations",
-    title: "Smart Patrol Industry Suite & Ticketing",
-    subtitle: "Ticket Complaints Tracking on every package · Industry Suite on quote.",
+    id: "incident",
+    title: "Incident management",
+    subtitle: "Site incidents and complaints, tracked until each ticket is closed.",
+    items: SOLUTIONS.filter((solution) => solution.id === "command-centre"),
   },
   {
     id: "cctv",
-    title: "Smart Patrol Vision AI",
+    title: "CCTV AI solutions",
     subtitle:
-      "CCTV attendance, people counting, ANPR, ID OCR and CCTV AI surveillance SOS solutions — quote only.",
+      "Camera solutions that detect a site event and trigger SOS alerts, plus Vision AI quotes.",
+    items: SOLUTIONS.filter((solution) => solution.category === "cctv"),
+  },
+  {
+    id: "operations",
+    title: "Smart Patrol Industry Suite",
+    subtitle: "Hospital, appointment and pharmacy workflows — quote only.",
+    items: SOLUTIONS.filter(
+      (solution) => solution.category === "operations" && solution.id !== "command-centre",
+    ),
   },
   {
     id: "custom",
     title: "Smart Patrol Custom Build",
     subtitle: "Web apps, mobile apps and modern websites — quote only.",
+    items: SOLUTIONS.filter((solution) => solution.category === "custom"),
   },
 ];
 
@@ -94,36 +110,42 @@ export default function SolutionsPage() {
         <div className="mt-6">
           <h2 className="display text-2xl font-extrabold">Top solution guides</h2>
           <p className="mt-2 max-w-2xl text-sm text-[var(--steel)]">
-            Deep-dive landing pages for the searches buyers use most — attendance,
-            QR guard tour, visitor, vehicle ANPR and Vision AI.
+            Attendance, QR code checkpoint scan, visitor management, vehicle
+            management and incident management, followed by CCTV AI solutions.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {PRODUCT_PILLARS.map((pillar) => (
+            {CORE_SOLUTION_LINKS.map((item) => (
               <Link
-                key={pillar.slug}
-                href={`/solutions/${pillar.slug}`}
+                key={item.href}
+                href={item.href}
                 className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)] hover:border-[var(--teal)] hover:text-[var(--teal-deep)]"
               >
-                {pillar.title}
+                {item.label}
               </Link>
             ))}
-            {SOLUTIONS.filter((solution) => solution.href).map((solution) => (
+            {CCTV_AI_CAMPAIGNS.map((campaign) => (
               <Link
-                key={solution.id}
-                href={solution.href!}
+                key={campaign.slug}
+                href={cctvAiCampaignPath(campaign.slug)}
                 className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)] hover:border-[var(--teal)] hover:text-[var(--teal-deep)]"
               >
-                {solution.name}
+                {campaign.shortTitle}
               </Link>
             ))}
+            <Link
+              href="/solutions/vision-ai-cctv"
+              className="rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--navy)] hover:border-[var(--teal)] hover:text-[var(--teal-deep)]"
+            >
+              Vision AI CCTV
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="border-y border-[var(--line)] bg-[#f7fafc] py-8">
         <div className="shell space-y-6">
-          {CATEGORY_ORDER.map((category, index) => {
-            const items = SOLUTIONS.filter((s) => s.category === category.id);
+          {CATALOG_SECTIONS.map((category, index) => {
+            const items = category.items;
             return (
               <div key={category.id}>
                 <p className="text-xs font-bold tracking-[0.14em] text-[var(--teal)]">
@@ -172,14 +194,7 @@ export default function SolutionsPage() {
       </section>
 
       <section className="shell py-8">
-        <SolutionsSummaryTable
-          heading="CCTV AI surveillance solutions"
-          intro="Seven camera solutions, each ending in an SOS alert."
-          scope="cctv"
-        />
-        <div className="mt-6">
-          <CctvAiSolutionsGrid heading="All CCTV AI surveillance solutions" />
-        </div>
+        <CctvAiSolutionsGrid heading="All CCTV AI surveillance solutions" />
       </section>
 
       <section className="shell py-8">

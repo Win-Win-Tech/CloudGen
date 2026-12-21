@@ -246,6 +246,9 @@ gtag('config', '${GA_ID}');
           dangerouslySetInnerHTML={{
             __html: `
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+Tawk_API.onLoad=function(){ if(Tawk_API.hideWidget) Tawk_API.hideWidget(); };
+Tawk_API.onChatMinimized=function(){ if(Tawk_API.hideWidget) Tawk_API.hideWidget(); };
+Tawk_API.onChatHidden=function(){ if(Tawk_API.hideWidget) Tawk_API.hideWidget(); };
 (function(){
   if(!${JSON.stringify(Boolean(site.tawkPropertyId && site.tawkWidgetId))}) return;
   var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];

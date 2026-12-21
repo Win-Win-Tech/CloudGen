@@ -172,6 +172,20 @@ export default async function CountryRegionPage({ params }: Props) {
                 </p>
               </li>
             ))}
+            <li className="rounded-xl border border-[var(--line)] bg-white px-4 py-3">
+              <Link href="/app" className="font-semibold text-[var(--teal-deep)]">
+                Incident management in {country.shortName}
+              </Link>
+              <p className="mt-1 text-sm text-[var(--steel)]">
+                <Link href="/app" className="underline-offset-2 hover:underline">
+                  View solution
+                </Link>
+                {" · "}
+                <Link href={`/pricing?country=${country.slug}`} className="underline-offset-2 hover:underline">
+                  Packages
+                </Link>
+              </p>
+            </li>
           </ul>
         </div>
 

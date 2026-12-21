@@ -75,25 +75,25 @@ export default async function BlogIndexPage() {
         <div className="mt-8 max-w-2xl rounded-xl border border-[var(--line)] bg-[#f7fafc] p-6">
           <h2 className="display text-xl font-extrabold">Product landing pages</h2>
           <p className="mt-2 text-sm text-[var(--steel)]">
-            Prefer a direct product overview? Jump to SEO landing pages for Face
-            Attendance, QR Guard Tour, Visitor, Vehicle, Vision AI and CCTV AI
-            surveillance.
+            Prefer a direct product overview? Jump to attendance, QR code
+            checkpoint scan, visitor management, vehicle management, incident
+            management, then CCTV AI solutions.
           </p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
             <Link href="/solutions/face-biometric-attendance" className="text-[var(--teal-deep)]">
-              Face attendance
+              Attendance
             </Link>
             <Link href="/solutions/qr-checkpoint-guard-tour" className="text-[var(--teal-deep)]">
-              QR guard tour
+              QR code checkpoint scan
             </Link>
             <Link href="/solutions/visitor-management-system" className="text-[var(--teal-deep)]">
-              Visitor
+              Visitor management
             </Link>
             <Link href="/solutions/vehicle-management-system" className="text-[var(--teal-deep)]">
-              Vehicle
+              Vehicle management
             </Link>
-            <Link href="/solutions/vision-ai-cctv" className="text-[var(--teal-deep)]">
-              Vision AI
+            <Link href="/app" className="text-[var(--teal-deep)]">
+              Incident management
             </Link>
             <Link href="/campaigns/cctv-ai/people-incident-sos" className="text-[var(--teal-deep)]">
               People incident SOS
@@ -115,6 +115,9 @@ export default async function BlogIndexPage() {
             </Link>
             <Link href="/campaigns/cctv-ai/waiter-response-sos" className="text-[var(--teal-deep)]">
               Waiter response SOS
+            </Link>
+            <Link href="/solutions/vision-ai-cctv" className="text-[var(--teal-deep)]">
+              Vision AI
             </Link>
           </div>
         </div>

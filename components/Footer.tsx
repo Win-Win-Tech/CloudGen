@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "@/components/SocialLinks";
 import { WhatsAppLink } from "@/components/WhatsAppChat";
-import { PRODUCT_PILLARS } from "@/lib/seo";
-import { SOLUTIONS } from "@/lib/solutions";
+import { CORE_SOLUTION_LINKS, SOLUTIONS } from "@/lib/solutions";
 import { site } from "@/lib/site";
 
 export function Footer() {
@@ -21,14 +20,15 @@ export function Footer() {
             />
             <div>
               <p className="display text-xl font-extrabold uppercase">{site.company}</p>
-              <p className="mt-1 text-sm text-[var(--steel)]">
-                {site.product} · {site.appName} workforce app
+              <p className="mt-1 whitespace-nowrap text-[11px] leading-snug text-[var(--steel)] sm:text-sm">
+                {site.productLine}
               </p>
+              <p className="mt-1 text-sm text-[var(--steel)]">{site.appName} workforce app</p>
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--steel)]">
-            Smart Patrol packages for attendance, checkpoints, visitors, ANPR vehicle gates,
-            Vision AI, CCTV AI surveillance, industry apps and custom builds — from Madurai, India.
+            Smart Patrol packages for attendance, QR code checkpoint scan, visitor management,
+            vehicle management, incident management, then CCTV AI surveillance — from Madurai, India.
           </p>
           <SocialLinks className="mt-5" />
           <p className="mt-4 text-xs text-[var(--steel)]">
@@ -60,16 +60,17 @@ export function Footer() {
             Solutions
           </p>
           <div className="mt-3 flex flex-col gap-2 text-sm font-semibold">
-            {PRODUCT_PILLARS.map((pillar) => (
-              <Link key={pillar.slug} href={`/solutions/${pillar.slug}`}>
-                {pillar.h1.split(" for ")[0]}
+            {CORE_SOLUTION_LINKS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
               </Link>
             ))}
-            {SOLUTIONS.filter((solution) => solution.href).map((solution) => (
+            {SOLUTIONS.filter((solution) => solution.href?.startsWith("/campaigns/")).map((solution) => (
               <Link key={solution.id} href={solution.href!}>
                 {solution.name.replace(" — SOS Alerts", "")}
               </Link>
             ))}
+            <Link href="/solutions/vision-ai-cctv">Vision AI CCTV</Link>
             <Link href="/pricing" className="text-[var(--teal-deep)]">
               All packages →
             </Link>

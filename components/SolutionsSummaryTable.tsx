@@ -18,41 +18,48 @@ type SummaryRow = {
 
 const CORE_ROWS: Array<SummaryRow & { slug?: string }> = [
   {
-    name: "Face biometric attendance",
+    name: "Attendance",
     detail: "Guards punch with face, liveness and geofence checks.",
     result: "Know who is on duty, and when.",
     href: "/solutions/face-biometric-attendance",
     slug: "face-biometric-attendance",
   },
   {
-    name: "QR checkpoint patrol",
+    name: "QR code checkpoint scan",
     detail: "Guards scan QR points on route with time and location proof.",
     result: "A record of every patrol round.",
     href: "/solutions/qr-checkpoint-guard-tour",
     slug: "qr-checkpoint-guard-tour",
   },
   {
-    name: "QR visitor pass",
+    name: "Visitor management",
     detail: "Visitor passes, host approval and a clear entry trail.",
     result: "A searchable visitor history.",
     href: "/solutions/visitor-management-system",
     slug: "visitor-management-system",
   },
   {
-    name: "Vehicle gate (ANPR)",
+    name: "Vehicle management",
     detail: "Plate match, boom barrier open and close, overstay and SOS lists.",
     result: "Controlled vehicle entry and exit.",
     href: "/solutions/vehicle-management-system",
     slug: "vehicle-management-system",
   },
   {
-    name: "Vision AI CCTV",
-    detail: "CCTV attendance, people counting, ANPR and ID card OCR.",
-    result: "Camera checks on existing CCTV.",
-    href: "/solutions/vision-ai-cctv",
-    slug: "vision-ai-cctv",
+    name: "Incident management",
+    detail: "Guards report site incidents and complaints with a ticket trail.",
+    result: "Every incident has an owner and a close-out.",
+    href: "/app",
   },
 ];
+
+const VISION_ROW: SummaryRow & { slug?: string } = {
+  name: "Vision AI CCTV",
+  detail: "CCTV attendance, people counting, ANPR and ID card OCR.",
+  result: "Camera checks on existing CCTV.",
+  href: "/solutions/vision-ai-cctv",
+  slug: "vision-ai-cctv",
+};
 
 function cctvRows(countrySlug?: string): SummaryRow[] {
   return CCTV_AI_CAMPAIGNS.map((campaign) => ({
@@ -66,13 +73,14 @@ function cctvRows(countrySlug?: string): SummaryRow[] {
 }
 
 function coreRows(countrySlug?: string): SummaryRow[] {
-  return CORE_ROWS.map((row) => ({
+  const localize = (row: SummaryRow & { slug?: string }): SummaryRow => ({
     ...row,
     href:
       countrySlug && row.slug
         ? solutionCountryPath(row.slug, countrySlug)
         : row.href,
-  }));
+  });
+  return [...CORE_ROWS.map(localize), ...cctvRows(countrySlug), localize(VISION_ROW)];
 }
 
 export function SolutionsSummaryTable({
@@ -89,7 +97,7 @@ export function SolutionsSummaryTable({
   const rows =
     scope === "cctv"
       ? cctvRows(countrySlug)
-      : [...coreRows(countrySlug), ...cctvRows(countrySlug)];
+      : coreRows(countrySlug);
 
   return (
     <div>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CountryIndexCopy } from "@/components/CountryIndexCopy";
 import { countryCctvFaqs } from "@/lib/countryLocalCopy";
@@ -8,7 +9,7 @@ import {
   cctvAiCampaignPath,
   cctvAiCampaignTitle,
   cctvAiCountryPath,
-  cctvAiPosterPath,
+  cctvAiImagePath,
   type CctvAiCampaign,
 } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
@@ -39,7 +40,7 @@ export function CctvAiCampaignView({
     : [];
   const faqs = country ? countryCctvFaqs(country, campaign.faqs) : campaign.faqs;
 
-  const posterPath = cctvAiPosterPath(campaign.slug);
+  const imagePath = cctvAiImagePath(campaign.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -133,6 +134,12 @@ export function CctvAiCampaignView({
                 ? `${campaign.summary} Built for ${country.hubs.slice(0, 3).join(", ")} and sites across ${country.name}.`
                 : campaign.summary}
             </p>
+            <p className="mt-4 max-w-xl text-base font-semibold leading-relaxed text-white">
+              {campaign.problem}
+            </p>
+            <p className="mt-2 max-w-xl text-base leading-relaxed text-white/80">
+              {campaign.solution}
+            </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary">
                 Book a demo
@@ -147,14 +154,18 @@ export function CctvAiCampaignView({
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={posterPath}
-              alt={`${campaign.shortTitle} — ${campaign.flow}`}
-              className="aspect-video w-full object-cover"
-            />
+            <div className="relative aspect-video">
+              <Image
+                src={imagePath}
+                alt={campaign.imageAlt}
+                fill
+                sizes="(min-width: 1024px) 480px, 100vw"
+                className="object-contain object-center"
+                priority
+              />
+            </div>
             <p className="bg-white/5 px-4 py-3 text-sm text-white/80">
-              {campaign.flow}
+              {campaign.solution}
             </p>
           </div>
         </div>

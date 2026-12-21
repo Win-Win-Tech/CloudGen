@@ -31,8 +31,9 @@ export default function IndustriesPage() {
           </h1>
           <p className="mt-3 text-[var(--steel)]">
             From security firms to airports and apartments — see how each domain
-            can leverage attendance, QR patrolling, gate control, ticketing,
-            Vision AI and CCTV AI surveillance SOS solutions.
+            can leverage attendance, QR code checkpoint scan, visitor management,
+            vehicle management and incident management, followed by CCTV AI
+            surveillance SOS solutions.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {INDUSTRIES.map((item) => (

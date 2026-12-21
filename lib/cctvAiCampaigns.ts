@@ -19,6 +19,9 @@ export type CctvAiCampaign = {
   summary: string;
   audience: string;
   trigger: string;
+  problem: string;
+  solution: string;
+  imageAlt: string;
   steps: Array<{ title: string; body: string }>;
   features: Array<{ title: string; body: string }>;
   faqs: Array<{ q: string; a: string }>;
@@ -36,6 +39,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Campuses, factories, hospitals, malls, societies and security agencies",
     trigger:
       "An SOS alert is raised when audio or motion patterns match shouting, a physical altercation, or a person falling.",
+    problem:
+      "Shouting, fighting or a fall is often found only after someone watches the recording.",
+    solution:
+      "CCTV AI raises an SOS as soon as the camera detects the incident, so security can respond.",
+    imageAlt:
+      "People shouting, fighting, and a person fallen on the floor, with an SOS alert",
     steps: [
       {
         title: "CCTV observes the zone",
@@ -95,6 +104,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Malls, campuses, events, factories, hospitals and facility teams",
     trigger:
       "An SOS alert is raised when headcount, crowd density, or a restricted demographic rule is breached.",
+    problem:
+      "A manual headcount cannot catch overcrowding or a restricted-area breach in time.",
+    solution:
+      "CCTV AI counts people and raises an SOS when the site occupancy rule is crossed.",
+    imageAlt:
+      "Crowd at a crossing with a live people count above the site limit, gender count, age bands and an SOS",
     steps: [
       {
         title: "CCTV watches entrances and floors",
@@ -154,6 +169,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Factories, campuses, logistics parks, societies and industrial sites",
     trigger:
       "An SOS alert is raised when counted traffic includes a vehicle moving above the configured speed.",
+    problem:
+      "A speeding vehicle on a site road is usually noticed only after a complaint or a later review.",
+    solution:
+      "CCTV AI raises an SOS when a vehicle goes above the site speed limit.",
+    imageAlt:
+      "Car at a site barrier above the speed limit, with an SOS alert",
     steps: [
       {
         title: "CCTV covers the lane",
@@ -213,6 +234,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Gates, societies, factories, campuses, parking and security agencies",
     trigger:
       "An SOS alert is raised when a plate is extracted and matches a deny list, unknown vehicle rule, or other gate exception.",
+    problem:
+      "A paper gate register cannot stop an unknown or blocked vehicle in time.",
+    solution:
+      "CCTV AI reads the number plate and raises an SOS for a blacklist or exception vehicle.",
+    imageAlt:
+      "Car at the gate and a CCTV ANPR camera extracting the vehicle number, with an SOS alert",
     steps: [
       {
         title: "CCTV reads the approaching vehicle",
@@ -272,6 +299,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Parking operators, factories, campuses, societies and logistics yards",
     trigger:
       "An SOS alert is raised when vehicle count exceeds capacity, drops below an expected check, or shows movement outside allowed hours.",
+    problem:
+      "Yard and parking volume is hard to track, and after-hours vehicle movement can be missed.",
+    solution:
+      "CCTV AI keeps the vehicle count and raises an SOS when the site rule is crossed.",
+    imageAlt:
+      "Packed parking yard over the site limit, and a vehicle with headlights on after hours, with an SOS alert",
     steps: [
       {
         title: "CCTV covers the count line",
@@ -331,6 +364,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Restaurants, cafes, hotels, food courts and hospitality operators",
     trigger:
       "An SOS alert is raised when a vacated table remains dirty, uncleared or unreset past the configured time.",
+    problem:
+      "A table can stay uncleared after guests leave until someone walks the dining floor.",
+    solution:
+      "CCTV AI raises an SOS when a vacated table stays unclean past the service time.",
+    imageAlt:
+      "Uncleared restaurant table beside a clean reset table, with an SOS for the floor team",
     steps: [
       {
         title: "CCTV covers the dining floor",
@@ -390,6 +429,12 @@ export const CCTV_AI_CAMPAIGNS: CctvAiCampaign[] = [
     audience: "Restaurants, hotels, cafes, banquet floors and hospitality groups",
     trigger:
       "An SOS alert is raised when a guest remains seated past the service SLA and no waiter attendance is observed.",
+    problem:
+      "A seated guest can wait too long before anyone notices that the waiter has not arrived.",
+    solution:
+      "CCTV AI raises an SOS when the guest is still waiting and no waiter has attended the table.",
+    imageAlt:
+      "Guests seated with menus and waiting, with no waiter at the table and an SOS to send a waiter",
     steps: [
       {
         title: "CCTV watches seated guests",
@@ -455,6 +500,20 @@ export function cctvAiVideoPath(slug: string) {
 
 export function cctvAiPosterPath(slug: string) {
   return `/campaigns/${slug}-campaign-poster.jpg`;
+}
+
+const CCTV_AI_IMAGE_FILES: Record<string, string> = {
+  "people-incident-sos": "people-incident-humans.jpg",
+  "people-demographics-sos": "people-count-crowd.jpg",
+  "vehicle-overspeed-sos": "vehicle-overspeed-car.jpg",
+  "anpr-extract-sos": "anpr-cctv-plate.jpg",
+  "vehicle-count-sos": "vehicle-count-yard.jpg",
+  "table-cleanliness-sos": "table-uncleared-sos.jpg",
+  "waiter-response-sos": "waiter-waiting-sos.jpg",
+};
+
+export function cctvAiImagePath(slug: string) {
+  return `/cctv-ai/${CCTV_AI_IMAGE_FILES[slug] ?? `${slug}.jpg`}`;
 }
 
 export const CCTV_AI_VIDEO_DURATION: Record<string, string> = {

@@ -36,6 +36,13 @@ export const SOLUTIONS: Solution[] = [
     category: "workforce",
   },
   {
+    id: "qr-patrolling",
+    name: "QR Code Checkpoint Scan Patrolling System",
+    platform: "Mobile App",
+    summary: "Digitally track patrol checkpoints with time and location proof.",
+    category: "security",
+  },
+  {
     id: "visitor-management",
     name: "Visitor Management System",
     platform: "Mobile App",
@@ -51,11 +58,13 @@ export const SOLUTIONS: Solution[] = [
     category: "security",
   },
   {
-    id: "qr-patrolling",
-    name: "QR Code Checkpoint Scan Patrolling System",
+    id: "command-centre",
+    name: "Incident management",
     platform: "Mobile App",
-    summary: "Digitally track patrol checkpoints with time and location proof.",
-    category: "security",
+    summary:
+      "Report site incidents and complaints, then track each ticket until it is closed.",
+    category: "operations",
+    href: "/app",
   },
   {
     id: "hospital-management",
@@ -69,13 +78,6 @@ export const SOLUTIONS: Solution[] = [
     name: "AI Chatbot Doctor Appointment Booking",
     platform: "Mobile App",
     summary: "Book doctor appointments through an AI chatbot with availability sync.",
-    category: "operations",
-  },
-  {
-    id: "command-centre",
-    name: "Availability Command Centre — Ticket Complaints Tracking System",
-    platform: "Mobile App",
-    summary: "Report and resolve corporation complaints instantly with the ticket complaints tracking system.",
     category: "operations",
   },
   {
@@ -105,36 +107,6 @@ export const SOLUTIONS: Solution[] = [
     platform: "Custom",
     summary: "Modern and responsive websites for your brand.",
     category: "custom",
-  },
-  {
-    id: "cctv-attendance",
-    name: "CCTV Attendance System",
-    platform: "CCTV",
-    summary: "Automated attendance via existing CCTV cameras.",
-    category: "cctv",
-  },
-  {
-    id: "people-counting",
-    name: "CCTV People Counting",
-    platform: "CCTV",
-    summary: "Count people accurately for capacity and footfall insights.",
-    category: "cctv",
-  },
-  {
-    id: "anpr",
-    name: "CCTV ANPR → Plate Match → Barrier Open",
-    platform: "CCTV",
-    summary:
-      "Read plates at the lane, match registered vehicles, drive boom barriers via relay, and raise blacklist/whitelist SOS.",
-    category: "cctv",
-  },
-  {
-    id: "ocr",
-    name: "CCTV / Mobile OCR for ID Cards",
-    platform: "CCTV / Mobile App",
-    summary:
-      "Extract ID number, name, phone number and address from ID cards automatically.",
-    category: "cctv",
   },
   {
     id: "cctv-people-incident-sos",
@@ -199,7 +171,46 @@ export const SOLUTIONS: Solution[] = [
     category: "cctv",
     href: "/campaigns/cctv-ai/waiter-response-sos",
   },
+  {
+    id: "cctv-attendance",
+    name: "CCTV Attendance System",
+    platform: "CCTV",
+    summary: "Automated attendance via existing CCTV cameras.",
+    category: "cctv",
+  },
+  {
+    id: "people-counting",
+    name: "CCTV People Counting",
+    platform: "CCTV",
+    summary: "Count people accurately for capacity and footfall insights.",
+    category: "cctv",
+  },
+  {
+    id: "anpr",
+    name: "CCTV ANPR → Plate Match → Barrier Open",
+    platform: "CCTV",
+    summary:
+      "Read plates at the lane, match registered vehicles, drive boom barriers via relay, and raise blacklist/whitelist SOS.",
+    category: "cctv",
+  },
+  {
+    id: "ocr",
+    name: "CCTV / Mobile OCR for ID Cards",
+    platform: "CCTV / Mobile App",
+    summary:
+      "Extract ID number, name, phone number and address from ID cards automatically.",
+    category: "cctv",
+  },
 ];
+
+/** Customer-facing solution order used on home and catalog pages. */
+export const CORE_SOLUTION_LINKS = [
+  { label: "Attendance", href: "/solutions/face-biometric-attendance" },
+  { label: "QR code checkpoint scan", href: "/solutions/qr-checkpoint-guard-tour" },
+  { label: "Visitor management", href: "/solutions/visitor-management-system" },
+  { label: "Vehicle management", href: "/solutions/vehicle-management-system" },
+  { label: "Incident management", href: "/app" },
+] as const;
 
 /** Included on every commercial package. */
 export const COMMON_SOLUTION_IDS = ["command-centre"] as const;

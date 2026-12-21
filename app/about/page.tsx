@@ -20,20 +20,39 @@ export const metadata: Metadata = {
   openGraph: { url: absoluteUrl("/about") },
 };
 
-const CATEGORY_LABELS: Record<Solution["category"], string> = {
-  workforce: "Smart Patrol Attendance",
-  security: "Smart Patrol Checkpoint · Visitor · Vehicle",
-  operations: "Smart Patrol Industry Suite & Ticketing",
-  cctv: "Smart Patrol Vision AI & CCTV AI surveillance",
-  custom: "Smart Patrol Custom Build",
-};
-
-const CATEGORY_ORDER: Solution["category"][] = [
-  "workforce",
-  "security",
-  "operations",
-  "cctv",
-  "custom",
+const CATALOG_SECTIONS: { id: string; label: string; items: Solution[] }[] = [
+  {
+    id: "workforce",
+    label: "Attendance",
+    items: SOLUTIONS.filter((solution) => solution.category === "workforce"),
+  },
+  {
+    id: "security",
+    label: "QR code checkpoint scan · Visitor management · Vehicle management",
+    items: SOLUTIONS.filter((solution) => solution.category === "security"),
+  },
+  {
+    id: "incident",
+    label: "Incident management",
+    items: SOLUTIONS.filter((solution) => solution.id === "command-centre"),
+  },
+  {
+    id: "cctv",
+    label: "CCTV AI solutions",
+    items: SOLUTIONS.filter((solution) => solution.category === "cctv"),
+  },
+  {
+    id: "operations",
+    label: "Smart Patrol Industry Suite",
+    items: SOLUTIONS.filter(
+      (solution) => solution.category === "operations" && solution.id !== "command-centre",
+    ),
+  },
+  {
+    id: "custom",
+    label: "Smart Patrol Custom Build",
+    items: SOLUTIONS.filter((solution) => solution.category === "custom"),
+  },
 ];
 
 export default function AboutPage() {
@@ -63,7 +82,7 @@ export default function AboutPage() {
             [
               "Product",
               `${site.appName} / ${site.product}`,
-              "Smart Patrol Attendance, Checkpoint, Visitor, Vehicle and Site Ops Suite.",
+              "Attendance, QR code checkpoint scan, visitor management, vehicle management and incident management.",
             ],
             [
               "Catalog",
@@ -73,7 +92,7 @@ export default function AboutPage() {
             [
               "Support",
               "Always on",
-              "Demo, onboarding and Ticket Complaints Tracking System operations support.",
+              "Demo, onboarding and incident management support.",
             ],
           ].map(([eyebrow, title, body]) => (
             <article key={title} className="card-panel p-6">
@@ -89,13 +108,6 @@ export default function AboutPage() {
 
       <section className="shell py-8">
         <SolutionsSummaryTable heading="Solutions summary" />
-        <div className="mt-6">
-          <SolutionsSummaryTable
-            heading="CCTV AI surveillance solutions"
-            intro="Camera solutions that detect an event and trigger SOS alerts."
-            scope="cctv"
-          />
-        </div>
       </section>
 
       <section className="border-y border-[var(--line)] bg-[#f7fafc] py-8">
@@ -110,12 +122,12 @@ export default function AboutPage() {
           </p>
 
           <div className="mt-6 space-y-6">
-            {CATEGORY_ORDER.map((category) => {
-              const items = SOLUTIONS.filter((s) => s.category === category);
+            {CATALOG_SECTIONS.map((category) => {
+              const items = category.items;
               return (
-                <div key={category}>
+                <div key={category.id}>
                   <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[var(--teal-deep)]">
-                    {CATEGORY_LABELS[category]}
+                    {category.label}
                   </h3>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((solution) => (

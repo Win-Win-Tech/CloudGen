@@ -16,6 +16,7 @@ function canonicalSiteUrl() {
 export const site = {
   name: "CloudGen Technologies",
   product: "SmartPatrol",
+  productLine: "Smart Patrol - AI Video Analytics Security Surveillance",
   appName: "Guards",
   company: "CloudGen Technologies",
   tagline: "Smarter Solutions. Safer Communities.",

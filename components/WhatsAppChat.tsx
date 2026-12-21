@@ -33,7 +33,7 @@ export function WhatsAppChat() {
       rel="noopener noreferrer"
       aria-label={`Chat with ${site.company} on WhatsApp`}
       title="Chat on WhatsApp"
-      className="fixed bottom-24 right-4 z-[60] inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-700/30 hover:bg-[#1ebe5d]"
+      className="fixed bottom-5 right-5 z-[60] inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-700/30 hover:bg-[#1ebe5d]"
     >
       <WhatsAppIcon />
       <span className="sr-only">WhatsApp</span>
