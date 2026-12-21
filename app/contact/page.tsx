@@ -4,7 +4,6 @@ import { LeadForm } from "@/components/LeadForm";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { OpenTawkButton } from "@/components/OpenTawkButton";
 import { WhatsAppLink } from "@/components/WhatsAppChat";
-import { SocialLinks } from "@/components/SocialLinks";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -93,7 +92,6 @@ export default async function ContactPage({
               cloudgentechnologies.com
             </a>
           </div>
-          <SocialLinks />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">

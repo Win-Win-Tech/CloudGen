@@ -163,7 +163,7 @@ export default async function CountryRegionPage({ params }: Props) {
                 </Link>
                 <p className="mt-1 text-sm text-[var(--steel)]">
                   <Link href={sol.campaignPath} className="underline-offset-2 hover:underline">
-                    Watch campaign
+                    View solution
                   </Link>
                   {" · "}
                   <Link href={`/pricing?country=${country.slug}`} className="underline-offset-2 hover:underline">

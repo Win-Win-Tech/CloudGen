@@ -306,7 +306,7 @@ export default function PrivacyPage() {
               </Link>
               {" · "}
               <Link href="/about" className="font-semibold text-[var(--teal-deep)]">
-                About Us
+                About
               </Link>
             </p>
           </article>

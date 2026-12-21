@@ -22,7 +22,6 @@ export const OUTREACH_SOLUTION_CARDS: OutreachSolutionCard[] = [
     blurb:
       "Live face punch with geofence checks — cut buddy punching and prove on-site presence.",
     href: absoluteUrl("/solutions/face-biometric-attendance"),
-    campaignHref: absoluteUrl("/campaigns/face-biometric-attendance"),
   },
   {
     name: "QR Code Checkpoint Scan Patrolling",
@@ -30,7 +29,6 @@ export const OUTREACH_SOLUTION_CARDS: OutreachSolutionCard[] = [
     blurb:
       "Guards scan QR checkpoints for time & location proof — missed rounds show the same night.",
     href: absoluteUrl("/solutions/qr-checkpoint-guard-tour"),
-    campaignHref: absoluteUrl("/campaigns/qr-checkpoint-patrol"),
   },
   {
     name: "QR Code Visitor Pass Management",
@@ -38,7 +36,6 @@ export const OUTREACH_SOLUTION_CARDS: OutreachSolutionCard[] = [
     blurb:
       "Digital visitor passes, host workflows and searchable gate logs for societies and campuses.",
     href: absoluteUrl("/solutions/visitor-management-system"),
-    campaignHref: absoluteUrl("/campaigns/visitor-management"),
   },
   {
     name: "ANPR → Boom Barrier → Auto Gate Open/Close",
@@ -46,7 +43,6 @@ export const OUTREACH_SOLUTION_CARDS: OutreachSolutionCard[] = [
     blurb:
       "Plate match, relay boom open/close, check-in/out, overstay alerts and blacklist/whitelist SOS.",
     href: absoluteUrl("/solutions/vehicle-management-system"),
-    campaignHref: absoluteUrl("/campaigns/anpr-boom-barrier"),
   },
 ];
 

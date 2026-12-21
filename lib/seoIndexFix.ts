@@ -61,7 +61,7 @@ const CORE_PATHS = [
   "/industries",
   "/testimonials",
   "/privacy",
-  "/campaigns",
+  "/campaigns/cctv-ai",
 ];
 
 const GSC_READ = "https://www.googleapis.com/auth/webmasters.readonly";

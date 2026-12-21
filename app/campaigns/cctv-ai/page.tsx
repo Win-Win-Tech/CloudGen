@@ -30,13 +30,13 @@ export default function CctvAiCampaignsIndexPage() {
       <section className="border-b border-[var(--line)] bg-[linear-gradient(160deg,#0b1f36_0%,#123552_48%,#0d2a40_100%)] text-white">
         <div className="shell py-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4af55]">
-            Campaign library · CCTV AI
+            CCTV AI surveillance
           </p>
           <h1 className="display mt-3 text-4xl font-extrabold md:text-5xl">
             CCTV AI Surveillance Solutions
           </h1>
           <p className="mt-4 max-w-2xl text-base text-white/80">
-            Seven camera campaigns from {site.company}. Each flow detects an
+            Seven camera solutions from {site.company}. Each flow detects an
             event and triggers an SOS alert. Dedicated pages cover{" "}
             {SEO_COUNTRIES.length} markets across India, APAC, EMEA and the US.
           </p>
@@ -68,7 +68,7 @@ export default function CctvAiCampaignsIndexPage() {
               </Link>
               <div className="p-5">
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--teal-deep)]">
-                SOS campaign
+                SOS alerts
               </p>
               <h2 className="mt-2 text-xl font-bold text-[var(--ink)]">
                 <Link
@@ -88,7 +88,7 @@ export default function CctvAiCampaignsIndexPage() {
                 href={cctvAiCampaignPath(campaign.slug)}
                 className="mt-3 inline-block text-sm font-semibold text-[var(--teal-deep)] hover:underline"
               >
-                Watch campaign
+                View solution
               </Link>
               </div>
             </li>

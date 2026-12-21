@@ -3,10 +3,24 @@ import { CheckoutClient } from "@/components/CheckoutClient";
 import { BillingCycle, PlanId } from "@/lib/pricing";
 import { getRazorpayKeyId, razorpayConfigured } from "@/lib/razorpay";
 import {
+  clampCount,
+  CODE_COUNT,
   normalizePackageCurrency,
+  SITE_COUNT,
   SOLUTION_PACKAGES,
   SolutionPackageId,
+  USER_COUNT,
 } from "@/lib/solutions";
+
+function requestedCount(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+) {
+  if (raw == null || raw === "") return fallback;
+  return clampCount(Number(raw), min, max, fallback);
+}
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -47,16 +61,20 @@ export default async function CheckoutPage({
     ? params.plan
     : "pro") as PlanId;
   const guards = Math.min(100, Math.max(1, Number(params.guards || 8) || 8));
-  const users = Math.min(500, Math.max(1, Number(params.users || 25) || 25));
-  const codes = Math.min(500, Math.max(1, Number(params.codes || 20) || 20));
-  const sharedSites = Math.min(50, Math.max(1, Number(params.sites || 1) || 1));
-  const visitorSites = Math.min(
-    50,
-    Math.max(1, Number(params.visitorSites || sharedSites) || sharedSites),
+  const users = requestedCount(params.users, USER_COUNT.min, USER_COUNT.min, USER_COUNT.max);
+  const codes = requestedCount(params.codes, CODE_COUNT.min, CODE_COUNT.min, CODE_COUNT.max);
+  const sharedSites = requestedCount(params.sites, SITE_COUNT.min, SITE_COUNT.min, SITE_COUNT.max);
+  const visitorSites = requestedCount(
+    params.visitorSites,
+    sharedSites,
+    SITE_COUNT.min,
+    SITE_COUNT.max,
   );
-  const vehicleSites = Math.min(
-    50,
-    Math.max(1, Number(params.vehicleSites || sharedSites) || sharedSites),
+  const vehicleSites = requestedCount(
+    params.vehicleSites,
+    sharedSites,
+    SITE_COUNT.min,
+    SITE_COUNT.max,
   );
 
   return (

@@ -6,7 +6,6 @@ import {
   cctvAiCampaignKeywords,
   cctvAiCampaignTitle,
   cctvAiPosterPath,
-  cctvAiVideoPath,
   cctvAiCountryParams,
   cctvAiCountryPath,
   getCctvAiCampaign,
@@ -42,14 +41,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: country.locales[0],
       alternateLocale: country.locales.slice(1),
       siteName: site.company,
-      videos: [
-        {
-          url: absoluteUrl(cctvAiVideoPath(campaign.slug)),
-          type: "video/mp4",
-          width: 1920,
-          height: 1080,
-        },
-      ],
       images: [
         {
           url: absoluteUrl(cctvAiPosterPath(campaign.slug)),

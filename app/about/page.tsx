@@ -41,7 +41,7 @@ export default function AboutPage() {
     <div className="pb-10">
       <section className="shell py-8">
         <div className="max-w-3xl">
-          <p className="eyebrow">About Us</p>
+          <p className="eyebrow">About</p>
           <h1 className="display mt-2 text-4xl font-extrabold sm:text-5xl">
             {site.company}
           </h1>

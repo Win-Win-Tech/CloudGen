@@ -10,16 +10,16 @@ import {
 import { regionLabel } from "@/lib/seoCountries";
 import {
   ANNUAL_MONTHS_CHARGED,
-  CODE_STEPS,
+  clampCount,
+  CODE_COUNT,
   formatUSD,
   formatINR,
   GST_PERCENT_LABEL,
   packageDimensions,
   qtySummary,
-  RATE_CARD,
-  SITE_STEPS,
+  SITE_COUNT,
   SOLUTION_PACKAGES,
-  USER_STEPS,
+  USER_COUNT,
   type PackageBilling,
   type SolutionPackageId,
 } from "@/lib/solutions";
@@ -27,58 +27,60 @@ import {
 const PAID_PACKAGES = SOLUTION_PACKAGES.filter((p) => !p.quoteOnly);
 const QUOTE_PACKAGES = SOLUTION_PACKAGES.filter((p) => p.quoteOnly);
 
-function stepIndex(steps: readonly number[], value: number) {
-  const idx = steps.findIndex((s) => s === value);
-  return idx >= 0 ? idx : 0;
-}
-
 function CapacitySlider({
   label,
   value,
   unit,
-  index,
-  onIndexChange,
+  min,
+  max,
+  onChange,
   ariaLabel,
 }: {
   label: string;
   value: number;
   unit: string;
-  index: number;
-  onIndexChange: (index: number) => void;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
   ariaLabel: string;
 }) {
   return (
-    <label className="block">
+    <div className="block">
       <div className="mb-3 flex items-end justify-between gap-3">
         <span className="text-sm font-semibold text-[var(--navy)]">{label}</span>
-        <span className="display text-2xl font-extrabold">
-          {value}
-          <span className="ml-1 text-sm font-semibold text-[var(--steel)]">{unit}</span>
-        </span>
+        <label className="flex items-center gap-2">
+          <input
+            className="input w-20 py-1 text-right display text-xl font-extrabold"
+            type="number"
+            min={min}
+            max={max}
+            step={1}
+            value={value}
+            onChange={(e) => onChange(clampCount(Number(e.target.value), min, max, value))}
+            aria-label={`${ariaLabel} count`}
+          />
+          <span className="text-sm font-semibold text-[var(--steel)]">{unit}</span>
+        </label>
       </div>
       <input
         className="range"
         type="range"
-        min={0}
-        max={SITE_STEPS.length - 1}
+        min={min}
+        max={max}
         step={1}
-        value={index}
-        onChange={(e) => onIndexChange(Number(e.target.value))}
+        value={value}
+        onChange={(e) => onChange(clampCount(Number(e.target.value), min, max, value))}
         aria-label={ariaLabel}
       />
       <div className="mt-2 flex justify-between text-[11px] font-medium text-[var(--steel)]">
-        {SITE_STEPS.map((n) => (
-          <button
-            key={n}
-            type="button"
-            className="hover:text-[var(--teal-deep)]"
-            onClick={() => onIndexChange(stepIndex(SITE_STEPS, n))}
-          >
-            {n}
-          </button>
-        ))}
+        <button type="button" className="hover:text-[var(--teal-deep)]" onClick={() => onChange(min)}>
+          {min}
+        </button>
+        <button type="button" className="hover:text-[var(--teal-deep)]" onClick={() => onChange(max)}>
+          {max}
+        </button>
       </div>
-    </label>
+    </div>
   );
 }
 
@@ -103,10 +105,10 @@ export function PackagePricingCalculator({
     countries.some((country) => country.slug === initialCountry) ? initialCountry : "india",
   );
   const [indiaCurrency, setIndiaCurrency] = useState<"INR" | "USD">("INR");
-  const [userIdx, setUserIdx] = useState(0);
-  const [codeIdx, setCodeIdx] = useState(0);
-  const [visitorSiteIdx, setVisitorSiteIdx] = useState(0);
-  const [vehicleSiteIdx, setVehicleSiteIdx] = useState(0);
+  const [users, setUsers] = useState<number>(USER_COUNT.min);
+  const [codes, setCodes] = useState<number>(CODE_COUNT.min);
+  const [visitorSites, setVisitorSites] = useState<number>(SITE_COUNT.min);
+  const [vehicleSites, setVehicleSites] = useState<number>(SITE_COUNT.min);
 
   const currency = countrySlug === "india" ? indiaCurrency : "USD";
   const shownCountry = countries.find((country) => country.slug === countrySlug);
@@ -115,12 +117,12 @@ export function PackagePricingCalculator({
   const dims = packageDimensions(packageId);
   const qty = useMemo(
     () => ({
-      users: USER_STEPS[userIdx] ?? RATE_CARD.faceUsersBase,
-      codes: CODE_STEPS[codeIdx] ?? RATE_CARD.qrCodesBase,
-      visitorSites: SITE_STEPS[visitorSiteIdx] ?? 1,
-      vehicleSites: SITE_STEPS[vehicleSiteIdx] ?? 1,
+      users,
+      codes,
+      visitorSites,
+      vehicleSites,
     }),
-    [userIdx, codeIdx, visitorSiteIdx, vehicleSiteIdx],
+    [users, codes, visitorSites, vehicleSites],
   );
 
   const quote = useMemo(
@@ -132,17 +134,17 @@ export function PackagePricingCalculator({
   const hasCapacity =
     dims.users || dims.codes || dims.visitorSites || dims.vehicleSites;
   const atOnlineCap =
-    (dims.users && userIdx === USER_STEPS.length - 1) ||
-    (dims.codes && codeIdx === CODE_STEPS.length - 1) ||
-    (dims.visitorSites && visitorSiteIdx === SITE_STEPS.length - 1) ||
-    (dims.vehicleSites && vehicleSiteIdx === SITE_STEPS.length - 1);
+    (dims.users && users === USER_COUNT.max) ||
+    (dims.codes && codes === CODE_COUNT.max) ||
+    (dims.visitorSites && visitorSites === SITE_COUNT.max) ||
+    (dims.vehicleSites && vehicleSites === SITE_COUNT.max);
 
   function selectPackage(id: SolutionPackageId) {
     setPackageId(id);
-    setUserIdx(0);
-    setCodeIdx(0);
-    setVisitorSiteIdx(0);
-    setVehicleSiteIdx(0);
+    setUsers(USER_COUNT.min);
+    setCodes(CODE_COUNT.min);
+    setVisitorSites(SITE_COUNT.min);
+    setVehicleSites(SITE_COUNT.min);
   }
 
   const checkoutHref =
@@ -333,79 +335,27 @@ export function PackagePricingCalculator({
             </p>
             <div className="mt-4 space-y-5">
             {dims.users ? (
-              <label className="block">
-                <div className="mb-3 flex items-end justify-between gap-3">
-                  <span className="text-sm font-semibold text-[var(--navy)]">
-                    Face users
-                  </span>
-                  <span className="display text-2xl font-extrabold">
-                    {qty.users}
-                    <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
-                      users
-                    </span>
-                  </span>
-                </div>
-                <input
-                  className="range"
-                  type="range"
-                  min={0}
-                  max={USER_STEPS.length - 1}
-                  step={1}
-                  value={userIdx}
-                  onChange={(e) => setUserIdx(Number(e.target.value))}
-                  aria-label="Number of face users"
-                />
-                <div className="mt-2 flex justify-between text-[11px] font-medium text-[var(--steel)]">
-                  {USER_STEPS.map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className="hover:text-[var(--teal-deep)]"
-                      onClick={() => setUserIdx(stepIndex(USER_STEPS, n))}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-              </label>
+              <CapacitySlider
+                label="Face users"
+                value={qty.users}
+                unit="users"
+                min={USER_COUNT.min}
+                max={USER_COUNT.max}
+                onChange={setUsers}
+                ariaLabel="Number of face users"
+              />
             ) : null}
 
             {dims.codes ? (
-              <label className="block">
-                <div className="mb-3 flex items-end justify-between gap-3">
-                  <span className="text-sm font-semibold text-[var(--navy)]">
-                    QR checkpoint codes
-                  </span>
-                  <span className="display text-2xl font-extrabold">
-                    {qty.codes}
-                    <span className="ml-1 text-sm font-semibold text-[var(--steel)]">
-                      codes
-                    </span>
-                  </span>
-                </div>
-                <input
-                  className="range"
-                  type="range"
-                  min={0}
-                  max={CODE_STEPS.length - 1}
-                  step={1}
-                  value={codeIdx}
-                  onChange={(e) => setCodeIdx(Number(e.target.value))}
-                  aria-label="Number of QR codes"
-                />
-                <div className="mt-2 flex justify-between text-[11px] font-medium text-[var(--steel)]">
-                  {CODE_STEPS.map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className="hover:text-[var(--teal-deep)]"
-                      onClick={() => setCodeIdx(stepIndex(CODE_STEPS, n))}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-              </label>
+              <CapacitySlider
+                label="QR checkpoint codes"
+                value={qty.codes}
+                unit="codes"
+                min={CODE_COUNT.min}
+                max={CODE_COUNT.max}
+                onChange={setCodes}
+                ariaLabel="Number of QR codes"
+              />
             ) : null}
 
             {dims.visitorSites ? (
@@ -413,8 +363,9 @@ export function PackagePricingCalculator({
                 label="Visitor sites"
                 value={qty.visitorSites}
                 unit={qty.visitorSites === 1 ? "site" : "sites"}
-                index={visitorSiteIdx}
-                onIndexChange={setVisitorSiteIdx}
+                min={SITE_COUNT.min}
+                max={SITE_COUNT.max}
+                onChange={setVisitorSites}
                 ariaLabel="Number of visitor sites"
               />
             ) : null}
@@ -424,8 +375,9 @@ export function PackagePricingCalculator({
                 label="CCTV cameras (per site)"
                 value={qty.vehicleSites}
                 unit={qty.vehicleSites === 1 ? "camera" : "cameras"}
-                index={vehicleSiteIdx}
-                onIndexChange={setVehicleSiteIdx}
+                min={SITE_COUNT.min}
+                max={SITE_COUNT.max}
+                onChange={setVehicleSites}
                 ariaLabel="Number of CCTV cameras per site"
               />
             ) : null}

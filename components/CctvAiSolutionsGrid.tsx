@@ -36,7 +36,7 @@ export function CctvAiSolutionsGrid({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={cctvAiPosterPath(campaign.slug)}
-                alt={`${campaign.shortTitle} campaign`}
+                alt={`${campaign.shortTitle} — ${campaign.flow}`}
                 className={
                   compact
                     ? "aspect-[2/1] w-full object-cover"
