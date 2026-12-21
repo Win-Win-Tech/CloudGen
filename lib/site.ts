@@ -60,6 +60,7 @@ export const site = {
 
 /** Primary navigation for the public site. */
 export const nav = [
+  { href: "/", label: "Home" },
   { href: "/solutions", label: "Solutions" },
   { href: "/pricing", label: "Pricing" },
   { href: "/testimonials", label: "Customers" },
