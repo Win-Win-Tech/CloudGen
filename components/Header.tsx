@@ -7,6 +7,7 @@ import { useState } from "react";
 import { nav, site } from "@/lib/site";
 
 function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
