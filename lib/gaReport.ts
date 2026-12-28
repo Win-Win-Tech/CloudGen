@@ -1,4 +1,8 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
+import { googleServiceAccount } from "@/lib/googleServiceAccount";
+
+/** GA4 property behind the live G-XKMY6JJQ1T stream. */
+const DEFAULT_GA4_PROPERTY_ID = "504737819";
 
 export type GaRow = { label: string; value: number; extra?: string };
 
@@ -31,24 +35,12 @@ function propertyId() {
   const raw =
     process.env.GA4_PROPERTY_ID?.trim() ||
     process.env.GOOGLE_ANALYTICS_PROPERTY_ID?.trim() ||
-    "";
+    DEFAULT_GA4_PROPERTY_ID;
   return raw.replace(/^properties\//, "") || null;
 }
 
 function credentialsFromEnv(): object | null {
-  const raw = process.env.GA_SERVICE_ACCOUNT_JSON?.trim();
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as object;
-  } catch {
-    // Allow base64-encoded JSON (easier to paste into Vercel)
-    try {
-      const decoded = Buffer.from(raw, "base64").toString("utf8");
-      return JSON.parse(decoded) as object;
-    } catch {
-      return null;
-    }
-  }
+  return googleServiceAccount();
 }
 
 export function gaReportConfigured() {

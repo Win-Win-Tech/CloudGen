@@ -156,7 +156,8 @@ export async function runRankTracking(gsc: GscDailyReport | null): Promise<RankT
     };
   });
 
-  for (const row of rows) {
+  const hasLiveData = Boolean(gsc?.configured && !gsc.error);
+  for (const row of hasLiveData ? rows : []) {
     try {
       await sql(
         `INSERT INTO seo_rank_snapshots
@@ -199,12 +200,15 @@ export async function runRankTracking(gsc: GscDailyReport | null): Promise<RankT
     declined: rows.filter((row) => (row.change || 0) < -0.5).length,
     byRegion,
     rows,
-    notes: [
-      gsc?.configured
-        ? "Positions come from Search Console average positions for queries that already received impressions. Search Console data is typically 2–3 days delayed."
-        : "Search Console is not configured, so rank tracking has no live positions.",
-      "A positive change means the keyword moved closer to position 1.",
-      "A keyword with no matching Search Console query is stored as not yet visible.",
-    ],
+    notes: hasLiveData
+      ? [
+          `Rank tracking: ${rows.filter((row) => row.visible).length}/${rows.length} focus keyword(s) visible in Search Console (data is typically 2–3 days delayed).`,
+          "A positive change means the keyword moved closer to position 1.",
+        ]
+      : [
+          gsc?.error
+            ? "Rank tracking has no live positions until Search Console access is fixed."
+            : "Search Console is not configured, so rank tracking has no live positions.",
+        ],
   };
 }

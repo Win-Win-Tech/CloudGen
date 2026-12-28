@@ -1,5 +1,7 @@
 import { GoogleAuth } from "google-auth-library";
+import { googleServiceAccount } from "@/lib/googleServiceAccount";
 import { SEO_DIGEST_FOCUS_SEEDS } from "@/lib/seoKeywords";
+import { site } from "@/lib/site";
 
 export type GscQueryRow = {
   query: string;
@@ -106,28 +108,80 @@ const RELATED_STRONG_TOKENS = new Set([
 ]);
 
 export function gscCredentialsFromEnv(): object | null {
-  const raw = process.env.GA_SERVICE_ACCOUNT_JSON?.trim();
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as object;
-  } catch {
-    try {
-      const decoded = Buffer.from(raw, "base64").toString("utf8");
-      return JSON.parse(decoded) as object;
-    } catch {
-      return null;
-    }
-  }
+  return googleServiceAccount();
+}
+
+function siteHost() {
+  return new URL(site.url).hostname.toLowerCase();
+}
+
+function domainProperty() {
+  return `sc-domain:${siteHost().replace(/^www\./, "")}`;
 }
 
 /** Search Console property URL (must match GSC exactly). */
 export function gscSiteUrl() {
-  const fromEnv = process.env.GSC_SITE_URL?.trim();
-  if (fromEnv) return fromEnv;
-  // Default to the Search Console URL-prefix property that has the SEO
-  // service account (apex host + trailing slash). Override with GSC_SITE_URL
-  // if you use the www property or a Domain property instead.
-  return "https://cloudgentechnologies.com/";
+  return process.env.GSC_SITE_URL?.trim() || domainProperty();
+}
+
+/** True when a Search Console property contains the live site host. */
+export function gscPropertyCoversSite(property: string) {
+  const host = siteHost();
+  if (property.startsWith("sc-domain:")) {
+    const domain = property.slice("sc-domain:".length).toLowerCase();
+    return host === domain || host.endsWith(`.${domain}`);
+  }
+  try {
+    const url = new URL(property);
+    return url.protocol === "https:" && url.hostname.toLowerCase() === host && url.pathname === "/";
+  } catch {
+    return false;
+  }
+}
+
+export type GscProperty = {
+  siteUrl: string;
+  canWrite: boolean;
+  error?: string;
+};
+
+/** Pick a Search Console property the service account can use for the live host. */
+export async function resolveGscProperty(accessToken: string): Promise<GscProperty> {
+  const preferred = gscSiteUrl();
+  const res = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(20_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    siteEntry?: Array<{ siteUrl?: string; permissionLevel?: string }>;
+    error?: { message?: string };
+  };
+  if (!res.ok) {
+    return {
+      siteUrl: preferred,
+      canWrite: false,
+      error: `Search Console property lookup failed (${res.status}) ${body.error?.message || ""}`.trim(),
+    };
+  }
+  const usable = (body.siteEntry || []).filter(
+    (entry) => entry.siteUrl && entry.permissionLevel !== "siteUnverifiedUser",
+  );
+  const candidates = [preferred, domainProperty(), `${site.url.replace(/\/$/, "")}/`];
+  for (const candidate of candidates) {
+    const match = usable.find((entry) => entry.siteUrl === candidate);
+    if (match && gscPropertyCoversSite(candidate)) {
+      return {
+        siteUrl: candidate,
+        canWrite: match.permissionLevel === "siteOwner" || match.permissionLevel === "siteFullUser",
+      };
+    }
+  }
+  const email = googleServiceAccount()?.client_email || "the service account";
+  return {
+    siteUrl: domainProperty(),
+    canWrite: false,
+    error: `Add ${email} as a Full user on Search Console property ${domainProperty()} so the live ${siteHost()} pages can be inspected.`,
+  };
 }
 
 export function gscReportConfigured() {
@@ -423,7 +477,7 @@ async function fetchAllQueryPageRows(
  */
 export async function fetchGscDailyReport(): Promise<GscDailyReport> {
   const credentials = gscCredentialsFromEnv();
-  const siteUrl = gscSiteUrl();
+  let siteUrl = gscSiteUrl();
   const { startDate, endDate } = defaultDateRange();
 
   if (!credentials) {
@@ -452,6 +506,12 @@ export async function fetchGscDailyReport(): Promise<GscDailyReport> {
         endDate,
         error: "Could not obtain Search Console access token",
       });
+    }
+
+    const property = await resolveGscProperty(accessToken);
+    siteUrl = property.siteUrl;
+    if (property.error) {
+      return emptyReport({ configured: true, siteUrl, startDate, endDate, error: property.error });
     }
 
     const [totalsRes, queries, pages, queryPages] = await Promise.all([

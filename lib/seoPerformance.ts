@@ -1,4 +1,6 @@
+import { GoogleAuth } from "google-auth-library";
 import { fetchGaDailyReport, gaReportConfigured } from "@/lib/gaReport";
+import { googleServiceAccount } from "@/lib/googleServiceAccount";
 import {
   fetchGscDailyReport,
   gscReportConfigured,
@@ -33,9 +35,27 @@ async function pagespeed(url: string) {
   endpoint.searchParams.set("url", url);
   endpoint.searchParams.set("strategy", "mobile");
   endpoint.searchParams.set("category", "performance");
-  if (key) endpoint.searchParams.set("key", key);
-  const res = await fetch(endpoint, { signal: AbortSignal.timeout(40_000) });
+  const headers: Record<string, string> = {};
+  const account = key ? null : googleServiceAccount();
+  if (key) {
+    endpoint.searchParams.set("key", key);
+  } else if (account) {
+    const client = await new GoogleAuth({ credentials: account, scopes: ["openid"] }).getClient();
+    const tokenRes = await client.getAccessToken();
+    const token = typeof tokenRes === "string" ? tokenRes : tokenRes?.token;
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetch(endpoint, { headers, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) {
+    if (account && res.status === 403) {
+      return {
+        url,
+        error: `Enable the PageSpeed Insights API in Google Cloud project ${account.project_id || "for the service account"}, or set PAGESPEED_API_KEY.`,
+      };
+    }
+    if (!key && res.status === 429) {
+      return { url, error: "PageSpeed quota exceeded — set PAGESPEED_API_KEY." };
+    }
     return { url, error: `PageSpeed HTTP ${res.status}` };
   }
   const json = (await res.json()) as {
