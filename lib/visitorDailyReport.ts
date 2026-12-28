@@ -6,6 +6,7 @@
 
 import type { GaRow, GaVisitorReport } from "@/lib/gaReport";
 import { formatDuration, formatPct } from "@/lib/gaReport";
+import { gaRegionLine, groupGaCountries } from "@/lib/gaRegions";
 import { dailyDigestRecipients, dailyEmailCc, sendSimpleEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
@@ -105,6 +106,21 @@ function listText(rows: GaRow[], empty: string) {
   return rows.map((row) => `- ${row.label}: ${row.value}`);
 }
 
+function regionText(rows: GaRow[], empty: string) {
+  if (!rows.length) return [empty];
+  return groupGaCountries(rows).map((group) => `- ${gaRegionLine(group)}`);
+}
+
+function regionChart(rows: GaRow[], empty: string) {
+  if (!rows.length) return barChart(rows, empty);
+  return groupGaCountries(rows)
+    .map(
+      (group) =>
+        `<div style="margin:10px 0 2px;font-size:13px;font-weight:700;color:#0b3a2e">${escapeHtml(group.region)} · ${group.total}</div>${barChart(group.countries, empty)}`,
+    )
+    .join("");
+}
+
 export function formatVisitorDailyReport(report: GaVisitorReport) {
   const date = istDateLabel();
   const generated = istNowLabel();
@@ -138,7 +154,7 @@ export function formatVisitorDailyReport(report: GaVisitorReport) {
     "Source: Google Analytics. This includes visitors who did not start a chat.",
     "",
     "Today so far",
-    `- Active users: ${today.activeUsers} (${deltaLabel(today.activeUsers, yesterday.activeUsers)})`,
+    `- Users: ${today.activeUsers} (${deltaLabel(today.activeUsers, yesterday.activeUsers)})`,
     `- Sessions: ${today.sessions}`,
     `- Page views: ${today.screenPageViews}`,
     `- Engaged sessions: ${today.engagedSessions}`,
@@ -146,12 +162,15 @@ export function formatVisitorDailyReport(report: GaVisitorReport) {
     `- Bounce rate: ${formatPct(today.bounceRate)}`,
     "",
     "Yesterday",
-    `- Active users: ${yesterday.activeUsers}`,
+    `- Users: ${yesterday.activeUsers}`,
     `- Sessions: ${yesterday.sessions}`,
     `- Page views: ${yesterday.screenPageViews}`,
     "",
+    "Last 30 minutes (page views)",
+    ...regionText(report.realtime, "No page views in the last 30 minutes."),
+    "",
     "Countries today",
-    ...listText(report.countries, "No country rows yet for today."),
+    ...regionText(report.countries, "No country rows yet for today."),
     "",
     "Cities today",
     ...listText(report.cities, "No city rows yet for today."),
@@ -202,8 +221,10 @@ export function formatVisitorDailyReport(report: GaVisitorReport) {
               </tr>
               <tr>
                 <td style="padding:8px 28px 6px">
-                  <h3 style="margin:12px 0 8px;font-size:16px">Countries visiting today</h3>
-                  ${barChart(report.countries, "No country visits recorded yet today.")}
+                  <h3 style="margin:12px 0 8px;font-size:16px">Last 30 minutes (page views)</h3>
+                  ${regionChart(report.realtime, "No page views in the last 30 minutes.")}
+                  <h3 style="margin:18px 0 8px;font-size:16px">Countries visiting today</h3>
+                  ${regionChart(report.countries, "No country visits recorded yet today.")}
                 </td>
               </tr>
               <tr>
@@ -230,7 +251,7 @@ export function formatVisitorDailyReport(report: GaVisitorReport) {
                   ${barChart(report.channels, "No channel rows yet today.")}
                   <h3 style="margin:18px 0 8px;font-size:16px">Devices today</h3>
                   ${barChart(report.devices, "No device rows yet today.")}
-                  <p style="margin:16px 0 0;color:#5c6b7a;font-size:12px">Today is still in progress. Yesterday: ${yesterday.activeUsers} users, ${yesterday.sessions} sessions, average visit ${escapeHtml(formatDuration(yesterday.averageSessionDurationSec))}, bounce rate ${escapeHtml(formatPct(yesterday.bounceRate))}. Engaged sessions today: ${today.engagedSessions}. Average visit today: ${escapeHtml(formatDuration(today.averageSessionDurationSec))}.</p>
+                  <p style="margin:16px 0 0;color:#5c6b7a;font-size:12px">Today is still in progress, and Google Analytics can take a few hours to add visits to the daily totals. Yesterday: ${yesterday.activeUsers} users, ${yesterday.sessions} sessions, average visit ${escapeHtml(formatDuration(yesterday.averageSessionDurationSec))}, bounce rate ${escapeHtml(formatPct(yesterday.bounceRate))}. Engaged sessions today: ${today.engagedSessions}. Average visit today: ${escapeHtml(formatDuration(today.averageSessionDurationSec))}.</p>
                 </td>
               </tr>
             </table>

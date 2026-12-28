@@ -6,7 +6,7 @@ import { WhatsAppChat } from "@/components/WhatsAppChat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { TawkTo } from "@/components/TawkTo";
-import { GA_ID } from "@/lib/analytics";
+import { GA_ID, gaBootstrapScript } from "@/lib/analytics";
 import { homeFaqJsonLd, homeServiceListJsonLd } from "@/lib/homeSeo";
 import { absoluteUrl } from "@/lib/seo";
 import { PRIMARY_META_KEYWORDS } from "@/lib/seoKeywords";
@@ -229,15 +229,7 @@ export default function RootLayout({
         />
         <script
           id="google-tag-gtag"
-          dangerouslySetInnerHTML={{
-            __html: `
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = gtag;
-gtag('js', new Date());
-gtag('config', '${GA_ID}');
-`,
-          }}
+          dangerouslySetInnerHTML={{ __html: gaBootstrapScript() }}
         />
         {/* Official Tawk embed in <head> so worldwide visitors register ASAP.
             Country Restriction must stay OFF (see /api/cron/tawk-global). */}

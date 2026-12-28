@@ -38,6 +38,7 @@ export async function GET(req: Request) {
         pages: [],
         channels: [],
         devices: [],
+        realtime: [],
       };
 
   let mail: { sent: boolean; provider: string } = {
@@ -56,6 +57,7 @@ export async function GET(req: Request) {
       today: report.today,
       yesterday: report.yesterday,
       countries: report.countries,
+      realtime: report.realtime,
       pages: report.pages.slice(0, 5),
     },
     mail,
