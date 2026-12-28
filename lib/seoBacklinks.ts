@@ -90,9 +90,7 @@ async function dataForSeoSummary() {
 
 export async function runBacklinkAnalysis(): Promise<BacklinkReport> {
   const day = new Date().toISOString().slice(0, 10);
-  const notes = [
-    "Referral domains are sites that sent visits in GA4. A full backlink index needs DataForSEO credentials.",
-  ];
+  const notes: string[] = [];
   const rows: BacklinkRow[] = [];
 
   if (gaReportConfigured()) {
@@ -101,8 +99,12 @@ export async function runBacklinkAnalysis(): Promise<BacklinkReport> {
     for (const source of ga.rows) {
       rows.push({ domain: source.domain, source: "ga4-referral", sessions: source.sessions });
     }
-    if (!ga.error && !rows.length) {
-      notes.push("GA4 recorded no referral visits in the last 7 days.");
+    if (!ga.error) {
+      notes.push(
+        rows.length
+          ? `GA4 recorded visits from ${rows.length} referral domain(s) in the last 7 days.`
+          : "GA4 recorded no referral visits in the last 7 days.",
+      );
     }
   } else {
     notes.push("GA4 is not configured, so referral domains were not read.");

@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { fetchGscDailyReport, gscReportConfigured } from "@/lib/gscReport";
-import { pingIndexNow } from "@/lib/indexNow";
+import { indexNowConfigured, pingIndexNow } from "@/lib/indexNow";
 import { dailyDigestRecipients, dailyEmailCc, mailConfigured, sendSimpleEmail } from "@/lib/mail";
 import { runAiVisibility } from "@/lib/seoAiVisibility";
 import { runBacklinkAnalysis } from "@/lib/seoBacklinks";
@@ -252,22 +252,32 @@ export async function runSeoPipeline(
         }
       : await runPerformanceMonitor(gsc);
   issues.push(...performance.issues);
-  if ("pagespeed" in performance && performance.pagespeed?.error) {
-    notes.push(`PageSpeed: ${performance.pagespeed.error}`);
+  if ("pagespeed" in performance) {
+    const speed = performance.pagespeed;
+    if (speed?.error) notes.push(`PageSpeed: ${speed.error}`);
+    else if (speed?.performance !== undefined) notes.push(`PageSpeed mobile score: ${speed.performance}.`);
+    if ("yesterdayUsers" in performance && performance.yesterdayUsers !== undefined) {
+      notes.push(`GA4 users yesterday: ${performance.yesterdayUsers} · last 7 days: ${performance.last7Users ?? 0}.`);
+    }
+    if ("gscImpressions" in performance && performance.gscImpressions !== undefined) {
+      notes.push(`Search Console last 28 days: ${performance.gscClicks ?? 0} click(s), ${performance.gscImpressions} impression(s).`);
+    }
   }
 
   const emptyCompetitors = {
     checked: 0,
     pages: [],
     gaps: [],
-    notes: ["Index mode skipped competitor keyword research."],
+    notes: [
+      "Competitor research, backlinks, rank tracking and AI visibility run in the daily full and monitor SEO reports.",
+    ],
   };
   const emptyBacklinks = {
     configured: false,
     rows: [],
     newDomains: [],
     lostDomains: [],
-    notes: ["Index mode skipped backlink analysis."],
+    notes: [] as string[],
   };
   const emptyRanks = {
     tracked: 0,
@@ -276,14 +286,14 @@ export async function runSeoPipeline(
     declined: 0,
     byRegion: {},
     rows: [],
-    notes: ["Index mode skipped rank tracking."],
+    notes: [] as string[],
   };
   const emptyAi = {
     configured: false,
     checked: 0,
     mentions: 0,
     rows: [],
-    notes: ["Index mode skipped AI visibility."],
+    notes: [] as string[],
   };
 
   const [competitors, backlinks, ranks, aiVisibility] =
@@ -345,17 +355,25 @@ export async function runSeoPipeline(
     ...international.sampleUrls.slice(0, 20),
     ...(content.dailyBlog.slug ? [absoluteUrl(`/blog/${content.dailyBlog.slug}`)] : []),
   ];
-  try {
-    const ping = await pingIndexNow(pingUrls);
-    indexNowSubmitted = ping.submitted;
-    if (ping.skipped) notes.push("IndexNow skipped — set INDEXNOW_KEY to ping Bing and partners.");
-    else if (ping.ok) notes.push(`IndexNow accepted ${ping.submitted} URL(s).`);
-    else notes.push(`IndexNow returned HTTP ${"status" in ping ? ping.status : "error"}.`);
-  } catch (err) {
-    notes.push(err instanceof Error ? err.message : "IndexNow ping failed");
+  if (!indexNowConfigured()) {
+    notes.push("IndexNow skipped — set INDEXNOW_KEY (8–128 letters, digits or dashes) to ping Bing and partners.");
+  } else if (mode !== "full") {
+    notes.push("IndexNow is enabled and is sent once a day by the full SEO run.");
+  } else {
+    try {
+      const ping = await pingIndexNow(pingUrls);
+      if (ping.ok) {
+        indexNowSubmitted = ping.submitted;
+        notes.push(`IndexNow accepted ${ping.submitted} URL(s).`);
+      } else {
+        notes.push(`IndexNow returned HTTP ${"status" in ping ? ping.status : "error"}.`);
+      }
+    } catch (err) {
+      notes.push(err instanceof Error ? err.message : "IndexNow ping failed");
+    }
   }
 
-  if (!gscReportConfigured()) {
+  if (mode === "monitor" && !gscReportConfigured()) {
     notes.push("Search Console credentials are missing, so Google inspect/submit stayed off.");
   }
   if (international.missingCount) {

@@ -11,6 +11,7 @@ import {
   gscCredentialsFromEnv,
   gscReportConfigured,
   gscSiteUrl,
+  resolveGscProperty,
 } from "@/lib/gscReport";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -64,7 +65,6 @@ const CORE_PATHS = [
   "/campaigns/cctv-ai",
 ];
 
-const GSC_READ = "https://www.googleapis.com/auth/webmasters.readonly";
 const GSC_WRITE = "https://www.googleapis.com/auth/webmasters";
 
 function normalizeUrl(raw: string) {
@@ -155,24 +155,19 @@ function dayIndex(d = new Date()) {
   return Math.floor((now - start) / 86_400_000);
 }
 
-async function gscToken(write: boolean) {
+async function gscToken() {
   const credentials = gscCredentialsFromEnv();
   if (!credentials) return null;
   const auth = new GoogleAuth({
     credentials,
-    scopes: write ? [GSC_WRITE] : [GSC_READ],
+    scopes: [GSC_WRITE],
   });
   const client = await auth.getClient();
   const tokenRes = await client.getAccessToken();
   return typeof tokenRes === "string" ? tokenRes : tokenRes?.token || null;
 }
 
-async function submitSitemap(sitemapUrl: string) {
-  const token = await gscToken(true);
-  if (!token) {
-    return { ok: false as const, error: "Search Console is not configured" };
-  }
-  const siteUrl = gscSiteUrl();
+async function submitSitemap(sitemapUrl: string, token: string, siteUrl: string) {
   const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   const res = await fetch(endpoint, {
     method: "PUT",
@@ -189,9 +184,7 @@ async function submitSitemap(sitemapUrl: string) {
   return { ok: true as const };
 }
 
-async function inspectUrl(inspectionUrl: string) {
-  const token = await gscToken(false);
-  if (!token) return null;
+async function inspectUrl(inspectionUrl: string, token: string, siteUrl: string) {
   const res = await fetch(
     "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
     {
@@ -202,7 +195,7 @@ async function inspectUrl(inspectionUrl: string) {
       },
       body: JSON.stringify({
         inspectionUrl,
-        siteUrl: gscSiteUrl(),
+        siteUrl,
       }),
       signal: AbortSignal.timeout(20_000),
     },
@@ -481,47 +474,79 @@ export async function runSeoIndexFix(): Promise<IndexFixReport> {
   const sitemapHealthy = !issues.some(
     (issue) => issue.code === "sitemap_missing" || issue.url === sitemapUrl,
   );
-  if (gscReportConfigured() && sitemapHealthy) {
-    const submitted = await submitSitemap(sitemapUrl).catch((err: unknown) => ({
-      ok: false as const,
-      error: err instanceof Error ? err.message : "sitemap submit failed",
-    }));
-    sitemapSubmitted = submitted.ok;
-    if (!submitted.ok) {
-      sitemapSubmitError = submitted.error;
-      notes.push(
-        "Sitemap resubmit needs the service account as a Full user on the Search Console property, plus the Search Console API write scope.",
-      );
-    } else {
-      notes.push("Resubmitted sitemap.xml to Google Search Console.");
+  let gsc: { token: string; siteUrl: string; canWrite: boolean } | null = null;
+  if (gscReportConfigured()) {
+    try {
+      const token = await gscToken();
+      if (!token) throw new Error("Could not obtain Search Console access token");
+      const property = await resolveGscProperty(token);
+      if (property.error) {
+        sitemapSubmitError = property.error;
+        notes.push(property.error);
+      } else {
+        gsc = { token, siteUrl: property.siteUrl, canWrite: property.canWrite };
+      }
+    } catch (err) {
+      sitemapSubmitError = err instanceof Error ? err.message : "Search Console login failed";
+      notes.push(`Search Console connection failed: ${sitemapSubmitError}`);
     }
-  } else if (!gscReportConfigured()) {
+  } else {
     notes.push("Search Console is not configured — on-site scan ran without Google inspect/submit.");
   }
 
+  if (gsc && sitemapHealthy) {
+    const submitted = gsc.canWrite
+      ? await submitSitemap(sitemapUrl, gsc.token, gsc.siteUrl).catch((err: unknown) => ({
+          ok: false as const,
+          error: err instanceof Error ? err.message : "sitemap submit failed",
+        }))
+      : {
+          ok: false as const,
+          error: `Service account needs Full access on ${gsc.siteUrl} to resubmit the sitemap.`,
+        };
+    sitemapSubmitted = submitted.ok;
+    if (!submitted.ok) {
+      sitemapSubmitError = submitted.error;
+      notes.push(submitted.error);
+    } else {
+      notes.push(`Resubmitted sitemap.xml to Google Search Console (${gsc.siteUrl}).`);
+    }
+  }
+
   let inspected = 0;
-  if (gscReportConfigured()) {
+  if (gsc) {
+    const { token, siteUrl } = gsc;
     const inspectList = [
       ...CORE_PATHS.map((path) => absoluteUrl(path)),
       ...issues.slice(0, 5).map((issue) => issue.url),
     ]
       .filter((url, i, arr) => arr.indexOf(url) === i)
-      .slice(0, 12);
+      .slice(0, 13);
 
-    for (const url of inspectList) {
-      const inspection = await inspectUrl(url).catch((err: unknown) => ({
-        error: err instanceof Error ? err.message : "inspect failed",
-      }));
-      inspected += 1;
-      if (!inspection || "error" in inspection) {
-        if (inspection && "error" in inspection && inspected === 1) {
-          notes.push(inspection.error || "URL Inspection unavailable");
-        }
+    // Each inspection takes several seconds; run them together to stay inside the proxy timeout.
+    const inspections = await Promise.all(
+      inspectList.map(async (url) => ({
+        url,
+        inspection: await inspectUrl(url, token, siteUrl).catch((err: unknown) => ({
+          error: err instanceof Error ? err.message : "inspect failed",
+        })),
+      })),
+    );
+
+    let indexedCount = 0;
+    let inspectError = "";
+    for (const { url, inspection } of inspections) {
+      if ("error" in inspection) {
+        inspectError ||= inspection.error || "URL Inspection unavailable";
         continue;
       }
+      inspected += 1;
       const coverage = inspection.result.coverageState || "";
       const googleCanonical = inspection.result.googleCanonical || "";
-      const indexed = /submitted and indexed|indexed/i.test(coverage);
+      const indexed =
+        inspection.result.verdict === "PASS" ||
+        (/indexed/i.test(coverage) && !/not indexed/i.test(coverage));
+      if (indexed) indexedCount += 1;
       if (coverage && !indexed) {
         issues.push({
           url,
@@ -542,6 +567,8 @@ export async function runSeoIndexFix(): Promise<IndexFixReport> {
         });
       }
     }
+    notes.push(`Google URL Inspection: ${indexedCount}/${inspected} checked page(s) indexed.`);
+    if (inspectError) notes.push(`URL Inspection error: ${inspectError}`);
   }
 
   const report: IndexFixReport = {
