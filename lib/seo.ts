@@ -26,6 +26,14 @@ export type BlogPost = {
   keywords: string[];
   relatedSlugs: string[];
   sections: SeoSection[];
+  image?: { src: string; alt: string };
+  editorial?: {
+    solutionId: string;
+    countrySlug: string;
+    format: string;
+    takeaways: string[];
+    faqs: { q: string; a: string }[];
+  };
 };
 
 export const PRODUCT_PILLARS: ProductPillar[] = [

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import {
+  legacyBlogCutoff,
   listDailyBlogPosts,
   recentSynthesizedDailyBlogs,
 } from "@/lib/dailyBlog";
@@ -84,14 +85,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  const dailyRows = await listDailyBlogPosts(120).catch(() => []);
+  const dailyRows = await listDailyBlogPosts(1000).catch(() => []);
   const dailyFromDb = dailyRows.map((p) => ({
     url: absoluteUrl(`/blog/${p.slug}`),
     lastModified: new Date(p.date),
     changeFrequency: "weekly" as const,
     priority: 0.8,
+    ...(p.image ? { images: [absoluteUrl(p.image.src)] } : {}),
   }));
-  const dailySynthesized = recentSynthesizedDailyBlogs(28).map((p) => ({
+  const dailySynthesized = recentSynthesizedDailyBlogs(28, await legacyBlogCutoff()).map((p) => ({
     url: absoluteUrl(`/blog/${p.slug}`),
     lastModified: new Date(p.date),
     changeFrequency: "weekly" as const,

@@ -1,4 +1,14 @@
 import {
+  BLOG_PIPELINE,
+  blogDateKey,
+  firstPipelineDate,
+  parseBlogMeta,
+  pipelineSolutionId,
+  publishDailyBlogs,
+  publishedBlogsFor,
+} from "@/lib/blogPipeline/pipeline";
+import { ensureBlogStore, persistBlogRow } from "@/lib/blogPipeline/store";
+import {
   CAMPAIGN_SOLUTIONS,
   type CampaignSolutionId,
 } from "@/lib/campaignSolutions";
@@ -33,6 +43,10 @@ export type DailyBlogRow = {
   youtube_video_id: string | null;
   campaign_theme: string | null;
   created_at: string;
+  image_path?: string | null;
+  image_alt?: string | null;
+  pipeline?: string | null;
+  meta_json?: string | null;
 };
 
 function parseJsonArray<T>(raw: string, fallback: T[]): T[] {
@@ -45,7 +59,22 @@ function parseJsonArray<T>(raw: string, fallback: T[]): T[] {
 }
 
 export function rowToBlogPost(row: DailyBlogRow): BlogPost {
+  const meta = row.pipeline === BLOG_PIPELINE ? parseBlogMeta(row.meta_json) : null;
   return {
+    ...(row.image_path
+      ? { image: { src: row.image_path, alt: row.image_alt || row.title } }
+      : {}),
+    ...(meta
+      ? {
+          editorial: {
+            solutionId: pipelineSolutionId(row.solution_id),
+            countrySlug: row.region,
+            format: meta.format ?? "",
+            takeaways: meta.takeaways ?? [],
+            faqs: meta.faqs ?? [],
+          },
+        }
+      : {}),
     slug: row.slug,
     title: row.title,
     description: row.description,
@@ -201,12 +230,14 @@ export async function attachDailyBlogSocialIds(opts: {
      WHERE slug = $1`,
     [opts.slug, opts.facebookPostId ?? null, opts.youtubeVideoId ?? null],
   );
+  await persistBlogRow(opts.slug);
 }
 
 export async function listDailyBlogPosts(limit = 90): Promise<BlogPost[]> {
+  await ensureBlogStore();
   const rows = await sql<DailyBlogRow>(
     `SELECT * FROM daily_blog_posts
-     ORDER BY date_key DESC
+     ORDER BY date_key DESC, created_at DESC
      LIMIT $1`,
     [limit],
   );
@@ -216,6 +247,7 @@ export async function listDailyBlogPosts(limit = 90): Promise<BlogPost[]> {
 export async function getDailyBlogPost(
   slug: string,
 ): Promise<BlogPost | undefined> {
+  await ensureBlogStore();
   const rows = await sql<DailyBlogRow>(
     `SELECT * FROM daily_blog_posts WHERE slug = $1 LIMIT 1`,
     [slug],
@@ -243,8 +275,13 @@ export function synthesizeDailyBlogFromSlug(slug: string): BlogPost | undefined 
   return buildDailyBlogContent(pack);
 }
 
-/** Recent deterministic daily guides (works even without DATABASE_URL). */
-export function recentSynthesizedDailyBlogs(days = 28): BlogPost[] {
+/** Legacy guides stop on the first day the blog pipeline published. */
+export async function legacyBlogCutoff() {
+  return (await firstPipelineDate().catch(() => null)) ?? blogDateKey();
+}
+
+/** Recent legacy daily guides from before the blog pipeline started. */
+export function recentSynthesizedDailyBlogs(days = 28, before = blogDateKey()): BlogPost[] {
   const out: BlogPost[] = [];
   const start = new Date();
   for (let i = 0; i < days; i++) {
@@ -256,15 +293,27 @@ export function recentSynthesizedDailyBlogs(days = 28): BlogPost[] {
         12,
       ),
     );
+    if (d.toISOString().slice(0, 10) >= before) continue;
     out.push(buildDailyBlogContent(getSolutionsCampaignPack(d)));
   }
   return out;
 }
 
+/** Where a legacy daily slug from the pipeline era should point. */
+export async function legacyBlogRedirect(slug: string): Promise<string | null> {
+  const match = DAILY_SLUG_RE.exec(slug);
+  if (!match) return null;
+  const dateKey = match[1]!;
+  if (dateKey < (await legacyBlogCutoff())) return null;
+  if (await getDailyBlogPost(slug).catch(() => undefined)) return null;
+  const posts = await publishedBlogsFor(dateKey).catch(() => []);
+  return posts[0] ? `/blog/${posts[0].slug}` : "/blog";
+}
+
 /** Static guides + auto daily posts (daily first when dates collide). */
 export async function getAllBlogPosts(): Promise<BlogPost[]> {
-  const daily = await listDailyBlogPosts(120).catch(() => [] as BlogPost[]);
-  const synthesized = recentSynthesizedDailyBlogs(28);
+  const daily = await listDailyBlogPosts(240).catch(() => [] as BlogPost[]);
+  const synthesized = recentSynthesizedDailyBlogs(28, await legacyBlogCutoff());
   const bySlug = new Map<string, BlogPost>();
   for (const post of BLOG_POSTS) bySlug.set(post.slug, post);
   for (const post of synthesized) bySlug.set(post.slug, post);
@@ -278,19 +327,29 @@ export async function getBlogPostMerged(
   const daily = await getDailyBlogPost(slug).catch(() => undefined);
   if (daily) return daily;
   const synthesized = synthesizeDailyBlogFromSlug(slug);
-  if (synthesized) return synthesized;
+  if (synthesized && synthesized.date < (await legacyBlogCutoff())) return synthesized;
   return BLOG_POSTS.find((p) => p.slug === slug);
 }
 
-/** Ensure today's post exists (safe to call from page renders / cron). */
-export async function ensureTodaysDailyBlog(date = new Date()) {
-  const pack = getSolutionsCampaignPack(date);
-  try {
-    return await upsertDailyBlog(pack);
-  } catch {
-    // Ephemeral / missing DB — still return deterministic content for SEO pages.
-    return buildDailyBlogContent(pack);
+/**
+ * Return today's blog pipeline post, creating the day's posts if n8n has not.
+ * With `fallbackAfterHourIst`, creation waits until that hour so n8n runs first.
+ */
+export async function ensureTodaysDailyBlog(
+  date = new Date(),
+  opts: { fallbackAfterHourIst?: number; source?: string } = {},
+): Promise<BlogPost | undefined> {
+  const dateKey = blogDateKey(date);
+  let posts = await publishedBlogsFor(dateKey);
+  if (!posts.length) {
+    const istHour = new Date(date.getTime() + 330 * 60_000).getUTCHours();
+    if (opts.fallbackAfterHourIst !== undefined && istHour < opts.fallbackAfterHourIst) {
+      return undefined;
+    }
+    await publishDailyBlogs({ dateKey, source: opts.source ?? "website" });
+    posts = await publishedBlogsFor(dateKey);
   }
+  return posts[0] ? getDailyBlogPost(posts[0].slug) : undefined;
 }
 
 export function upcomingSequencePreview(days = 8) {

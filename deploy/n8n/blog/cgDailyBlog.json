@@ -1,0 +1,319 @@
+{
+  "id": "cgDailyBlog",
+  "name": "CloudGen daily blog pipeline",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1",
+      "name": "Every day at 6:30 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b0",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__CLOUDGEN_SITE_URL__/api/cron/blog-daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __CLOUDGEN_CRON_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ step: 'plan', count: Number('__DAILY_BLOG_COUNT__') }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b2",
+      "name": "Plan solutions and countries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__CLOUDGEN_SITE_URL__/api/cron/blog-daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __CLOUDGEN_CRON_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ step: 'draft', count: Number('__DAILY_BLOG_COUNT__'), slots: $json.slots, includePrompt: __OPENAI_ENABLED__ }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b3",
+      "name": "Draft distinct articles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const key = \"__OPENAI_API_KEY__\";\nconst model = \"__OPENAI_MODEL__\";\nconst input = $input.first().json;\nconst drafts = [];\nfor (const draft of input.drafts || []) {\n  const { aiPrompt, ...rest } = draft;\n  if (key && aiPrompt) {\n    try {\n      const res = await this.helpers.httpRequest({\n        method: \"POST\",\n        url: \"https://api.openai.com/v1/chat/completions\",\n        headers: { Authorization: \"Bearer \" + key, \"Content-Type\": \"application/json\" },\n        body: {\n          model,\n          temperature: 0.8,\n          response_format: { type: \"json_object\" },\n          messages: [\n            { role: \"system\", content: aiPrompt.system },\n            { role: \"user\", content: aiPrompt.user },\n          ],\n        },\n        json: true,\n        timeout: 90000,\n      });\n      const content = res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content;\n      if (content) rest.aiResponse = content;\n    } catch (err) {\n      rest.aiError = String(err && err.message ? err.message : err).slice(0, 200);\n    }\n  }\n  drafts.push(rest);\n}\nreturn [{ json: { dateKey: input.dateKey, drafts } }];"
+      },
+      "id": "b4",
+      "name": "AI editorial rewrite (optional)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__CLOUDGEN_SITE_URL__/api/cron/blog-daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __CLOUDGEN_CRON_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ step: 'publish', count: Number('__DAILY_BLOG_COUNT__'), drafts: $json.drafts, source: 'n8n' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b5",
+      "name": "Publish posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__CLOUDGEN_SITE_URL__/api/cron/blog-daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __CLOUDGEN_CRON_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ step: 'verify' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b6",
+      "name": "Verify pages and images",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nconst published = $('Publish posts').first().json;\nif (!published.posts || !published.posts.length) {\n  throw new Error(\"No blog posts were published for \" + published.dateKey);\n}\nif (!result.ok) {\n  const failed = (result.results || []).filter((r) => !r.ok).map((r) => r.slug + \" page=\" + r.pageStatus + \" image=\" + r.imageStatus);\n  throw new Error(\"Blog verification failed: \" + failed.join(\"; \"));\n}\nreturn [{ json: { dateKey: published.dateKey, created: published.created, posts: published.posts, coverage: published.coverage } }];"
+      },
+      "id": "b7",
+      "name": "Check results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "__CLOUDGEN_SITE_URL__/api/cron/blog-daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer __CLOUDGEN_CRON_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ step: 'report', created: $json.created }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b8",
+      "name": "Notify search engines and email report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every day at 6:30 IST": {
+      "main": [
+        [
+          {
+            "node": "Plan solutions and countries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Plan solutions and countries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan solutions and countries": {
+      "main": [
+        [
+          {
+            "node": "Draft distinct articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft distinct articles": {
+      "main": [
+        [
+          {
+            "node": "AI editorial rewrite (optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI editorial rewrite (optional)": {
+      "main": [
+        [
+          {
+            "node": "Publish posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish posts": {
+      "main": [
+        [
+          {
+            "node": "Verify pages and images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify pages and images": {
+      "main": [
+        [
+          {
+            "node": "Check results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check results": {
+      "main": [
+        [
+          {
+            "node": "Notify search engines and email report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true
+  }
+}

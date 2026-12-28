@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import {
   attachDailyBlogSocialIds,
-  upsertDailyBlog,
+  ensureTodaysDailyBlog,
 } from "@/lib/dailyBlog";
+import { absoluteUrl } from "@/lib/seo";
 import {
   facebookPageConfigured,
   postToFacebookPage,
@@ -40,8 +41,19 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const pack = getSolutionsCampaignPack();
-  const blog = await upsertDailyBlog(pack);
+  const basePack = getSolutionsCampaignPack();
+  const blog = await ensureTodaysDailyBlog(new Date(), { source: "solutions-campaign" });
+  if (!blog) {
+    return NextResponse.json({ ok: false, error: "Daily blog was not created" }, { status: 500 });
+  }
+  const blogUrl = absoluteUrl(`/blog/${blog.slug}`);
+  const pack = {
+    ...basePack,
+    blogSlug: blog.slug,
+    blogUrl,
+    facebookMessage: basePack.facebookMessage.replaceAll(basePack.blogUrl, blogUrl),
+    youtubeDescription: basePack.youtubeDescription.replaceAll(basePack.blogUrl, blogUrl),
+  };
   const youtubeTags = pack.hashtags.map((t) => t.replace(/^#/, ""));
 
   const [facebookRaw, youtube] = await Promise.all([
