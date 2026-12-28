@@ -87,7 +87,7 @@ export async function GET(req: Request) {
           propertyId: site.tawkPropertyId,
           widgetId: site.tawkWidgetId,
         }),
-    ensureTodaysDailyBlog().catch((err: unknown) => ({
+    ensureTodaysDailyBlog(new Date(), { source: "seo-daily" }).catch((err: unknown) => ({
       error: err instanceof Error ? err.message : "daily blog upsert failed",
     })),
     runSeoIndexFix().catch((err: unknown) => ({

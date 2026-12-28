@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlogCard } from "@/components/BlogCard";
 import { ensureTodaysDailyBlog, getAllBlogPosts } from "@/lib/dailyBlog";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { absoluteUrl } from "@/lib/seo";
@@ -13,9 +14,23 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/blog") },
 };
 
-export default async function BlogIndexPage() {
-  await ensureTodaysDailyBlog().catch(() => undefined);
-  const posts = await getAllBlogPosts();
+const PAGE_SIZE = 24;
+const FIRST_PAGE = 22;
+
+export default async function BlogIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  await ensureTodaysDailyBlog(new Date(), { fallbackAfterHourIst: 11, source: "blog-page" }).catch(
+    () => undefined,
+  );
+  const all = await getAllBlogPosts();
+  const pages = all.length <= FIRST_PAGE ? 1 : 1 + Math.ceil((all.length - FIRST_PAGE) / PAGE_SIZE);
+  const requested = Number((await searchParams).page) || 1;
+  const page = Math.min(Math.max(1, Math.floor(requested)), pages);
+  const start = page === 1 ? 0 : FIRST_PAGE + (page - 2) * PAGE_SIZE;
+  const posts = all.slice(start, start + (page === 1 ? FIRST_PAGE : PAGE_SIZE));
 
   return (
     <div className="pb-10">
@@ -26,10 +41,10 @@ export default async function BlogIndexPage() {
             SmartPatrol guides
           </h1>
           <p className="mt-4 text-lg text-[var(--steel)]">
-            Field-focused articles on QR patrol, attendance, visitor/vehicle gates
-            and Vision AI — written for security and facility buyers across India,
-            APAC, EMEA and US countries. A new auto guide publishes daily by
-            solution and country. Browse every market on{" "}
+            Practical articles on attendance, QR patrol, visitor and vehicle
+            management, incident tracking and CCTV AI. New guides publish daily
+            for security and facility teams across APAC, EMEA, the US and
+            Canada. Browse every market on{" "}
             <Link href="/regions" className="font-semibold text-[var(--teal-deep)]">
               Regions
             </Link>
@@ -39,37 +54,32 @@ export default async function BlogIndexPage() {
       </section>
 
       <section className="shell py-8">
-        <SolutionsSummaryTable heading="Solutions summary" />
-      </section>
-
-      <section className="shell py-8">
-        <div className="grid gap-5 md:grid-cols-2">
-          {posts.map((post) => (
-            <article
-              key={post.slug}
-              className="rounded-xl border border-[var(--line)] bg-white p-6 shadow-[0_10px_30px_rgba(26,31,44,0.04)]"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--steel)]">
-                {post.date} · {post.readingMinutes} min read
-                {post.slug.startsWith("daily-") ? " · Daily" : ""}
-              </p>
-              <h2 className="display mt-2 text-xl font-extrabold">
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="hover:text-[var(--teal-deep)]"
-                >
-                  {post.title}
-                </Link>
-              </h2>
-              <p className="mt-2 text-sm text-[var(--steel)]">{post.description}</p>
-              <Link
-                href={`/blog/${post.slug}`}
-                className="mt-4 inline-flex text-sm font-bold text-[var(--teal-deep)]"
-              >
-                Read guide →
-              </Link>
-            </article>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post, i) => (
+            <BlogCard key={post.slug} post={post} featured={page === 1 && i === 0} />
           ))}
+        </div>
+
+        {pages > 1 ? (
+          <nav aria-label="Blog pages" className="mt-8 flex items-center justify-center gap-4 text-sm font-semibold">
+            {page > 1 ? (
+              <Link href={page === 2 ? "/blog" : `/blog?page=${page - 1}`} className="btn-outline">
+                ← Newer
+              </Link>
+            ) : null}
+            <span className="text-[var(--steel)]">
+              Page {page} of {pages}
+            </span>
+            {page < pages ? (
+              <Link href={`/blog?page=${page + 1}`} className="btn-outline">
+                Older →
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
+
+        <div className="mt-10">
+          <SolutionsSummaryTable heading="Solutions summary" />
         </div>
 
         <div className="mt-8 max-w-2xl rounded-xl border border-[var(--line)] bg-[#f7fafc] p-6">

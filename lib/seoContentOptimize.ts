@@ -89,8 +89,10 @@ export async function runContentOptimization(
   const issues: SeoIssue[] = [];
   let dailyBlog: ContentPlan["dailyBlog"] = {};
   try {
-    const post = await ensureTodaysDailyBlog();
-    dailyBlog = { slug: post.slug, title: post.title };
+    const post = await ensureTodaysDailyBlog(new Date(), { source: "seo-pipeline" });
+    dailyBlog = post
+      ? { slug: post.slug, title: post.title }
+      : { error: "daily blog was not created" };
   } catch (err) {
     dailyBlog = {
       error: err instanceof Error ? err.message : "daily blog failed",

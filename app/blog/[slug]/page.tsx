@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { BlogArticleBody, BlogArticleHeader, BlogSolutionCallout } from "@/components/BlogArticle";
+import { BlogCard } from "@/components/BlogCard";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
-import {
-  SeoCtaBand,
-  SeoHero,
-  SeoSections,
-} from "@/components/SeoPageShell";
-import { getAllBlogPosts, getBlogPostMerged } from "@/lib/dailyBlog";
+import { SeoCtaBand, SeoFaq } from "@/components/SeoPageShell";
+import { blogImageFor, blogLabels } from "@/lib/blogPipeline/presentation";
+import { BLOG_SOLUTIONS } from "@/lib/blogPipeline/solutions";
+import { getAllBlogPosts, getBlogPostMerged, legacyBlogRedirect } from "@/lib/dailyBlog";
 import { absoluteUrl, BLOG_POSTS, getProductPillar } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -27,6 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {};
 
   const url = absoluteUrl(`/blog/${post.slug}`);
+  const image = blogImageFor(post);
+  const imageUrl = absoluteUrl(image.src);
   return {
     title: post.title,
     description: post.description,
@@ -39,6 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       siteName: site.company,
+      images: [{ url: imageUrl, width: 1600, height: 900, alt: image.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images: [imageUrl],
     },
   };
 }
@@ -46,17 +55,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = await getBlogPostMerged(slug);
-  if (!post) notFound();
+  if (!post) {
+    const target = await legacyBlogRedirect(slug);
+    if (target) redirect(target);
+    notFound();
+  }
 
   const pageUrl = absoluteUrl(`/blog/${post.slug}`);
+  const image = blogImageFor(post);
+  const { solution, market } = blogLabels(post);
+  const faqs = post.editorial?.faqs ?? [];
   const related = post.relatedSlugs
     .map((s) => getProductPillar(s))
     .filter(Boolean);
-  const moreDaily = post.slug.startsWith("daily-")
-    ? (await getAllBlogPosts())
-        .filter((p) => p.slug.startsWith("daily-") && p.slug !== post.slug)
-        .slice(0, 4)
-    : [];
+  const others = (await getAllBlogPosts())
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => Number(Boolean(b.editorial)) - Number(Boolean(a.editorial)));
+  const sameSolution = others.filter((p) => blogLabels(p).solution?.id === solution?.id);
+  const more = [...sameSolution.slice(0, 2), ...others]
+    .filter((p, i, arr) => arr.findIndex((x) => x.slug === p.slug) === i)
+    .slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -65,6 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
         "@type": "BlogPosting",
         headline: post.title,
         description: post.description,
+        image: [absoluteUrl(image.src)],
         datePublished: post.date,
         dateModified: post.date,
         author: { "@type": "Organization", name: site.company, url: site.url },
@@ -76,6 +95,18 @@ export default async function BlogPostPage({ params }: Props) {
         mainEntityOfPage: pageUrl,
         keywords: post.keywords.join(", "),
       },
+      ...(faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -101,78 +132,73 @@ export default async function BlogPostPage({ params }: Props) {
     <div className="pb-4">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <SeoHero
-        eyebrow={`${post.date} · ${post.readingMinutes} min read${
-          post.slug.startsWith("daily-") ? " · Daily SEO guide" : ""
-        }`}
-        title={post.title}
-        description={post.description}
-      />
+      <article>
+        <BlogArticleHeader post={post} />
 
-      <section className="shell max-w-3xl py-8">
-        <SeoSections sections={post.sections} />
+        <div className="shell max-w-3xl py-10">
+          <BlogArticleBody post={post} />
+          <SeoFaq faqs={faqs} />
+          <BlogSolutionCallout post={post} />
 
-        <div className="mt-8">
-          <SolutionsSummaryTable heading="Solutions summary" />
+          <div className="mt-8">
+            <ShareButtons url={pageUrl} title={post.title} />
+          </div>
+
+          {related.length ? (
+            <aside className="mt-8 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
+                Related products
+              </p>
+              <ul className="mt-3 space-y-2">
+                {related.map((pillar) =>
+                  pillar ? (
+                    <li key={pillar.slug}>
+                      <Link
+                        href={market ? `/solutions/${pillar.slug}/${market.slug}` : `/solutions/${pillar.slug}`}
+                        className="font-semibold text-[var(--teal-deep)]"
+                      >
+                        {market
+                          ? `${BLOG_SOLUTIONS.find((s) => s.relatedSlugs[0] === pillar.slug)?.label ?? pillar.title} in ${market.place}`
+                          : pillar.title}
+                      </Link>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </aside>
+          ) : null}
+
+          <p className="mt-8 text-sm text-[var(--steel)]">
+            <Link href="/blog" className="font-semibold text-[var(--teal-deep)]">
+              ← All guides
+            </Link>
+          </p>
         </div>
+      </article>
 
-        <div className="mt-6">
-          <ShareButtons url={pageUrl} title={post.title} />
-        </div>
+      {more.length ? (
+        <section className="shell border-t border-[var(--line)] py-10">
+          <h2 className="display text-2xl font-extrabold">More from the SmartPatrol blog</h2>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((p) => (
+              <BlogCard key={p.slug} post={p} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-        {related.length ? (
-          <aside className="mt-8 rounded-xl border border-[var(--line)] bg-[#f7fafc] p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
-              Related products
-            </p>
-            <ul className="mt-3 space-y-2">
-              {related.map((pillar) =>
-                pillar ? (
-                  <li key={pillar.slug}>
-                    <Link
-                      href={`/solutions/${pillar.slug}`}
-                      className="font-semibold text-[var(--teal-deep)]"
-                    >
-                      {pillar.title}
-                    </Link>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          </aside>
-        ) : null}
-
-        {moreDaily.length ? (
-          <aside className="mt-8 rounded-xl border border-[var(--line)] bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--steel)]">
-              More daily guides
-            </p>
-            <ul className="mt-3 space-y-2">
-              {moreDaily.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={`/blog/${p.slug}`}
-                    className="font-semibold text-[var(--teal-deep)]"
-                  >
-                    {p.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        ) : null}
-
-        <p className="mt-8 text-sm text-[var(--steel)]">
-          <Link href="/blog" className="font-semibold text-[var(--teal-deep)]">
-            ← All guides
-          </Link>
-        </p>
+      <section className="shell max-w-3xl pb-8">
+        <SolutionsSummaryTable heading="Solutions summary" />
       </section>
 
       <SeoCtaBand
-        title="Ready to digitize patrol, attendance or gates?"
+        title={
+          solution && market
+            ? `Ready to try ${solution.phrase} in ${market.place}?`
+            : "Ready to digitize patrol, attendance or gates?"
+        }
         body={`See SmartPatrol packages or talk to ${site.company} about your site.`}
       />
     </div>

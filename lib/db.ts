@@ -3,9 +3,11 @@ import path from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-let pool: pg.Pool | undefined;
-let local: Promise<PGlite> | undefined;
-let migrationsReady: Promise<void> | undefined;
+// Route handlers and pages can load separate copies of this module, so share one connection.
+const shared = globalThis as typeof globalThis & {
+  __cloudgenDb?: { pool?: pg.Pool; local?: Promise<PGlite>; migrationsReady?: Promise<void> };
+};
+const dbState = (shared.__cloudgenDb ??= {});
 
 function databaseUrl() {
   return process.env.DATABASE_URL?.trim() ?? "";
@@ -18,14 +20,14 @@ export async function sql<T = Record<string, unknown>>(
   await ensureMigrations();
   const url = databaseUrl();
   if (url !== "") {
-    pool ??= new pg.Pool({ connectionString: url, max: 5 });
-    return (await pool.query(text, params)).rows as T[];
+    dbState.pool ??= new pg.Pool({ connectionString: url, max: 5 });
+    return (await dbState.pool.query(text, params)).rows as T[];
   }
-  local ??= startLocal().catch((error: unknown) => {
-    local = undefined;
+  dbState.local ??= startLocal().catch((error: unknown) => {
+    dbState.local = undefined;
     throw error;
   });
-  return (await (await local).query<T>(text, params)).rows;
+  return (await (await dbState.local).query<T>(text, params)).rows;
 }
 
 async function migrationFiles() {
@@ -36,11 +38,11 @@ async function migrationFiles() {
 }
 
 async function ensureMigrations() {
-  migrationsReady ??= runMigrations().catch((error: unknown) => {
-    migrationsReady = undefined;
+  dbState.migrationsReady ??= runMigrations().catch((error: unknown) => {
+    dbState.migrationsReady = undefined;
     throw error;
   });
-  await migrationsReady;
+  await dbState.migrationsReady;
 }
 
 async function runMigrations() {
@@ -49,7 +51,7 @@ async function runMigrations() {
 
   const url = databaseUrl();
   if (url !== "") {
-    pool ??= new pg.Pool({ connectionString: url, max: 5 });
+    const pool = (dbState.pool ??= new pg.Pool({ connectionString: url, max: 5 }));
     await pool.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id TEXT PRIMARY KEY,
