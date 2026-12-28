@@ -1,8 +1,29 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
+import { GA_LOCAL_HOSTS } from "@/lib/analytics";
+import { gaRegion } from "@/lib/gaRegions";
 import { googleServiceAccount } from "@/lib/googleServiceAccount";
 
 /** GA4 property behind the live G-XKMY6JJQ1T stream. */
 const DEFAULT_GA4_PROPERTY_ID = "504737819";
+
+/**
+ * totalUsers includes returning visitors whose short visit has no engagement
+ * time; activeUsers drops them. The `activeUsers` report fields carry this count.
+ */
+const USERS_METRIC = "totalUsers";
+
+const LIVE_HOST_FILTER = {
+  notExpression: {
+    filter: {
+      fieldName: "hostName",
+      inListFilter: { values: GA_LOCAL_HOSTS },
+    },
+  },
+};
+
+function liveFilter(extra?: object) {
+  return extra ? { andGroup: { expressions: [LIVE_HOST_FILTER, extra] } } : LIVE_HOST_FILTER;
+}
 
 export type GaRow = { label: string; value: number; extra?: string };
 
@@ -86,8 +107,9 @@ async function totals(
   const [response] = await client.runReport({
     property,
     dateRanges: [{ startDate, endDate }],
+    dimensionFilter: liveFilter(),
     metrics: [
-      { name: "activeUsers" },
+      { name: USERS_METRIC },
       { name: "sessions" },
       { name: "screenPageViews" },
       { name: "engagedSessions" },
@@ -123,13 +145,48 @@ async function dimensionReport(
     metrics: [{ name: metric }],
     orderBys: [{ metric: { metricName: metric }, desc: true }],
     limit,
-    ...(dimensionFilter ? { dimensionFilter } : {}),
+    dimensionFilter: liveFilter(dimensionFilter),
   });
 
   return (response.rows || []).map((row) => ({
     label: row.dimensionValues?.[0]?.value || "(not set)",
     value: metricNumber(row, 0),
   }));
+}
+
+function countryRows(
+  rows:
+    | Array<{
+        dimensionValues?: Array<{ value?: string | null }> | null;
+        metricValues?: Array<{ value?: string | null }> | null;
+      }>
+    | null
+    | undefined,
+): GaRow[] {
+  return (rows || []).map((row) => ({
+    label: row.dimensionValues?.[0]?.value || "(not set)",
+    value: metricNumber(row, 0),
+    extra: gaRegion(row.dimensionValues?.[1]?.value || ""),
+  }));
+}
+
+/** Every country with visitors, so smaller markets are never cut off. */
+async function countryReport(
+  client: BetaAnalyticsDataClient,
+  property: string,
+  startDate: string,
+  endDate: string,
+): Promise<GaRow[]> {
+  const [response] = await client.runReport({
+    property,
+    dateRanges: [{ startDate, endDate }],
+    dimensions: [{ name: "country" }, { name: "countryId" }],
+    metrics: [{ name: USERS_METRIC }],
+    dimensionFilter: liveFilter(),
+    orderBys: [{ metric: { metricName: USERS_METRIC }, desc: true }],
+    limit: 300,
+  });
+  return countryRows(response.rows);
 }
 
 async function sourceMediumReport(
@@ -144,6 +201,7 @@ async function sourceMediumReport(
     dateRanges: [{ startDate, endDate }],
     dimensions: [{ name: "sessionSource" }, { name: "sessionMedium" }],
     metrics: [{ name: "sessions" }],
+    dimensionFilter: liveFilter(),
     orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
     limit,
   });
@@ -180,12 +238,12 @@ export async function fetchGaReferralDomains(limit = 40): Promise<{
       dateRanges: [{ startDate: "7daysAgo", endDate: "yesterday" }],
       dimensions: [{ name: "sessionSource" }],
       metrics: [{ name: "sessions" }],
-      dimensionFilter: {
+      dimensionFilter: liveFilter({
         filter: {
           fieldName: "sessionMedium",
           stringFilter: { value: "referral", matchType: "EXACT" },
         },
-      },
+      }),
       orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
       limit,
     });
@@ -253,15 +311,7 @@ export async function fetchGaDailyReport(): Promise<GaDailyReport> {
         "yesterday",
         8,
       ),
-      dimensionReport(
-        client,
-        property,
-        "country",
-        "activeUsers",
-        "7daysAgo",
-        "yesterday",
-        5,
-      ),
+      countryReport(client, property, "7daysAgo", "yesterday"),
       sourceMediumReport(client, property, "7daysAgo", "yesterday", 8),
       dimensionReport(
         client,
@@ -340,6 +390,8 @@ export type GaVisitorReport = {
   pages: GaRow[];
   channels: GaRow[];
   devices: GaRow[];
+  /** Page views by country in the last 30 minutes, ahead of the processed daily data. */
+  realtime: GaRow[];
 };
 
 function emptyVisitorReport(
@@ -356,6 +408,7 @@ function emptyVisitorReport(
     pages: [],
     channels: [],
     devices: [],
+    realtime: [],
     ...partial,
   };
 }
@@ -373,8 +426,9 @@ async function dailySeries(
     property,
     dateRanges: [{ startDate: "6daysAgo", endDate: "today" }],
     dimensions: [{ name: "date" }],
+    dimensionFilter: liveFilter(),
     metrics: [
-      { name: "activeUsers" },
+      { name: USERS_METRIC },
       { name: "sessions" },
       { name: "screenPageViews" },
     ],
@@ -398,8 +452,9 @@ async function cityReport(
     property,
     dateRanges: [{ startDate: "today", endDate: "today" }],
     dimensions: [{ name: "city" }, { name: "country" }],
-    metrics: [{ name: "activeUsers" }],
-    orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+    dimensionFilter: liveFilter(),
+    metrics: [{ name: USERS_METRIC }],
+    orderBys: [{ metric: { metricName: USERS_METRIC }, desc: true }],
     limit,
   });
 
@@ -411,6 +466,24 @@ async function cityReport(
       value: metricNumber(row, 0),
     };
   });
+}
+
+async function realtimeReport(
+  client: BetaAnalyticsDataClient,
+  property: string,
+): Promise<GaRow[]> {
+  try {
+    const [response] = await client.runRealtimeReport({
+      property,
+      dimensions: [{ name: "country" }, { name: "countryId" }],
+      metrics: [{ name: "screenPageViews" }],
+      orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
+      limit: 300,
+    });
+    return countryRows(response.rows);
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -432,12 +505,12 @@ export async function fetchGaVisitorReport(): Promise<GaVisitorReport> {
   const property = `properties/${id}`;
 
   try {
-    const [today, yesterday, daily, countries, cities, pages, channels, devices] =
+    const [today, yesterday, daily, countries, cities, pages, channels, devices, realtime] =
       await Promise.all([
         totals(client, property, "today", "today"),
         totals(client, property, "yesterday", "yesterday"),
         dailySeries(client, property),
-        dimensionReport(client, property, "country", "activeUsers", "today", "today", 15),
+        countryReport(client, property, "today", "today"),
         cityReport(client, property, 8),
         dimensionReport(client, property, "pagePath", "screenPageViews", "today", "today", 10),
         dimensionReport(
@@ -449,7 +522,8 @@ export async function fetchGaVisitorReport(): Promise<GaVisitorReport> {
           "today",
           8,
         ),
-        dimensionReport(client, property, "deviceCategory", "activeUsers", "today", "today", 5),
+        dimensionReport(client, property, "deviceCategory", USERS_METRIC, "today", "today", 5),
+        realtimeReport(client, property),
       ]);
 
     return {
@@ -463,6 +537,7 @@ export async function fetchGaVisitorReport(): Promise<GaVisitorReport> {
       pages,
       channels,
       devices,
+      realtime,
     };
   } catch (err) {
     return emptyVisitorReport({

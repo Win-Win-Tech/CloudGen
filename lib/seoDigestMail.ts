@@ -1,6 +1,7 @@
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
 import type { GaDailyReport } from "@/lib/gaReport";
 import { formatDuration, formatPct } from "@/lib/gaReport";
+import { gaRegionLine, groupGaCountries } from "@/lib/gaRegions";
 import type {
   GscDailyReport,
   GscQueryPageRow,
@@ -68,7 +69,7 @@ function gaTextBlock(ga: GaDailyReport | null | undefined) {
     `Property: ${ga.propertyId}`,
     "",
     "Yesterday:",
-    `- Active users: ${y.activeUsers}`,
+    `- Users: ${y.activeUsers}`,
     `- Sessions: ${y.sessions}`,
     `- Page views: ${y.screenPageViews}`,
     `- Engaged sessions: ${y.engagedSessions}`,
@@ -76,7 +77,7 @@ function gaTextBlock(ga: GaDailyReport | null | undefined) {
     `- Bounce rate: ${formatPct(y.bounceRate)}`,
     "",
     "Last 7 days:",
-    `- Active users: ${w.activeUsers}`,
+    `- Users: ${w.activeUsers}`,
     `- Sessions: ${w.sessions}`,
     `- Page views: ${w.screenPageViews}`,
     `- Engaged sessions: ${w.engagedSessions}`,
@@ -87,8 +88,10 @@ function gaTextBlock(ga: GaDailyReport | null | undefined) {
     "Top channels (7d, sessions):",
     ...listLines(ga.topChannels),
     "",
-    "Top countries (7d, users):",
-    ...listLines(ga.topCountries),
+    "Countries by region (7d, users):",
+    ...(ga.topCountries.length
+      ? groupGaCountries(ga.topCountries).map((group) => `- ${gaRegionLine(group)}`)
+      : ["None yet."]),
     "",
     "Top sources / medium (7d):",
     ...listLines(ga.topSources),
@@ -333,7 +336,7 @@ function gaHtmlBlock(ga: GaDailyReport | null | undefined) {
     <p style="color:#5c6b7a;margin:0 0 8px">Property <code>${escapeHtml(String(ga.propertyId))}</code></p>
     <h4 style="margin:12px 0 6px">Yesterday</h4>
     <ul>
-      <li>Active users: <strong>${y.activeUsers}</strong></li>
+      <li>Users: <strong>${y.activeUsers}</strong></li>
       <li>Sessions: <strong>${y.sessions}</strong></li>
       <li>Page views: <strong>${y.screenPageViews}</strong></li>
       <li>Engaged sessions: <strong>${y.engagedSessions}</strong></li>
@@ -342,7 +345,7 @@ function gaHtmlBlock(ga: GaDailyReport | null | undefined) {
     </ul>
     <h4 style="margin:12px 0 6px">Last 7 days</h4>
     <ul>
-      <li>Active users: <strong>${w.activeUsers}</strong></li>
+      <li>Users: <strong>${w.activeUsers}</strong></li>
       <li>Sessions: <strong>${w.sessions}</strong></li>
       <li>Page views: <strong>${w.screenPageViews}</strong></li>
       <li>Engaged sessions: <strong>${w.engagedSessions}</strong></li>
@@ -351,8 +354,19 @@ function gaHtmlBlock(ga: GaDailyReport | null | undefined) {
     ${listHtml(ga.topPages)}
     <h4 style="margin:12px 0 6px">Top channels (7d)</h4>
     ${listHtml(ga.topChannels)}
-    <h4 style="margin:12px 0 6px">Top countries (7d)</h4>
-    ${listHtml(ga.topCountries)}
+    <h4 style="margin:12px 0 6px">Countries by region (7d, users)</h4>
+    ${
+      ga.topCountries.length
+        ? `<ul>${groupGaCountries(ga.topCountries)
+            .map(
+              (group) =>
+                `<li><strong>${escapeHtml(group.region)} — ${group.total}</strong>: ${escapeHtml(
+                  group.countries.map((row) => `${row.label} ${row.value}`).join(", "),
+                )}</li>`,
+            )
+            .join("")}</ul>`
+        : `<p style="color:#5c6b7a">None yet.</p>`
+    }
     <h4 style="margin:12px 0 6px">Top sources / medium (7d)</h4>
     ${listHtml(ga.topSources)}
     <h4 style="margin:12px 0 6px">Organic landing pages (7d)</h4>
