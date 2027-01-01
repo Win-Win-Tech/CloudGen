@@ -129,11 +129,41 @@ const nextConfig: NextConfig = {
     "/*": ["./migrations/**/*"],
   },
   async redirects() {
-    return legacyRedirects.map((r) => ({
-      source: r.source,
-      destination: r.destination,
-      permanent: true,
-    }));
+    return [
+      {
+        source: "/",
+        has: [{ type: "host", value: "cloudgentechnologies.com" }],
+        destination: "https://www.cloudgentechnologies.com/",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "cloudgentechnologies.com" }],
+        destination: "https://www.cloudgentechnologies.com/:path*",
+        permanent: true,
+      },
+      ...legacyRedirects.map((r) => ({
+        source: r.source,
+        destination: r.destination,
+        permanent: true,
+      })),
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains; preload",
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
 };
 

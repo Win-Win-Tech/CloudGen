@@ -14,6 +14,7 @@ import {
   getProductPillar,
   PRODUCT_PILLARS,
 } from "@/lib/seo";
+import { solutionCountryHreflangLanguages } from "@/lib/seoHreflang";
 import { site } from "@/lib/site";
 import { SEO_COUNTRIES } from "@/lib/seoCountries";
 
@@ -33,7 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pillar.title,
     description: pillar.description,
     keywords: pillar.keywords,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: solutionCountryHreflangLanguages(pillar.slug),
+    },
     openGraph: {
       title: pillar.title,
       description: pillar.description,

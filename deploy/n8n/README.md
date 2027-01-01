@@ -61,7 +61,7 @@ sudo bash /opt/cloudgen-n8n/update-outreach.sh
 
 n8n on this VPS orchestrates the website SEO engine. The website keeps Search Console, GA4 and mail credentials. n8n only needs `CLOUDGEN_SITE_URL` and `CLOUDGEN_CRON_SECRET`.
 
-- **CloudGen complete SEO pipeline** runs at 8:30 AM IST. It checks technical health, recovers indexing, verifies India / APAC / EMEA / US sitemap coverage, publishes the daily guide, reviews striking-distance keywords, monitors GA/GSC/PageSpeed, researches competitor page keywords, records referral backlinks, tracks Search Console ranks, checks AI visibility, revalidates broken paths, resubmits the sitemap, pings IndexNow, and emails sales only when unfixed issues remain.
+- **CloudGen complete SEO pipeline** runs at 8:30 AM IST. It checks technical health, recovers indexing, verifies India / APAC / EMEA / US sitemap coverage, publishes the daily guide, reviews striking-distance keywords, monitors GA/GSC/PageSpeed, researches competitor page keywords, records referral backlinks, tracks Search Console ranks, checks AI visibility, reads the Semrush domain snapshot when `SEMRUSH_API_KEY` is set, revalidates broken paths, resubmits the sitemap, pings IndexNow, and emails sales only when unfixed issues remain.
 - **CloudGen SEO index recovery** runs every 6 hours. It rescans crawl and canonical issues, revalidates, and resubmits the sitemap.
 - **CloudGen SEO performance monitor** runs at 6:00 PM IST and repeats rank, competitor, backlink and AI visibility checks.
 

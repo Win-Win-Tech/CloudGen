@@ -70,6 +70,36 @@ export async function scanTechnicalUrls(urls: string[]): Promise<{
     });
   }
 
+  const apexUrl = "https://cloudgentechnologies.com/";
+  try {
+    const apex = await fetchPage(apexUrl);
+    const location = apex.res.headers.get("location") || "";
+    const redirectedHome =
+      apex.res.status >= 300 &&
+      apex.res.status < 400 &&
+      /https:\/\/www\.cloudgentechnologies\.com\/?$/i.test(location);
+    if (!redirectedHome) {
+      issues.push({
+        url: apexUrl,
+        code: "apex_not_canonical",
+        detail:
+          apex.res.status === 200
+            ? "Apex host serves a duplicate of the www site instead of redirecting"
+            : `Apex host returned ${apex.res.status} to ${location || "no Location"}`,
+        autoFixed: false,
+        objective: "technical",
+      });
+    }
+  } catch (err) {
+    issues.push({
+      url: apexUrl,
+      code: "apex_not_canonical",
+      detail: err instanceof Error ? err.message : "Apex host check failed",
+      autoFixed: false,
+      objective: "technical",
+    });
+  }
+
   try {
     const sitemap = await fetchPage(sitemapUrl);
     if (sitemap.res.status !== 200 || !/<loc>/i.test(sitemap.text)) {
@@ -158,6 +188,12 @@ export async function scanTechnicalUrls(urls: string[]): Promise<{
       const og = /property=["']og:title["']/i.test(html);
       const jsonLd = /application\/ld\+json/i.test(html);
       const lang = attr(html, /<html[^>]+lang=["']([^"']+)["']/i);
+      const hreflang = /hreflang=["'][^"']+["']/i.test(html);
+      const pathname = new URL(page.url).pathname;
+      const countryPath =
+        /^\/regions\/[^/]+\/?$/.test(pathname) ||
+        /^\/solutions\/[^/]+\/[^/]+\/?$/.test(pathname) ||
+        /^\/campaigns\/cctv-ai\/[^/]+\/[^/]+\/?$/.test(pathname);
       if (title) titles.push({ url: page.url, title });
 
       if (!lang) {
@@ -256,6 +292,15 @@ export async function scanTechnicalUrls(urls: string[]): Promise<{
           detail: "No JSON-LD structured data found",
           autoFixed: false,
           objective: "extra",
+        });
+      }
+      if (countryPath && !/\/usa-[^/]+\/?$/.test(pathname) && !hreflang) {
+        issues.push({
+          url: page.url,
+          code: "missing_hreflang",
+          detail: "Country page is missing hreflang alternates",
+          autoFixed: false,
+          objective: "international",
         });
       }
     }

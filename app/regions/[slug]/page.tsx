@@ -25,6 +25,7 @@ import {
   SEO_COUNTRIES,
 } from "@/lib/seoCountries";
 import { absoluteUrl } from "@/lib/seo";
+import { isUsStateMarket, regionHreflangLanguages } from "@/lib/seoHreflang";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +44,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: countryPageTitle(country),
     description: countryPageDescription(country),
     keywords: countryKeywords(country),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: isUsStateMarket(country.slug) ? undefined : regionHreflangLanguages(),
+    },
     openGraph: {
       title: countryPageTitle(country),
       description: countryPageDescription(country),
