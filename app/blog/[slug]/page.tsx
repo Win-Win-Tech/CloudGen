@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BlogArticleBody, BlogArticleHeader, BlogSolutionCallout } from "@/components/BlogArticle";
 import { BlogCard } from "@/components/BlogCard";
+import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { isQrPatrolBlogPost } from "@/lib/qrPatrolFlow";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { SeoCtaBand, SeoFaq } from "@/components/SeoPageShell";
@@ -141,6 +143,11 @@ export default async function BlogPostPage({ params }: Props) {
           <BlogArticleBody post={post} />
           <SeoFaq faqs={faqs} />
           <BlogSolutionCallout post={post} />
+        </div>
+
+        {isQrPatrolBlogPost(post) ? <QrPatrolFlowchart /> : null}
+
+        <div className="shell max-w-3xl pb-10">
 
           <div className="mt-8">
             <ShareButtons url={pageUrl} title={post.title} />

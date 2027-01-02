@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
+import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
 import { SolutionsSummaryTable, solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import {
   SeoCtaBand,
@@ -129,6 +130,8 @@ export default async function ProductPillarPage({ params }: Props) {
           <CctvAiSolutionsGrid heading="CCTV AI surveillance solutions" />
         </section>
       ) : null}
+
+      {pillar.slug === "qr-checkpoint-guard-tour" ? <QrPatrolFlowchart /> : null}
 
       <section className="shell py-8">
         <SolutionsSummaryTable
