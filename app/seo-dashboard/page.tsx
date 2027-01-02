@@ -76,7 +76,7 @@ export default async function SeoDashboardPage({
           </h1>
           <p className="mt-3 max-w-2xl text-[var(--steel)]">
             Latest stored result from the SEO pipeline, including competitor research,
-            backlinks, rank tracking and AI visibility.
+            backlinks, rank tracking, Semrush and AI visibility.
           </p>
           <div className="mt-4">
             <SeoDashboardRefresh live={live} />

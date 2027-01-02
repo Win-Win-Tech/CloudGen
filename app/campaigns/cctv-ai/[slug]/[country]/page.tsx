@@ -12,6 +12,10 @@ import {
   resolveCctvAiCountry,
 } from "@/lib/cctvAiCampaigns";
 import { absoluteUrl } from "@/lib/seo";
+import {
+  cctvCountryHreflangLanguages,
+  isUsStateMarket,
+} from "@/lib/seoHreflang";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string; country: string }> };
@@ -32,7 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: cctvAiCampaignKeywords(campaign, country),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: isUsStateMarket(country.slug)
+        ? undefined
+        : cctvCountryHreflangLanguages(campaign.slug),
+    },
     openGraph: {
       title,
       description,

@@ -9,6 +9,7 @@ import { runCompetitorResearch } from "@/lib/seoCompetitors";
 import { runContentOptimization } from "@/lib/seoContentOptimize";
 import { internationalCoverage } from "@/lib/seoInternational";
 import { runRankTracking } from "@/lib/seoRankTrack";
+import { runSemrushReport } from "@/lib/seoSemrush";
 import { collectSitemapPageUrls, runSeoIndexFix } from "@/lib/seoIndexFix";
 import { runPerformanceMonitor } from "@/lib/seoPerformance";
 import { smartPatrolPricingSubject } from "@/lib/emailSubject";
@@ -85,6 +86,11 @@ async function sendDigest(report: SeoPipelineReport) {
     `- Competitor gaps: ${report.objectives.competitors.gaps.length}`,
     `- Referral domains: ${report.objectives.backlinks.rows.length} · new ${report.objectives.backlinks.newDomains.length} · lost ${report.objectives.backlinks.lostDomains.length}`,
     `- AI mentions: ${report.objectives.aiVisibility.mentions}/${report.objectives.aiVisibility.checked}`,
+    `- Semrush: ${
+      report.objectives.semrush.configured
+        ? `${report.objectives.semrush.keywords.length} keyword row(s), project ${report.objectives.semrush.projectId ?? "none"}`
+        : "not connected"
+    }`,
     ...(report.objectives.competitors.gaps.length
       ? [`- Competitor phrases: ${report.objectives.competitors.gaps.slice(0, 5).join("; ")}`]
       : []),
@@ -146,6 +152,7 @@ export type SeoPipelineReport = {
     backlinks: Awaited<ReturnType<typeof runBacklinkAnalysis>>;
     ranks: Awaited<ReturnType<typeof runRankTracking>>;
     aiVisibility: Awaited<ReturnType<typeof runAiVisibility>>;
+    semrush: Awaited<ReturnType<typeof runSemrushReport>>;
   };
 };
 
@@ -295,17 +302,32 @@ export async function runSeoPipeline(
     rows: [],
     notes: [] as string[],
   };
+  const emptySemrush = {
+    configured: false,
+    domain: "cloudgentechnologies.com",
+    projectId: null,
+    markets: [],
+    keywords: [],
+    notes: ["Index mode skipped the Semrush snapshot."],
+  };
 
-  const [competitors, backlinks, ranks, aiVisibility] =
+  const [competitors, backlinks, ranks, aiVisibility, semrush] =
     mode === "index"
-      ? [emptyCompetitors, emptyBacklinks, emptyRanks, emptyAi]
+      ? [emptyCompetitors, emptyBacklinks, emptyRanks, emptyAi, emptySemrush]
       : await Promise.all([
           runCompetitorResearch(),
           runBacklinkAnalysis(),
           runRankTracking(gsc),
           runAiVisibility(),
+          runSemrushReport(),
         ]);
-  notes.push(...competitors.notes, ...backlinks.notes, ...ranks.notes, ...aiVisibility.notes);
+  notes.push(
+    ...competitors.notes,
+    ...backlinks.notes,
+    ...ranks.notes,
+    ...aiVisibility.notes,
+    ...semrush.notes,
+  );
   if (competitors.gaps.length && "suggestions" in content) {
     content.suggestions.push(
       `Competitor phrases to cover: ${competitors.gaps.slice(0, 4).join("; ")}`,
@@ -412,6 +434,7 @@ export async function runSeoPipeline(
       backlinks,
       ranks,
       aiVisibility,
+      semrush,
     },
   };
 

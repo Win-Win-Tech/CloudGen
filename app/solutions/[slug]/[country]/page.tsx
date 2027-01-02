@@ -8,6 +8,10 @@ import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import { countryStartingPrice } from "@/lib/countryPricing";
 import { absoluteUrl, getProductPillar, PRODUCT_PILLARS } from "@/lib/seo";
+import {
+  isUsStateMarket,
+  solutionCountryHreflangLanguages,
+} from "@/lib/seoHreflang";
 import { CORE_SOLUTION_LINKS } from "@/lib/solutions";
 import {
   countryFaqs,
@@ -87,7 +91,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const solutionName = countrySolutionName(pillar.title);
   const place = countryDisplayName(country.name);
   const title = `${solutionName} in ${place}`;
-  const description = `${solutionName} for sites in ${country.hubs.slice(0, 3).join(", ")} and across ${place}, ${regionLabel(country.region)}. ${localizeCountryCopy(pillar.description, country.name, country.slug)}`;
+  const region = regionLabel(country.region);
+  const across =
+    country.region === "india" ? "across India" : `across ${place}, ${region}`;
+  const description = `${solutionName} for sites in ${country.hubs.slice(0, 3).join(", ")} and ${across}. ${localizeCountryCopy(pillar.description, country.name, country.slug)}`;
   return {
     title,
     description,
@@ -99,7 +106,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `SmartPatrol ${country.shortName}`,
       ...country.hubs.slice(0, 3).map((hub) => `${solutionName} ${hub}`),
     ],
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: isUsStateMarket(country.slug)
+        ? undefined
+        : solutionCountryHreflangLanguages(pillar.slug),
+    },
     openGraph: {
       title,
       description,

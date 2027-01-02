@@ -48,6 +48,37 @@ export type SeoDashboardView = {
         mentioned: boolean;
       }>;
     } | null;
+    semrush?: {
+      configured: boolean;
+      projectId: number | null;
+      projectName?: string;
+      markets: Array<{
+        country: string;
+        rank?: number;
+        organicPositions?: number;
+        organicTraffic?: number;
+        error?: string;
+      }>;
+      keywords: Array<{
+        country: string;
+        keyword: string;
+        position: number | null;
+        previousPosition: number | null;
+        volume: number | null;
+        url?: string;
+      }>;
+      backlinks?: {
+        score?: number;
+        backlinks?: number;
+        referringDomains?: number;
+      };
+      siteAudit?: {
+        stage?: string;
+        pagesCrawled?: number;
+        pagesLimit?: number;
+      };
+      notes?: string[];
+    } | null;
   } | null;
   notes: string[];
 };
@@ -82,6 +113,7 @@ export function SeoDashboardReport({ run }: { run: SeoDashboardView }) {
   const backlinks = objectives.backlinks;
   const ai = objectives.aiVisibility;
   const performance = objectives.performance;
+  const semrush = objectives.semrush;
 
   return (
     <div className="mt-8 space-y-8">
@@ -99,6 +131,14 @@ export function SeoDashboardReport({ run }: { run: SeoDashboardView }) {
         <Stat
           label="AI mentions"
           value={ai ? `${ai.mentions}/${ai.checked}` : "n/a"}
+        />
+        <Stat
+          label="Semrush project"
+          value={semrush?.projectId ?? (semrush?.configured ? "none" : "off")}
+        />
+        <Stat
+          label="Semrush referring domains"
+          value={semrush?.backlinks?.referringDomains ?? "n/a"}
         />
       </div>
 
@@ -198,6 +238,81 @@ export function SeoDashboardReport({ run }: { run: SeoDashboardView }) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section>
+        <h2 className="display text-2xl font-extrabold">Semrush</h2>
+        <p className="mt-2 text-sm text-[var(--steel)]">
+          {semrush?.configured
+            ? `Domain snapshot for cloudgentechnologies.com${semrush.projectName ? ` · ${semrush.projectName}` : ""}.`
+            : semrush?.notes?.[0] || "Semrush is not connected for this run."}
+        </p>
+        <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--line)] bg-white">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-[var(--paper)] text-[var(--steel)]">
+              <tr>
+                <th className="px-4 py-3 font-medium">Market</th>
+                <th className="px-4 py-3 font-medium">Rank</th>
+                <th className="px-4 py-3 font-medium">Organic positions</th>
+                <th className="px-4 py-3 font-medium">Estimated visits</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(semrush?.markets || []).length === 0 ? (
+                <tr>
+                  <td className="px-4 py-6 text-[var(--steel)]" colSpan={4}>
+                    No Semrush market rows in this run.
+                  </td>
+                </tr>
+              ) : (
+                semrush?.markets.map((market) => (
+                  <tr key={market.country} className="border-t border-[var(--line)]">
+                    <td className="px-4 py-3 uppercase">{market.country}</td>
+                    <td className="px-4 py-3">{market.error || market.rank || "n/a"}</td>
+                    <td className="px-4 py-3">{market.organicPositions ?? "n/a"}</td>
+                    <td className="px-4 py-3">{market.organicTraffic ?? "n/a"}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--line)] bg-white">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-[var(--paper)] text-[var(--steel)]">
+              <tr>
+                <th className="px-4 py-3 font-medium">Keyword</th>
+                <th className="px-4 py-3 font-medium">Market</th>
+                <th className="px-4 py-3 font-medium">Position</th>
+                <th className="px-4 py-3 font-medium">Volume</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(semrush?.keywords || []).length === 0 ? (
+                <tr>
+                  <td className="px-4 py-6 text-[var(--steel)]" colSpan={4}>
+                    No Semrush keyword rows in this run.
+                  </td>
+                </tr>
+              ) : (
+                semrush?.keywords.map((row) => (
+                  <tr key={`${row.country}-${row.keyword}`} className="border-t border-[var(--line)]">
+                    <td className="px-4 py-3">{row.keyword}</td>
+                    <td className="px-4 py-3 uppercase">{row.country}</td>
+                    <td className="px-4 py-3">{row.position ?? "n/a"}</td>
+                    <td className="px-4 py-3">{row.volume ?? "n/a"}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        {semrush?.siteAudit ? (
+          <p className="mt-3 text-sm text-[var(--steel)]">
+            Site Audit {semrush.siteAudit.stage || "unknown"} · crawled{" "}
+            {semrush.siteAudit.pagesCrawled ?? 0}/{semrush.siteAudit.pagesLimit ?? "n/a"} pages.
+          </p>
+        ) : null}
       </section>
 
       <section>
