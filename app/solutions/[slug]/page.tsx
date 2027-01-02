@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CctvAiSolutionsGrid } from "@/components/CctvAiSolutionsGrid";
 import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { VehicleAnprVideo } from "@/components/VehicleAnprVideo";
 import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { SolutionsSummaryTable, solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import {
@@ -135,6 +136,8 @@ export default async function ProductPillarPage({ params }: Props) {
       {pillar.slug === "qr-checkpoint-guard-tour" ? <QrPatrolFlowchart /> : null}
 
       {pillar.slug === "visitor-management-system" ? <VisitorFlowchart /> : null}
+
+      {pillar.slug === "vehicle-management-system" ? <VehicleAnprVideo /> : null}
 
       <section className="shell py-8">
         <SolutionsSummaryTable
