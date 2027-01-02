@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CountryIndexCopy } from "@/components/CountryIndexCopy";
 import { CountryPricingTable } from "@/components/CountryPricingTable";
 import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import { countryStartingPrice } from "@/lib/countryPricing";
 import { absoluteUrl, getProductPillar, PRODUCT_PILLARS } from "@/lib/seo";
@@ -253,6 +254,12 @@ export default async function SolutionCountryPage({ params }: Props) {
       {pillar.slug === "qr-checkpoint-guard-tour" ? (
         <QrPatrolFlowchart
           heading={`QR checkpoint scan patrolling flow in ${country.shortName}`}
+        />
+      ) : null}
+
+      {pillar.slug === "visitor-management-system" ? (
+        <VisitorFlowchart
+          heading={`Visitor management flow chart in ${country.shortName}`}
         />
       ) : null}
 
