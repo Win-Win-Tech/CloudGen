@@ -4,8 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { BlogArticleBody, BlogArticleHeader, BlogSolutionCallout } from "@/components/BlogArticle";
 import { BlogCard } from "@/components/BlogCard";
 import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { VehicleAnprVideo } from "@/components/VehicleAnprVideo";
 import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { isQrPatrolBlogPost } from "@/lib/qrPatrolFlow";
+import { isVehicleManagementBlogPost } from "@/lib/vehicleAnprVideo";
 import { isVisitorManagementBlogPost } from "@/lib/visitorFlow";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
@@ -150,6 +152,8 @@ export default async function BlogPostPage({ params }: Props) {
         {isQrPatrolBlogPost(post) ? <QrPatrolFlowchart /> : null}
 
         {isVisitorManagementBlogPost(post) ? <VisitorFlowchart /> : null}
+
+        {isVehicleManagementBlogPost(post) ? <VehicleAnprVideo /> : null}
 
         <div className="shell max-w-3xl pb-10">
 

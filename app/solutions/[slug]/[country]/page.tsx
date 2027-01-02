@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CountryIndexCopy } from "@/components/CountryIndexCopy";
 import { CountryPricingTable } from "@/components/CountryPricingTable";
 import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { VehicleAnprVideo } from "@/components/VehicleAnprVideo";
 import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { solutionCountryPath } from "@/components/SolutionsSummaryTable";
 import { countryStartingPrice } from "@/lib/countryPricing";
@@ -260,6 +261,12 @@ export default async function SolutionCountryPage({ params }: Props) {
       {pillar.slug === "visitor-management-system" ? (
         <VisitorFlowchart
           heading={`Visitor management flow chart in ${country.shortName}`}
+        />
+      ) : null}
+
+      {pillar.slug === "vehicle-management-system" ? (
+        <VehicleAnprVideo
+          heading={`Mobile ANPR reads the plate from a photo in ${country.shortName}`}
         />
       ) : null}
 
