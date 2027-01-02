@@ -4,7 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { BlogArticleBody, BlogArticleHeader, BlogSolutionCallout } from "@/components/BlogArticle";
 import { BlogCard } from "@/components/BlogCard";
 import { QrPatrolFlowchart } from "@/components/QrPatrolFlowchart";
+import { VisitorFlowchart } from "@/components/VisitorFlowchart";
 import { isQrPatrolBlogPost } from "@/lib/qrPatrolFlow";
+import { isVisitorManagementBlogPost } from "@/lib/visitorFlow";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SolutionsSummaryTable } from "@/components/SolutionsSummaryTable";
 import { SeoCtaBand, SeoFaq } from "@/components/SeoPageShell";
@@ -146,6 +148,8 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         {isQrPatrolBlogPost(post) ? <QrPatrolFlowchart /> : null}
+
+        {isVisitorManagementBlogPost(post) ? <VisitorFlowchart /> : null}
 
         <div className="shell max-w-3xl pb-10">
 
